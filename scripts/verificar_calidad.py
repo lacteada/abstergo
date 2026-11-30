@@ -23,7 +23,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 MOTORES = {
     "sqlite": "SQLite temporal de verificación",
-    "mariadb": "MariaDB (base de prueba aislada)",
+    "mariadb": "MariaDB",
 }
 
 
