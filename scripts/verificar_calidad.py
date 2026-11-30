@@ -1,7 +1,9 @@
 """Puerta de calidad portable: pruebas reales, salida JSON firmada y log por comprobación.
 
 No ejecuta comandos desde la web. Requiere SECRET_KEY del entorno que mostrará
-el reporte; cada comprobación usa una base SQLite temporal, nunca producción.
+el reporte. Con --motor mariadb usa la base de prueba del MariaDB configurado en
+el .env (Django crea y destruye `test_<DB_NAME>`); con --motor sqlite usa una
+base temporal. Nunca escribe en la base de producción.
 """
 
 import argparse
@@ -19,14 +21,48 @@ from dotenv import load_dotenv
 
 RAIZ = Path(__file__).resolve().parents[1]
 
+MOTORES = {
+    "sqlite": "SQLite temporal de verificación",
+    "mariadb": "MariaDB (base de prueba aislada)",
+}
+
+
+def settings_sqlite(destino):
+    return (
+        "from config.settings import *\n"
+        "from pathlib import Path\n"
+        "ALLOWED_HOSTS=['testserver','localhost','127.0.0.1']\n"
+        "DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3',"
+        f"'NAME':{str(Path(destino) / 'verif.sqlite3')!r}}}\n"
+        f"MEDIA_ROOT={str(Path(destino) / 'media')!r}\n"
+    )
+
+
+def settings_mariadb():
+    # Mantiene el MariaDB del .env y fija la base de prueba explicita.
+    return (
+        "from config.settings import *\n"
+        "ALLOWED_HOSTS=['testserver','localhost','127.0.0.1']\n"
+        "DATABASES['default'].setdefault('TEST', {})['NAME'] = 'test_' + "
+        "DATABASES['default']['NAME']\n"
+    )
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, default=RAIZ / "var/calidad.json")
+    parser.add_argument(
+        "--motor",
+        choices=sorted(MOTORES),
+        default="sqlite",
+        help="Base donde corren las pruebas. Por defecto sqlite (temporal).",
+    )
     args = parser.parse_args()
     load_dotenv(RAIZ / ".env")
     if not os.environ.get("SECRET_KEY"):
         parser.error("Configura SECRET_KEY para firmar el reporte del entorno.")
+    if args.motor == "mariadb" and not os.environ.get("DB_NAME"):
+        parser.error("Configura DB_NAME (y credenciales) para usar --motor mariadb.")
     destino = args.salida.resolve()
     destino.parent.mkdir(parents=True, exist_ok=True)
     logs = destino.parent / "comprobaciones"
@@ -35,15 +71,10 @@ def main():
     resultados = []
     with tempfile.TemporaryDirectory(prefix="abstergo-calidad-") as temporal:
         carpeta = Path(temporal)
-        (carpeta / "settings_verif.py").write_text(
-            "from config.settings import *\n"
-            "from pathlib import Path\n"
-            "ALLOWED_HOSTS=['testserver','localhost','127.0.0.1']\n"
-            "DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3',"
-            "'NAME':str(Path(__file__).with_name('verif.sqlite3'))}}\n"
-            "MEDIA_ROOT=str(Path(__file__).with_name('media'))\n",
-            encoding="utf-8",
+        fuente_settings = (
+            settings_mariadb() if args.motor == "mariadb" else settings_sqlite(carpeta)
         )
+        (carpeta / "settings_verif.py").write_text(fuente_settings, encoding="utf-8")
         entorno = dict(os.environ)
         entorno.update(
             DJANGO_SETTINGS_MODULE="settings_verif",
@@ -52,6 +83,9 @@ def main():
             MAILER_BACKEND="django.core.mail.backends.console.EmailBackend",
             USUARIOS_PASSWORD_INICIAL="Clave.Verificacion1",
             DEBUG="True",
+            # La verificación corre sobre el cliente de pruebas (http interno).
+            # El redirect HTTPS de producción rompería cada petición con 301.
+            PRODUCCION_SEGURA="0",
         )
         pasos = [
             ("Configuración Django", ["manage.py", "check"]),
@@ -138,7 +172,7 @@ def main():
                     cwd=RAIZ,
                 ).strip()
             ),
-            "entorno": "SQLite temporal de verificación",
+            "entorno": MOTORES[args.motor],
             "correcto": all(r["correcto"] for r in resultados),
             "pruebas": conteo,
             "comprobaciones": resultados,
