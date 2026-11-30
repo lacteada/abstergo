@@ -27,5 +27,5 @@
 <li>Cookies de sesión Secure: {% if cookie_segura %}Sí{% else %}No{% endif %}</li>
 <li>Modo de depuración: {% if debug %}Activo{% else %}Desactivado{% endif %}</li>
 <li>Llave de segundo factor configurada: {% if mfa_configurada %}Sí{% else %}No{% endif %}</li></ul>
-<p>Una verificación sobre SQLite no acredita el despliegue, la carga concurrente ni la configuración del servidor.</p></section>
+<p>La verificación acredita el código y su base de prueba; el despliegue, la carga concurrente y la configuración del servidor se comprueban aparte.</p></section>
 {% endblock %}
