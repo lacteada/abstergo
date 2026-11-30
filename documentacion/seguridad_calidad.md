@@ -71,7 +71,17 @@ python scripts/verificar_calidad.py
 python scripts/verificar_calidad.py --motor mariadb
 ```
 
-La configuración debe proporcionar SECRET_KEY para firmar el reporte. Con `--motor sqlite` (por defecto) el script crea una base SQLite temporal; con `--motor mariadb` usa el MariaDB del `.env` y Django crea y destruye `test_<DB_NAME>`, sin tocar la base de producción. El reporte declara el motor usado en el campo `entorno`. Guarda `var/calidad.json`, logs por etapa y `var/comprobaciones/pytest.xml`; la ubicación del JSON puede cambiarse con `--salida` y `QUALITY_REPORT_PATH`.
+La configuración debe proporcionar SECRET_KEY para firmar el reporte. Con `--motor sqlite` (por defecto) el script crea una base SQLite temporal. Con `--motor mariadb` usa una base de verificación dedicada, `<DB_NAME>_verificacion`, que debe existir antes; los pasos `migrate` y `cargar_datos` escriben ahí, nunca en la base de producción. El reporte declara el motor usado en el campo `entorno`. Guarda `var/calidad.json`, logs por etapa y `var/comprobaciones/pytest.xml`; la ubicación del JSON puede cambiarse con `--salida` y `QUALITY_REPORT_PATH`.
+
+Para MariaDB, preparar una vez la base de verificación como administrador:
+
+```sql
+CREATE DATABASE `abstergo_verificacion` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON `abstergo_verificacion`.* TO 'abstergo'@'localhost';
+GRANT ALL PRIVILEGES ON `test_abstergo_verificacion`.* TO 'abstergo'@'localhost';
+```
+
+`test_abstergo_verificacion` la crea y destruye Django para la suite de pytest; `abstergo_verificacion` recibe migraciones y catálogos. La base de producción (`abstergo`) no se toca en ningún paso.
 
 En Linux se conserva `bash scripts/verificar.sh` como comprobación oficial del repositorio. En este equipo no hay Bash y la revisión automática bloqueó descargar y ejecutar Git portable; se ejecutó el verificador Python y su bloque smoke se extrae del script Bash original. No se afirma haber ejecutado Bash aquí.
 
