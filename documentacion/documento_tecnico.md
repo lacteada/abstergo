@@ -1430,7 +1430,8 @@ app y desde un NodeMCU.
 
 **Cliente Android**
 
-- `MainMenu` reemplaza los accesos anteriores por: sensores, historial, barrera, usuarios y datos del desarrollador.
-- Pantallas nuevas: `SensoresLista`, `SensorForm`, `ResidentesLista`, `Historial` (refresco cada 5 s) y `BarreraControl` (refresco cada 4 s).
-- Se retiró `Sensors` (lecturas de `pnk.cl`, ajenas a esta evaluación).
+- El hub es `Inicio`: estado de la barrera, últimos accesos y acciones de abrir/cerrar; el resto son entradas directas.
+- Pantallas: `Inicio`, `Sensores`, `SensorForm`, `Residentes`, `Historial` (refresco cada 5 s) y `Cuenta` (perfil, desarrollador y salida).
+- `data/IotRepositorio.kt` centraliza las llamadas y devuelve `Resultado`; `ui/EstadoUi.kt` y `ui/AutoRefresco.kt` evitan repetir carga y polling.
+- Se retiraron `Sensors` (lecturas de `pnk.cl`), el CRUD municipal de usuarios y su SQLite: la app quedó dedicada al condominio.
 - `data/Dtos.kt` y `data/ApiService.kt` incorporan el contrato IoT.
