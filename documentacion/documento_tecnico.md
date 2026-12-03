@@ -1380,3 +1380,57 @@ Base de trabajo: origin/main 164eef7. No se trasladan automáticamente los dos c
 
 ### Verificación observada de seguridad y calidad
 148 pruebas aprobadas, cero fallos y errores. Ocho comprobaciones aprobadas, incluida auditoría de dependencias sin vulnerabilidades conocidas y smoke oficial. Validación visual del desafío, rechazo de código, acceso válido, estado de MFA y panel; descarga JSON comprobada. Evidencias en documentacion/evidencias/seguridad_calidad y guía en documentacion/seguridad_calidad.md. Bash no ejecutado en Windows: descarga/ejecución de Git portable rechazada por revisión automática; se ejecutó la puerta Python y el mismo bloque smoke original. Implementación f5e4570 publicada en main con Demiannnn18; GitHub Actions 45665505999 aprobó Bash, evidencia de calidad y artefactos con 148 pruebas. Se actualiza upload-artifact a v7.0.2 para retirar el aviso de Node 20. AWS sigue pendiente por falta de llave SSH.
+
+
+## 21. Control de acceso IoT (implementado el 3 de diciembre de 2026)
+
+Cubre la Evaluación Sumativa de Aplicaciones Móviles para IoT: un condominio
+con departamentos, residentes, sensores RFID y una barrera controlada desde la
+app y desde un NodeMCU.
+
+**App y migración**
+
+- App nueva: `apps/iot` (`Departamento`, `Residente`, `Sensor`, `EventoAcceso`, `Barrera`).
+- Migración: `apps/iot/migrations/0001_initial.py` (depende de `cuentas.0009`).
+- Se registra en `INSTALLED_APPS` y en el Admin.
+- Aplicar en MariaDB: `./venv/bin/python manage.py migrate iot`.
+- La verificación local usa SQLite temporal porque esta máquina no tiene `mysqlclient` ni MariaDB en marcha.
+
+**Modelo**
+
+- `Departamento`: `numero`, `torre`, `piso`, `condominio`; código visible `DEP-nn`; borrado lógico.
+- `Residente`: `usuario` (uno a uno), `departamento`, `es_administrador`, `activo`. La regla impide dos administradores activos por departamento.
+- `Sensor`: `codigo_sensor` (UID/MAC único, se guarda en mayúsculas), `tipo` (llavero/tarjeta), `estado` (activo/inactivo/perdido/bloqueado), `departamento`, `usuario` opcional, `fecha_alta`, `fecha_baja`.
+- `EventoAcceso`: `sensor` y `usuario` opcionales, `departamento`, `tipo_evento` (acceso válido/rechazado, apertura/cierre manual), `resultado` (permitido/denegado), `origen` (rfid/app/dispositivo), `fecha_hora`.
+- `Barrera`: uno a uno con `Departamento`; `abierta`, `comando` (abrir/cerrar) y `actualizada`.
+
+**API (`/api/v1/iot/`)**
+
+- `departments/`, `residents/`, `sensors/`, `access-events/` (CRUD con borrado lógico; eventos solo lectura).
+- `residents/` acepta `email` en el alta: agrega una cuenta existente al departamento sin exponer el padrón completo.
+- `barrier/<department_id>/`: `GET` estado y `POST {"action": "open" | "close"}`.
+- `device/scan/`: el NodeMCU envía `{"sensor_code", "department"}` y recibe `allowed`, `led` (`green`/`red`), `reason` y `barrier_open`.
+- `device/barrier/?department=<id>`: estado y último comando para el dispositivo.
+- Contrato en inglés; el dominio interno sigue en español.
+- `IOT_DEVICE_TOKEN` protege los endpoints `device/` con la cabecera `X-Device-Token`. Vacío en desarrollo.
+
+**Puesta en marcha**
+
+- Cree el primer `Departamento` y un `Residente` con `es_administrador=True` para la cuenta que usará la app (Django Admin o `/admin/`).
+- Atajo idempotente: `./venv/bin/python manage.py sembrar_iot --email <correo> [--sensor UID]`.
+- Una cuenta sin `Residente` no ve departamentos; el rol global `admin` ve todos.
+- El administrador del departamento gestiona residentes desde la app (alta por correo, activar/desactivar, promover y eliminar).
+
+**Permisos**
+
+- Lectura: cualquier residente activo del departamento; los roles globales (`admin`, `coordinador`) ven todos.
+- Escritura: solo el administrador activo del departamento (o un rol global).
+- El alcance se resuelve en `apps/iot/services.py`, no en la matriz de roles, porque el administrador es por departamento.
+- `/auth/me/` agrega `resident_department` e `is_department_admin` para que el cliente Android sepa qué mostrar.
+
+**Cliente Android**
+
+- `MainMenu` reemplaza los accesos anteriores por: sensores, historial, barrera, usuarios y datos del desarrollador.
+- Pantallas nuevas: `SensoresLista`, `SensorForm`, `ResidentesLista`, `Historial` (refresco cada 5 s) y `BarreraControl` (refresco cada 4 s).
+- Se retiró `Sensors` (lecturas de `pnk.cl`, ajenas a esta evaluación).
+- `data/Dtos.kt` y `data/ApiService.kt` incorporan el contrato IoT.

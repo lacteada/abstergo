@@ -4,7 +4,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from . import views
+from . import iot_views, views
 
 router = DefaultRouter()
 router.register("roles", views.RolViewSet)
@@ -31,6 +31,10 @@ router.register("comments", views.ComentarioViewSet)
 router.register("alerts", views.AlertaViewSet)
 router.register("evidence", views.EvidenciaViewSet)
 router.register("validations", views.ValidacionViewSet)
+router.register("iot/departments", iot_views.DepartamentoViewSet)
+router.register("iot/residents", iot_views.ResidenteViewSet)
+router.register("iot/sensors", iot_views.SensorViewSet)
+router.register("iot/access-events", iot_views.EventoAccesoViewSet)
 
 urlpatterns = [
     path("auth/login/", TokenObtainPairView.as_view(), name="api-login"),
@@ -44,6 +48,21 @@ urlpatterns = [
         "auth/new-password/",
         views.NuevaPasswordView.as_view(),
         name="api-new-password",
+    ),
+    path(
+        "iot/barrier/<int:departamento_id>/",
+        iot_views.BarreraView.as_view(),
+        name="api-iot-barrier",
+    ),
+    path(
+        "iot/device/scan/",
+        iot_views.DispositivoScanView.as_view(),
+        name="api-iot-device-scan",
+    ),
+    path(
+        "iot/device/barrier/",
+        iot_views.DispositivoBarreraView.as_view(),
+        name="api-iot-device-barrier",
     ),
     path("", include(router.urls)),
 ]

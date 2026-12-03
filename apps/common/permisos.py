@@ -145,6 +145,12 @@ MATRIZ = {
         "read": {ADMIN, COORDINADOR, DELEGADO, VERIFICADOR},
         "write": {ADMIN, VERIFICADOR},
     },
+    # Control de acceso IoT. El alcance real es por departamento y lo resuelve
+    # `apps.iot.services`; acá solo se declara el módulo para el contrato.
+    "iot": {
+        "read": {ADMIN, COORDINADOR},
+        "write": {ADMIN},
+    },
 }
 
 # Matriz de permisos por cargo, con la misma forma que `MATRIZ`: por módulo,
@@ -248,6 +254,11 @@ MODELO_A_MODULO = {
     "Carta": "tasks",
     "Evidencia": "evidence",
     "Validacion": "validation",
+    "Departamento": "iot",
+    "Residente": "iot",
+    "Sensor": "iot",
+    "EventoAcceso": "iot",
+    "Barrera": "iot",
 }
 
 
