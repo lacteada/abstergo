@@ -185,6 +185,8 @@ class PerfilSerializer(UsuarioSerializer):
     position_code = serializers.SerializerMethodField()
     read_modules = serializers.SerializerMethodField()
     write_modules = serializers.SerializerMethodField()
+    resident_department = serializers.SerializerMethodField()
+    is_department_admin = serializers.SerializerMethodField()
 
     class Meta(UsuarioSerializer.Meta):
         fields = UsuarioSerializer.Meta.fields + [
@@ -192,6 +194,8 @@ class PerfilSerializer(UsuarioSerializer):
             "position_code",
             "read_modules",
             "write_modules",
+            "resident_department",
+            "is_department_admin",
         ]
 
     def get_role_code(self, obj) -> str | None:
@@ -205,6 +209,14 @@ class PerfilSerializer(UsuarioSerializer):
 
     def get_write_modules(self, obj) -> list[str]:
         return sorted(modulos_de(obj, escritura=True))
+
+    def get_resident_department(self, obj):
+        residente = getattr(obj, "residente", None)
+        return residente.departamento_id if residente and residente.activo else None
+
+    def get_is_department_admin(self, obj) -> bool:
+        residente = getattr(obj, "residente", None)
+        return bool(residente and residente.activo and residente.es_administrador)
 
 
 class DelegacionSerializer(CodigoVisibleMixin, serializers.ModelSerializer):

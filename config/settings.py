@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "apps.sgr",
     "apps.tubo",
     "apps.panel",
+    "apps.iot",
     "apps.api",
 ]
 
@@ -244,4 +245,8 @@ SPECTACULAR_SETTINGS = {
 
 # Llave independiente de SECRET_KEY. Se respalda fuera del repositorio.
 MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY")
+
+# Token compartido que presenta el NodeMCU en los endpoints `iot/device/`.
+# Vacío en desarrollo: los deja abiertos. En producción va en el .env.
+IOT_DEVICE_TOKEN = env("IOT_DEVICE_TOKEN")
 QUALITY_REPORT_PATH = Path(env("QUALITY_REPORT_PATH", str(BASE_DIR / "var/calidad.json")))
