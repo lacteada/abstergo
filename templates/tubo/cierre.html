@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'tubo:tablero' %}">Compromisos</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ titulo }}</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+  </div>
+
+  <p class="subtitulo">
+    {{ tarea.referencia }} · {{ tarea.titulo }} ·
+    Responsable: {{ tarea.responsable.get_full_name|default:"—" }}
+  </p>
+
+  <p class="estado azul">
+    Para cerrar este compromiso debes adjuntar una evidencia. Quedará a la espera
+    de que el verificador la revise.
+  </p>
+
+  <form class="formulario" method="post" enctype="multipart/form-data" action="{% url 'tubo:tareas_cerrar' tarea.pk %}">
+    {% csrf_token %}
+    {% for campo in formulario %}
+      <p class="campo{% if campo.errors %} campo-error{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+        {% for error in campo.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    <p class="acciones-formulario">
+      <button type="submit" class="btn-muni">Cerrar y enviar a verificación</button>
+      <a class="boton" href="{% url 'tubo:tablero' %}">Cancelar</a>
+    </p>
+  </form>
+
+{% endblock %}

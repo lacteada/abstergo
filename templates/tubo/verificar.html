@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'tubo:por_verificar' %}">Por verificar</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ titulo }}</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+  </div>
+
+  <p class="subtitulo">
+    {{ tarea.referencia }} · {{ tarea.titulo }} ·
+    Responsable: {{ tarea.responsable.get_full_name|default:"—" }}
+  </p>
+
+  <section class="panel-caja">
+    <h2>Evidencias adjuntas</h2>
+    <ul class="panel-lista">
+      {% for evidencia in evidencias %}
+        <li>
+          <span>
+            {{ evidencia.referencia }} · {{ evidencia.get_estado_revision_display }}
+            {% if evidencia.tipo %} · {{ evidencia.tipo }}{% endif %}
+          </span>
+          <span>
+            {% if evidencia.archivo %}
+              <a class="accion" href="{{ evidencia.archivo.url }}" target="_blank" rel="noopener">Ver archivo</a>
+            {% endif %}
+            {% if evidencia.vinculo %}
+              <a class="accion" href="{{ evidencia.vinculo }}" target="_blank" rel="noopener">Abrir vínculo</a>
+            {% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li class="vacio">Sin evidencias adjuntas.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <form class="formulario" method="post" action="{% url 'tubo:tareas_verificar' tarea.pk %}">
+    {% csrf_token %}
+    {% for campo in formulario %}
+      <p class="campo{% if campo.errors %} campo-error{% endif %}">
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% for error in campo.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    <p class="acciones-formulario">
+      <button type="submit" class="btn-muni">Registrar decisión</button>
+      <a class="boton" href="{% url 'tubo:por_verificar' %}">Volver</a>
+    </p>
+  </form>
+
+{% endblock %}

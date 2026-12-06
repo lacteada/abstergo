@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block titulo %}Configuración del período · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Configuración del período</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+  </div>
+
+  {% if consola %}
+    <p class="subtitulo">{{ consola.periodo.nombre }} · {{ consola.periodo.inicio }} a {{ consola.periodo.termino }}</p>
+
+    <div class="tarjetas">
+      <div class="tarjeta">
+        <span class="tarjeta-numero">{{ consola.areas }}</span>
+        <span class="tarjeta-texto">Áreas con metas</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-numero">{{ consola.metas }}</span>
+        <span class="tarjeta-texto">Metas totales</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-numero">{{ consola.metas_por_funcionario }}</span>
+        <span class="tarjeta-texto">Metas por funcionario</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-numero">{{ consola.reclamos }}</span>
+        <span class="tarjeta-texto">Reclamos registrados</span>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-numero">{{ consola.felicitaciones }}</span>
+        <span class="tarjeta-texto">Felicitaciones registradas</span>
+      </div>
+    </div>
+
+    <section class="panel-caja">
+      <h2>Límites de puntaje del período</h2>
+      <ul class="panel-lista">
+        <li><span>Máximo de reclamos por área</span><span>{{ consola.tope_reclamos }}</span></li>
+        <li><span>Máximo de felicitaciones por área</span><span>{{ consola.tope_felicitaciones }}</span></li>
+        <li><span>Tope de ajuste neto</span><span>{{ consola.tope_ajuste }}</span></li>
+        <li><span>Umbral mínimo / ámbar</span><span>{{ consola.umbral_minimo }} / {{ consola.umbral_ambar }}</span></li>
+        <li><span>Tope por ítem / total</span><span>{{ consola.tope_item }} / {{ consola.tope_total }}</span></li>
+      </ul>
+      <div class="acciones-chips">
+        <a class="chip" href="{% url 'sgr:periodos_editar' consola.periodo.pk %}">Editar período</a>
+        <a class="chip" href="{% url 'sgr:metas' %}">Metas de indicador</a>
+        <a class="chip" href="{% url 'sgr:conductas' %}">Reclamos y felicitaciones</a>
+        <a class="chip" href="{% url 'sgr:areas' %}">Áreas</a>
+        <a class="chip" href="{% url 'sgr:indicadores' %}">Indicadores</a>
+      </div>
+    </section>
+
+    {% if resumen %}
+      <section class="panel-caja dashboard-sgr">
+        <h2>Tablero del período</h2>
+        {% include "sgr/partials/tablero_tabla.html" with resumen=resumen %}
+      </section>
+    {% endif %}
+  {% else %}
+    <p class="vacio">Aún no hay períodos cargados.</p>
+  {% endif %}
+
+{% endblock %}

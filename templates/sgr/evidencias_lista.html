@@ -2,7 +2,7 @@
 
 {% block encabezado %}
   <th>Código</th>
-  <th>Registro</th>
+  <th>Compromiso</th>
   <th>Autor</th>
   <th>Revisión</th>
   <th>Fecha</th>
@@ -11,7 +11,7 @@
 
 {% block fila %}
   <td>{{ fila.referencia }}</td>
-  <td>{{ fila.registro.referencia }}</td>
+  <td>{{ fila.compromiso.referencia|default:"—" }}</td>
   <td>{{ fila.autor|default:"—" }}</td>
   <td><span class="estado {{ fila.estado_revision }}">{{ fila.get_estado_revision_display }}</span></td>
   <td>{{ fila.fecha|date:"d-m-Y H:i" }}</td>

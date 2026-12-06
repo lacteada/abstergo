@@ -8,7 +8,6 @@ El glosario está en `documentacion/documento_tecnico.md`.
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.atenciones.models import Atencion
@@ -44,7 +43,7 @@ from apps.sgr.models import (
     RegistroGestion,
     Validacion,
 )
-from apps.sgr.validaciones import falta_evidencia
+from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo.models import TareaTubo
 
 Usuario = get_user_model()
@@ -688,18 +687,6 @@ class RegistroGestionSerializer(CodigoVisibleMixin, serializers.ModelSerializer)
     )
     version = serializers.IntegerField(read_only=True)
 
-    # Evidencia adjunta en la misma creación (una por actividad): se crea la
-    # Evidencia al guardar el registro. Campos de escritura, no del modelo.
-    evidence_file = serializers.FileField(
-        source="evidencia_archivo", write_only=True, required=False
-    )
-    evidence_link = serializers.URLField(
-        source="evidencia_vinculo", write_only=True, required=False, allow_blank=True
-    )
-    evidence_kind = serializers.CharField(
-        source="evidencia_tipo", write_only=True, required=False, allow_blank=True
-    )
-
     class Meta:
         model = RegistroGestion
         fields = [
@@ -724,54 +711,14 @@ class RegistroGestionSerializer(CodigoVisibleMixin, serializers.ModelSerializer)
             "organization",
             "commitment",
             "version",
-            "evidence_file",
-            "evidence_link",
-            "evidence_kind",
         ]
 
     def validate(self, datos):
-        # Se separa la evidencia de los datos del registro antes de validar.
-        self._evidencia = {
-            "archivo": datos.pop("evidencia_archivo", None),
-            "vinculo": datos.pop("evidencia_vinculo", "") or "",
-            "tipo": datos.pop("evidencia_tipo", "") or "",
-        }
-        # Igual que la web: la regla del 4° trimestre vive en el modelo.
+        # Igual que la web: la regla del 4° trimestre vive en el modelo. La
+        # evidencia ya no se adjunta aquí; se pide al cerrar el compromiso.
         instancia = RegistroGestion(**{**datos})
         instancia.clean()
-        # RN-010: la regla y su mensaje viven en un solo lugar (web y API).
-        mensaje = falta_evidencia(
-            datos.get("indicador"),
-            self._evidencia["archivo"],
-            self._evidencia["vinculo"],
-        )
-        if mensaje:
-            raise serializers.ValidationError({"evidence_file": mensaje})
-        archivo = self._evidencia["archivo"]
-        if archivo:
-            prueba = Evidencia(archivo=archivo)
-            try:
-                prueba.clean()
-            except DjangoValidationError as error:
-                raise serializers.ValidationError({"evidence_file": error.messages})
         return datos
-
-    def create(self, validado):
-        datos_evidencia = self._evidencia
-        registro = RegistroGestion.objects.create(**validado)
-        if datos_evidencia["archivo"] or datos_evidencia["vinculo"]:
-            request = self.context.get("request")
-            autor = getattr(request, "user", None) if request else None
-            archivo = datos_evidencia["archivo"]
-            Evidencia.objects.create(
-                registro=registro,
-                autor=autor,
-                archivo=archivo,
-                vinculo=datos_evidencia["vinculo"],
-                tipo=datos_evidencia["tipo"],
-                tamano=archivo.size if archivo else None,
-            )
-        return registro
 
 
 class AjusteConductaSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.ModelSerializer):
@@ -842,8 +789,17 @@ class AusenciaSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
 
 
 class EvidenciaSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
+    task = serializers.PrimaryKeyRelatedField(
+        source="compromiso",
+        queryset=TareaTubo.objects.all(),
+        allow_null=True,
+        required=False,
+    )
     record = serializers.PrimaryKeyRelatedField(
-        source="registro", queryset=RegistroGestion.objects.all()
+        source="registro",
+        queryset=RegistroGestion.objects.all(),
+        allow_null=True,
+        required=False,
     )
     file = serializers.FileField(source="archivo", required=False)
     link = serializers.URLField(source="vinculo", allow_blank=True, required=False)
@@ -860,6 +816,7 @@ class EvidenciaSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
         fields = [
             "id",
             "reference_code",
+            "task",
             "record",
             "file",
             "link",
@@ -869,7 +826,7 @@ class EvidenciaSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
         ]
 
     def validate(self, datos):
-        # Aplica la misma regla del modelo (archivo obligatorio, formato y
+        # Aplica la misma regla del modelo (archivo o vínculo, formato y
         # tamaño), que el ModelSerializer no ejecuta por sí solo.
         instancia = Evidencia(**{**datos})
         instancia.clean()
@@ -960,6 +917,29 @@ class TareaTuboSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.Mod
             "created_at",
             "due_date",
         ]
+
+
+class CierreCompromisoSerializer(serializers.Serializer):
+    """Cerrar un compromiso desde la API: adjuntar su evidencia."""
+
+    file = serializers.FileField(source="archivo", required=False)
+    link = serializers.URLField(source="vinculo", allow_blank=True, required=False)
+    kind = serializers.CharField(source="tipo", allow_blank=True, required=False)
+
+    def validate(self, datos):
+        mensaje = falta_evidencia_cierre(
+            datos.get("archivo"), datos.get("vinculo") or ""
+        )
+        if mensaje:
+            raise serializers.ValidationError({"file": mensaje})
+        return datos
+
+
+class VerificacionCompromisoSerializer(serializers.Serializer):
+    """La decisión del verificador sobre la evidencia de cierre."""
+
+    decision = serializers.ChoiceField(choices=Validacion.DECISIONES)
+    observation = serializers.CharField(allow_blank=True, required=False)
 
 
 class CasoSocialSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.ModelSerializer):

@@ -66,16 +66,29 @@
                   <span class="kanban-concluido">Concluido</span>
                   <a class="kanban-ver" href="{% url 'tubo:tareas_consultar' tarea.pk %}" data-modal>Ver Detalle</a>
                 </div>
+              {% elif tarea.estado == 'por_verificar' %}
+                <div class="kanban-pie">
+                  <span class="kanban-responsable">Esperando verificación</span>
+                  <a class="kanban-ver" href="{% url 'tubo:tareas_consultar' tarea.pk %}" data-modal>Ver</a>
+                  {% if puede_verificar %}
+                    <a class="kanban-accion kanban-accion-fuerte"
+                       href="{% url 'tubo:tareas_verificar' tarea.pk %}">Verificar</a>
+                  {% endif %}
+                </div>
               {% else %}
                 <div class="kanban-pie">
                   <span class="kanban-responsable">Responsable: {% if tarea.responsable %}{{ tarea.responsable.get_full_name }}{% else %}Sin responsable{% endif %}</span>
                   <a class="kanban-ver" href="{% url 'tubo:tareas_consultar' tarea.pk %}" data-modal>Ver</a>
-                  {% if puede_escribir and tarea.accion_destino %}
+                  {% if puede_escribir and tarea.accion_destino == 'por_verificar' %}
+                    <a class="kanban-accion kanban-accion-fuerte"
+                       href="{% url 'tubo:tareas_cerrar' tarea.pk %}"
+                       title="Cerrar y adjuntar evidencia">Cerrar y adjuntar</a>
+                  {% elif puede_escribir and tarea.accion_destino %}
                     <button type="button"
                             class="kanban-accion{% if tarea.accion_destino == 'realizada' %} kanban-accion-fuerte{% endif %}"
                             data-accion data-mover="{% url 'tubo:tareas_mover' tarea.pk %}"
                             data-estado="{{ tarea.accion_destino }}">
-                      {% if tarea.accion_destino == 'pendiente' %}A Pendiente{% elif tarea.accion_destino == 'en_proceso' %}A Proceso{% else %}Realizar{% endif %}
+                      {{ tarea.accion_etiqueta }}
                     </button>
                   {% endif %}
                 </div>

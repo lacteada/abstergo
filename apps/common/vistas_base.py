@@ -25,12 +25,15 @@ def resolver_campo(objeto, campo):
     """Saca el valor de un campo por ruta ("a.b") o llamando una función.
 
     Lo comparten la exportación a Excel y la vista de consulta: una sola forma
-    de leer un campo, sin repetir el recorrido.
+    de leer un campo, sin repetir el recorrido. Si un tramo de la ruta es nulo
+    (un vínculo opcional sin llenar), el valor queda vacío en vez de reventar.
     """
     if callable(campo):
         return campo(objeto)
     valor = objeto
     for parte in campo.split("."):
+        if valor is None:
+            return ""
         valor = getattr(valor, parte, "")
         if callable(valor):
             valor = valor()

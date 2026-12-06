@@ -908,18 +908,16 @@ glosario, el mismo que usa el cliente Android:
   `contacto_nombre` → `contact_name`, `contacto_telefono` → `contact_phone`,
   `puntua` → `scores`, `motivo_no_puntua` → `no_score_reason`,
   `estado` → `status`, `accion` → `action`, `actividad` → `activity`,
-  `organizacion` → `organization`, `version` se mantiene. Además, en la
-  **creación** acepta la evidencia adjunta (solo escritura): `evidencia_archivo`
-  → `evidence_file`, `evidencia_vinculo` → `evidence_link`,
-  `evidencia_tipo` → `evidence_kind`.
+  `organizacion` → `organization`, `version` se mantiene. La actividad **ya no
+  recibe evidencia**: se adjunta al cerrar el compromiso.
 - `AjusteConducta` → `sgr_conduct`: `area` se mantiene, `tipo` → `kind`,
   `fecha` → `date`, `respaldo` → `backing`, `medio` → `medium`, `valor` → `value`,
   `periodo` → `period`.
 - `Ausencia` → `absence`: `area` se mantiene, `periodo` → `period`,
   `tipo` → `kind`, `desde` → `start`, `hasta` → `end`, `dias` → `days`.
-- `Evidencia` → `evidence`: `registro` → `record`, `archivo` → `file`,
-  `vinculo` → `link`, `autor` → `author`, `tipo` → `kind`,
-  `estado_revision` → `review_status`.
+- `Evidencia` → `evidence`: `compromiso` → `task`, `registro` → `record` (ambos
+  opcionales), `archivo` → `file`, `vinculo` → `link`, `autor` → `author`,
+  `tipo` → `kind`, `estado_revision` → `review_status`.
 - `Validacion` → `validation`: `evidencia` → `evidence`,
   `verificador` → `reviewer`, `decision` se mantiene, `observacion` → `observation`.
 - `TareaTubo` (el compromiso) → `task`: `titulo` → `title`,
@@ -947,6 +945,9 @@ glosario, el mismo que usa el cliente Android:
   `territories`, `sgr-periods`, `sgr-areas`, `sgr-indicators`, `sgr-targets`,
   `sgr-records`, `sgr-conducts`, `sgr-absences`, `tasks`, `evidence`, `validations`,
   `social-cases`, `comments`, `alerts`.
+- Acciones del compromiso en la API: `POST /api/v1/tasks/{id}/close/` (adjunta la
+  evidencia y lo deja `por_verify`) y `POST /api/v1/tasks/{id}/review/` (solo el
+  verificador: aprueba, pide corrección o rechaza).
 - Las exportaciones `.xlsx` respetan el filtro y agregan una fila de título con
   la **fecha de generación** (RF-033).
 - Las claves de módulo de la matriz (§18.2) viajan en `read_modules` y
@@ -1102,17 +1103,24 @@ Fuente: `apps/sgr/`, `apps/comunidad/`, `apps/tubo/`, `apps/common/permisos.py`.
 ### 20.3 Tubo de trabajo (`apps/tubo`)
 
 - Modelo `TareaTubo`: título, descripción, estado
-  (`ingresada → pendiente → en_proceso → realizada`), delegación, territorio
-  (sector), tipo (externo/interno), solicitante, responsable, apoyo, avance y
-  fechas. Exige responsable y fecha de compromiso (RF-017).
+  (`ingresada → pendiente → en_proceso → por_verificar → realizada`), delegación,
+  territorio (sector), tipo (externo/interno), solicitante, responsable, apoyo,
+  avance y fechas. Exige responsable y fecha de compromiso (RF-017).
+- **Cierre con evidencia y verificación**: pasar un compromiso a completado no lo
+  da por realizado. `en_proceso → por_verificar` exige una `Evidencia` adjunta
+  (vista `/tubo/tareas/<pk>/cerrar/`, `Cerrar`); `por_verificar → realizada` solo
+  lo hace quien tiene `validation` (vista `/tubo/tareas/<pk>/verificar/`, `Verificar`),
+  y rechazar o pedir corrección lo devuelve a `en_proceso`. El arrastre a
+  «Realizada» de quien no verifica se normaliza a «Por verificar». La cola del
+  verificador es `/tubo/por-verificar/` (`PorVerificar`).
 - `HistorialEstado` registra cada cambio de estado (RF-018); `TareaTubo.save`
   lo crea al detectar el cambio. Las transiciones entre estados están
   controladas (`puede_pasar_a`), y `vencida`/`dias_atraso` marcan las tareas
   atrasadas (RF-019).
 - El tablero `/tubo/` es un **kanban** de la delegación activa: arriba, una fila
-  de cuatro **KPI** (total en tubo, realizadas con tasa de resolución, en
+  de **KPI** (total en tubo, realizadas con tasa de resolución, por verificar, en
   proceso y pendientes) y abajo una columna por estado, numerada y con código de
-  color (gris, rojo, ámbar, verde) que se repite en el borde y el título de la
+  color (gris, rojo, ámbar, azul, verde) que se repite en el borde y el título de la
   tarjeta. Cada tarjeta muestra el código, el documento vinculado, el título, el
   solicitante, el apoyo y el responsable, más un botón con el paso siguiente del
   flujo (`accion_destino`) y la **reasignación** de responsable (RF-053);
@@ -1138,6 +1146,37 @@ Fuente: `apps/sgr/`, `apps/comunidad/`, `apps/tubo/`, `apps/common/permisos.py`.
   (configuración), `sgr_records` (actividades), `sgr_adjustments` (conductas y
   días), `tasks`, `comments`, `alerts`, `evidence`, `validation` y
   `social_cases`.
+
+### 20.4.1 Metas por funcionario y topes de puntaje por período
+
+- `MetaIndicador` admite una meta **general** por `(período, área, indicador)` y
+  una meta **por funcionario** del mismo ítem: dos restricciones únicas
+  parciales (`meta_general_por_area_indicador`, `meta_por_funcionario`). El
+  formulario valida que el funcionario pertenezca a la delegación del área y el
+  tablero cuenta solo sus registros (`servicios._avance`).
+- `Periodo` configura los límites de puntaje: `tope_felicitaciones`,
+  `tope_reclamos`, `valor_felicitacion`, `valor_reclamo` y `tope_ajuste`. El
+  cálculo neto vive en `validaciones.ajuste_conductas` (una sola fuente): corta
+  cada tipo en su tope y recorta el total en valor absoluto. `AjusteConductaForm`
+  bloquea el alta al llegar al tope; se edita en `/sgr/periodos/` o en la consola
+  del período.
+- La evidencia dejó de colgar solo del registro: `Evidencia.compromiso` (FK al
+  `TareaTubo`) es ahora el vínculo principal y `registro` queda opcional. Los
+  formatos aceptados y el tamaño máximo suben a 25 MB (imagen, PDF, Office,
+  texto, video y audio). La migración `sgr/0011` enlaza las evidencias viejas con
+  el compromiso de su registro.
+
+### 20.4.2 Tableros por rol
+
+- `apps/panel/dashboards.py` arma los tres tableros y las vistas solo renderizan:
+  - **Delegación** (`/tablero/`, `DelegacionDashboard`): compromisos por estado,
+    por verificar, realizados, vencidos, evidencias pendientes y áreas.
+  - **Configuración del período** (`/periodo/`, `ConsolaPeriodo`): metas, metas por
+    funcionario, reclamos/felicitaciones y los topes del período.
+  - **Mi ficha** (`/mi-ficha/`, `FichaFuncionario`): datos de empleado, áreas a
+    cargo, metas propias con avance y las últimas entradas.
+- El menú (`apps/common/menu.py`) enlaza estos tableros y `tubo:por_verificar`:
+  «Mi tablero», «Mi ficha», «Por verificar», «Configuración del período».
 
 ### 20.5 Descriptor de cargos y catálogo de atención
 

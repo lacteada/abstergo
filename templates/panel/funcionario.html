@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mi ficha · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Mi ficha</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+    <a class="boton" href="{% url 'tubo:tablero' %}">Mi kanban</a>
+  </div>
+
+  <p class="subtitulo">
+    {{ ficha.usuario.get_full_name|default:ficha.usuario.email }}
+    {% if ficha.periodo %} · {{ ficha.periodo.nombre }}{% endif %}
+  </p>
+
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ ficha.registros }}</span>
+      <span class="tarjeta-texto">Actividades del período</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ ficha.compromisos_abiertos }}</span>
+      <span class="tarjeta-texto">Compromisos abiertos</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ ficha.metas|length }}</span>
+      <span class="tarjeta-texto">Metas asignadas</span>
+    </div>
+  </div>
+
+  <section class="panel-caja">
+    <h2>Ficha de empleado</h2>
+    <ul class="panel-lista">
+      <li><span>Correo</span><span>{{ ficha.usuario.email }}</span></li>
+      <li><span>Rol</span><span>{{ ficha.usuario.rol|default:"—" }}</span></li>
+      <li><span>Cargo</span><span>{{ ficha.usuario.cargo|default:"—" }}</span></li>
+      <li><span>Delegación</span><span>{{ ficha.usuario.delegacion|default:"—" }}</span></li>
+    </ul>
+    {% if ficha.areas %}
+      <p class="subtitulo">Áreas a cargo:</p>
+      <div class="acciones-chips">
+        {% for area in ficha.areas %}
+          <a class="chip" href="{% url 'sgr:personal' area.pk %}">{{ area.nombre }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel-caja">
+    <h2>Mis metas</h2>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Indicador</th>
+            <th>Área</th>
+            <th>Meta</th>
+            <th>Avance</th>
+            <th>Cumplido</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in ficha.metas %}
+            <tr>
+              <td>{{ fila.meta.indicador.nombre }}</td>
+              <td>{{ fila.meta.area.nombre }}</td>
+              <td>{{ fila.meta.meta }}</td>
+              <td>{{ fila.avance }}</td>
+              <td>{% widthratio fila.cumplido 1 100 %} %</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="vacio">Sin metas asignadas en este período.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel-caja">
+    <h2>Mis entradas recientes</h2>
+    <ul class="panel-lista">
+      {% for registro in ficha.ultimos %}
+        <li>
+          <span>{{ registro.fecha }} · {{ registro.indicador.nombre }}</span>
+          <span>{{ registro.get_estado_display }}</span>
+        </li>
+      {% empty %}
+        <li class="panel-vacio">Todavía no hay actividades registradas.</li>
+      {% endfor %}
+    </ul>
+    <div class="acciones-chips">
+      <a class="chip" href="{% url 'sgr:registros_nueva' %}">Registrar actividad</a>
+      <a class="chip" href="{% url 'sgr:registros' %}">Mis actividades</a>
+      <a class="chip" href="{% url 'tubo:tablero' %}">Gestionar compromisos</a>
+    </div>
+  </section>
+
+{% endblock %}

@@ -7,7 +7,7 @@ El tablero lista cada tarea en la columna de su estado. Mover una tarjeta
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView, View
 
 from apps.atenciones.models import Atencion
@@ -25,10 +25,21 @@ from apps.common.vistas_base import (
 )
 from apps.cuentas.models import Usuario
 from apps.cumplimiento.auditoria import registrar
-from apps.sgr.models import RegistroGestion
+from apps.sgr.models import Evidencia, RegistroGestion, Validacion
+from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo import servicios
-from apps.tubo.forms import CartaForm, TareaTuboForm
-from apps.tubo.models import ESTADOS, Carta, TareaTubo
+from apps.tubo.forms import (
+    CartaForm,
+    CierreForm,
+    TareaTuboForm,
+    VerificacionForm,
+)
+from apps.tubo.models import (
+    ESTADOS,
+    TRANSICION_DE_VERIFICACION,
+    Carta,
+    TareaTubo,
+)
 
 # Origen del paso manual al tubo: slug -> (modelo de origen, fábrica).
 ORIGENES = {
@@ -119,12 +130,14 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         "ingresada": "Ingresados",
         "pendiente": "Pendientes",
         "en_proceso": "En proceso",
+        "por_verificar": "Por verificar",
         "realizada": "Realizados",
     }
     COLORES = {
         "ingresada": "gris",
         "pendiente": "rojo",
         "en_proceso": "ambar",
+        "por_verificar": "azul",
         "realizada": "verde",
     }
 
@@ -156,6 +169,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         total = len(tareas)
         realizadas = len([tarea for tarea in tareas if tarea.estado == "realizada"])
         tasa = (realizadas * 100 / total) if total else 0
+        por_verificar = len([t for t in tareas if t.estado == "por_verificar"])
         contexto.update(
             titulo=self.titulo,
             seccion=self.seccion,
@@ -164,6 +178,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
             columnas=columnas,
             usuarios=Usuario.vigentes(),
             puede_escribir=puede(self.request.user, "tasks", escritura=True),
+            puede_verificar=puede(self.request.user, "validation", escritura=True),
             vencidas=len([tarea for tarea in tareas if tarea.vencida]),
             kpis=[
                 {
@@ -177,6 +192,12 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
                     "numero": realizadas,
                     "subtitulo": f"Tasa de resolución: {tasa:.1f}%".replace(".", ","),
                     "color": "verde",
+                },
+                {
+                    "titulo": "POR VERIFICAR",
+                    "numero": por_verificar,
+                    "subtitulo": "Evidencias esperando al verificador",
+                    "color": "azul",
                 },
                 {
                     "titulo": "EN PROCESO ACTIVO",
@@ -224,8 +245,165 @@ class Historial(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         return contexto
 
 
+class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
+    """Cierra un compromiso: exige evidencia y lo deja «por verificar»."""
+
+    model = TareaTubo
+
+    def _tarea(self, request, pk):
+        return get_object_or_404(
+            acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
+        )
+
+    def get(self, request, pk):
+        tarea = self._tarea(request, pk)
+        if not tarea.puede_pasar_a("por_verificar"):
+            messages.error(request, "Este compromiso no está en condiciones de cerrarse.")
+            return redirect("tubo:tablero")
+        return render(
+            request,
+            "tubo/cierre.html",
+            {
+                "tarea": tarea,
+                "formulario": CierreForm(compromiso=tarea),
+                "titulo": "Cerrar compromiso",
+            },
+        )
+
+    def post(self, request, pk):
+        tarea = self._tarea(request, pk)
+        formulario = CierreForm(request.POST, request.FILES, compromiso=tarea)
+        if not formulario.is_valid():
+            return render(
+                request,
+                "tubo/cierre.html",
+                {
+                    "tarea": tarea,
+                    "formulario": formulario,
+                    "titulo": "Cerrar compromiso",
+                },
+                status=400,
+            )
+        archivo = formulario.cleaned_data.get("archivo")
+        Evidencia.objects.create(
+            compromiso=tarea,
+            autor=request.user,
+            archivo=archivo,
+            vinculo=formulario.cleaned_data.get("vinculo") or "",
+            tipo=formulario.cleaned_data.get("tipo") or "",
+            tamano=archivo.size if archivo else None,
+        )
+        tarea.estado = "por_verificar"
+        tarea._usuario_cambio = request.user
+        tarea.save(update_fields=["estado"])
+        registrar(request, "editar", tarea, "Compromiso cerrado con evidencia.")
+        messages.success(
+            request, "Compromiso cerrado. Queda a la espera de la verificación."
+        )
+        return redirect("tubo:tablero")
+
+
+class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
+    """La decisión del verificador sobre la evidencia de cierre.
+
+    El permiso se resuelve por `validation` (no por `tasks`): quien verifica no
+    administra el tablero, solo aprueba el cierre.
+    """
+
+    model = Validacion
+
+    def _tarea(self, request, pk):
+        return get_object_or_404(
+            acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
+        )
+
+    def get(self, request, pk):
+        tarea = self._tarea(request, pk)
+        if not puede(request.user, "validation", escritura=True):
+            raise Http404("Tu rol no verifica evidencias.")
+        return render(
+            request,
+            "tubo/verificar.html",
+            {
+                "tarea": tarea,
+                "evidencias": tarea.evidencias.select_related("autor"),
+                "formulario": VerificacionForm(),
+                "titulo": "Verificar cierre",
+            },
+        )
+
+    def post(self, request, pk):
+        tarea = self._tarea(request, pk)
+        if not puede(request.user, "validation", escritura=True):
+            raise Http404("Tu rol no verifica evidencias.")
+        formulario = VerificacionForm(request.POST)
+        if not formulario.is_valid():
+            return render(
+                request,
+                "tubo/verificar.html",
+                {
+                    "tarea": tarea,
+                    "evidencias": tarea.evidencias.select_related("autor"),
+                    "formulario": formulario,
+                    "titulo": "Verificar cierre",
+                },
+                status=400,
+            )
+        decision = formulario.cleaned_data["decision"]
+        observacion = formulario.cleaned_data.get("observacion") or ""
+        evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
+        if not evidencias.exists():
+            evidencias = tarea.evidencias.all()
+        for evidencia in evidencias:
+            Validacion.objects.create(
+                evidencia=evidencia,
+                verificador=request.user,
+                decision=decision,
+                observacion=observacion,
+            )
+        registrar(request, "editar", tarea, f"Verificación: {decision}.")
+        if decision == "aprobada":
+            messages.success(request, "Compromiso dado por realizado.")
+        else:
+            messages.warning(
+                request, "Se pidió rehacer el compromiso; vuelve a «En proceso»."
+            )
+        return redirect("tubo:por_verificar")
+
+
+class PorVerificar(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
+    """La cola simple del verificador: compromisos con evidencia por revisar."""
+
+    template_name = "tubo/por_verificar.html"
+    model = Validacion
+    titulo = "Evidencias por verificar"
+    seccion = "tubo_verificar"
+    url_listado = "tubo:por_verificar"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        tareas = acotar(
+            self.request,
+            TareaTubo.todos.filter(estado="por_verificar").select_related(
+                "delegacion", "responsable"
+            ),
+            campo_delegacion_de(TareaTubo),
+        ).prefetch_related("evidencias")
+        contexto.update(
+            titulo=self.titulo,
+            seccion=self.seccion,
+            tareas=tareas,
+            puede_verificar=puede(self.request.user, "validation", escritura=True),
+        )
+        return contexto
+
+
 class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
-    """Cambia el estado de una tarea y reordena su columna (arrastre del kanban)."""
+    """Cambia el estado de una tarea y reordena su columna (arrastre del kanban).
+
+    Cerrar un compromiso exige evidencia y lo deja «por verificar». Aprobar esa
+    evidencia lo pasa a «realizada» y solo lo puede hacer el verificador.
+    """
 
     model = TareaTubo
 
@@ -236,14 +414,28 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
         nuevo = request.POST.get("estado")
         if nuevo not in dict(ESTADOS):
             return JsonResponse({"error": "estado inválido"}, status=400)
+        # Quien no verifica no «realiza»: su cierre es «por verificar». Se
+        # normaliza antes de mirar las transiciones, así el arrastre a la última
+        # columna se convierte en un cierre con evidencia.
+        if nuevo == TRANSICION_DE_VERIFICACION and not puede(
+            request.user, "validation", escritura=True
+        ):
+            nuevo = "por_verificar"
         if not tarea.puede_pasar_a(nuevo):
             return JsonResponse({"error": "transición no permitida"}, status=400)
+        if nuevo == "por_verificar" and not tarea.evidencias.exists():
+            return JsonResponse(
+                {"error": falta_evidencia_cierre(None, None), "exige_evidencia": True},
+                status=400,
+            )
         if tarea.estado != nuevo:
             tarea.estado = nuevo
             tarea._usuario_cambio = request.user
             tarea.save(update_fields=["estado"])
         self._reordenar(request, nuevo)
-        return JsonResponse({"pk": tarea.pk, "estado": tarea.estado})
+        return JsonResponse(
+            {"pk": tarea.pk, "estado": tarea.estado, "exige_evidencia": tarea.exige_evidencia}
+        )
 
     @staticmethod
     def _reordenar(request, estado):

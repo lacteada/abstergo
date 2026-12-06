@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block titulo %}Tablero de la delegación · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Tablero de la delegación</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+    <a class="boton" href="{% url 'tubo:tablero' %}">Ver kanban</a>
+  </div>
+
+  <p class="subtitulo">
+    {% if panel.delegacion %}
+      {{ panel.delegacion.codigo }} · {{ panel.delegacion.nombre }}
+    {% else %}
+      Todas las delegaciones
+    {% endif %}
+    {% if periodo %} · {{ periodo.nombre }}{% endif %}
+  </p>
+
+  <div class="tarjetas">
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.compromisos }}</span>
+      <span class="tarjeta-texto">Compromisos</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.abiertos }}</span>
+      <span class="tarjeta-texto">Abiertos</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.por_verificar }}</span>
+      <span class="tarjeta-texto">Por verificar</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.realizados }}</span>
+      <span class="tarjeta-texto">Realizados</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.vencidos }}</span>
+      <span class="tarjeta-texto">Vencidos</span>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta-numero">{{ panel.evidencias_pendientes }}</span>
+      <span class="tarjeta-texto">Evidencias por revisar</span>
+    </div>
+  </div>
+
+  <section class="panel-caja">
+    <h2>Acciones de la delegación</h2>
+    <div class="acciones-chips">
+      <a class="chip" href="{% url 'tubo:tablero' %}">Kanban de compromisos</a>
+      <a class="chip" href="{% url 'tubo:por_verificar' %}">Evidencias por verificar</a>
+      <a class="chip" href="{% url 'tubo:agenda' %}">Mi agenda</a>
+      <a class="chip" href="{% url 'sgr:tablero' %}">Tablero SGR</a>
+      <a class="chip" href="{% url 'sgr:registros' %}">Actividades</a>
+    </div>
+  </section>
+
+  <section class="panel-caja">
+    <h2>Áreas de la delegación</h2>
+    <p class="subtitulo">{{ panel.areas }} área{{ panel.areas|pluralize }} con metas configuradas.</p>
+  </section>
+
+{% endblock %}

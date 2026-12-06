@@ -595,6 +595,7 @@ tr.fila-deshabilitada .estado.inactivo {
 .panel-lista li:last-child { border-bottom: 0; }
 .panel-lista .panel-vacio { color: #5f6672; justify-content: flex-start; }
 .estado.verde { background: #e4f4e8; color: #1d6b33; }
+.estado.azul { background: #e3eef7; color: #1F6FA8; }
 .estado.naranja { background: #fdf3d7; color: #8a5a00; }
 .estado.rojo { background: #fbe6e6; color: #9b1c1c; }
 
@@ -649,6 +650,8 @@ tr.fila-deshabilitada .estado.inactivo {
 .kpi-verde .kpi-numero { color: #1E8449; }
 .kpi-ambar { border-left-color: #D4962A; }
 .kpi-ambar .kpi-numero { color: #D4962A; }
+.kpi-azul { border-left-color: #1F6FA8; }
+.kpi-azul .kpi-numero { color: #1F6FA8; }
 
 /* ---------- Tablero del tubo: kanban ----------
    Una columna por estado; el código de color (gris, rojo, ámbar, verde) se
@@ -678,6 +681,7 @@ tr.fila-deshabilitada .estado.inactivo {
 }
 .kanban-col-rojo .kanban-cabecera h2 { color: #A50F15; }
 .kanban-col-ambar .kanban-cabecera h2 { color: #8A5A14; }
+.kanban-col-azul .kanban-cabecera h2 { color: #1F6FA8; }
 .kanban-col-verde .kanban-cabecera h2 { color: #1E8449; }
 .kanban-cabecera-marcas { display: inline-flex; align-items: center; gap: 8px; }
 .kanban-atrasadas {
@@ -698,6 +702,7 @@ tr.fila-deshabilitada .estado.inactivo {
 .kanban-tarjeta.arrastrando { opacity: .55; }
 .kanban-tarjeta-rojo { border-left-color: #A50F15; }
 .kanban-tarjeta-ambar { border-left-color: #D4962A; }
+.kanban-tarjeta-azul { border-left-color: #1F6FA8; }
 .kanban-tarjeta-verde { border-left-color: #1E8449; }
 /* La tarjeta realizada lleva un realce rosado. */
 .kanban-hecha { box-shadow: 0 2px 10px rgba(196, 18, 48, .16); }
@@ -720,6 +725,7 @@ tr.fila-deshabilitada .estado.inactivo {
 }
 .kanban-tarjeta-rojo .kanban-codigo { color: #A50F15; }
 .kanban-tarjeta-ambar .kanban-codigo { color: #8A5A14; }
+.kanban-tarjeta-azul .kanban-codigo { color: #1F6FA8; }
 .kanban-tarjeta-verde .kanban-codigo { color: #1E8449; }
 .kanban-documento {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

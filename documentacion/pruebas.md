@@ -3,7 +3,7 @@
 Sistema Municipal de Gestión de Atención Ciudadana (Abstergo).
 Acompaña a los requisitos del PDF de la segunda evaluación.
 
-- Fecha de la corrida: 2026-10-19 · actualizado 2026-11-24 (131 pruebas)
+- Fecha de la corrida: 2026-10-19 · actualizado 2026-12-06 (153 pruebas)
 - Responsable: equipo de desarrollo (Abstergo)
 - Entorno funcional: SQLite temporal vía `scripts/verificar.sh` (Air/Dev).
 - Entorno de carga: AWS (EC2 + Apache + gunicorn + MariaDB).
@@ -44,7 +44,7 @@ cd ~/code/ina/backend/abstergo
 bash scripts/verificar.sh        # espera VERIFICACIÓN OK
 ```
 
-Resultado de la última corrida (2026-11-24): **131 pruebas, 0 fallos**; `ruff` limpio; `bash scripts/verificar.sh` termina en `VERIFICACIÓN OK`.
+Resultado de la última corrida (2026-12-06): **153 pruebas, 0 fallos**; `ruff` limpio; `bash scripts/verificar.sh` termina en `VERIFICACIÓN OK`.
 
 ## 2. Pruebas manuales de interfaz
 

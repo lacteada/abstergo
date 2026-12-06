@@ -11,12 +11,14 @@ from apps.common.permisos import puede
 
 # (título, ruta de la url, módulo, clave de sección)
 TRABAJO = [
+    ("Mi tablero", "panel:delegacion", "tasks", "delegacion_dashboard"),
+    ("Mi ficha", "panel:funcionario", "sgr_records", "funcionario_dashboard"),
     ("Atenciones", "atenciones:listado", "cases", "atenciones"),
     ("Compromisos", "tubo:tablero", "tasks", "tubo"),
     ("Cartas", "tubo:cartas", "tasks", "tubo_cartas"),
+    ("Por verificar", "tubo:por_verificar", "validation", "tubo_verificar"),
     ("Actividades", "sgr:registros", "sgr_records", "sgr_registros"),
     ("Evidencias", "sgr:evidencias", "evidence", "sgr_evidencias"),
-    ("Por validar", "sgr:validaciones", "validation", "sgr_validaciones"),
     ("Tablero SGR", "sgr:tablero", "sgr", "sgr_tablero"),
     ("Casos sociales", "casos:casos", "social_cases", "casos"),
     ("Organizaciones", "comunidad:organizaciones", "community", "organizaciones"),
@@ -24,6 +26,7 @@ TRABAJO = [
 ]
 
 MANTENEDORES = [
+    ("Configuración del período", "panel:periodo", "sgr", "periodo_dashboard"),
     ("Evidencia de calidad", "calidad", "quality", "calidad"),
     ("Delegaciones", "organizacion:delegaciones", "delegations", "delegaciones"),
     ("Territorios", "organizacion:territorios", "territories", "territorios"),

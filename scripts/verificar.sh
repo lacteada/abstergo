@@ -85,6 +85,7 @@ for ruta in ["/", "/delegaciones/", "/cargos/", "/territorios/", "/usuarios/", "
              "/sgr/evidencias/", "/sgr/validaciones/", "/sgr/ausencias/",
              "/sgr/comentarios/", "/sgr/alertas/",
              "/tubo/", "/tubo/tareas/", "/tubo/agenda/", "/tubo/cartas/", "/tubo/cartas/kanban/",
+             "/tubo/por-verificar/", "/tablero/", "/periodo/", "/mi-ficha/",
              "/casos/", "/casos/llamadas/", "/admin/"]:
     assert c.get(ruta).status_code == 200, ruta
 
@@ -101,6 +102,10 @@ for ruta_api in ["/api/v1/auth/recover/", "/api/v1/auth/verify/",
                  "/api/v1/social-cases/",
                  "/api/v1/comments/", "/api/v1/alerts/"]:
     assert ruta_api in esquema, ruta_api
+
+# Acciones nuevas del kanban móvil: cerrar y verificar un compromiso.
+assert "/api/v1/tasks/{id}/close/" in esquema, "cierre de compromiso"
+assert "/api/v1/tasks/{id}/review/" in esquema, "verificación de compromiso"
 
 a = Client()
 r = a.post("/api/v1/auth/login/", {"email": "admin@test.cl", "password": "Clave.123"})

@@ -14,6 +14,13 @@ urlpatterns = [
     path("tubo/tareas/<int:pk>/desactivar/", views.Desactivar.as_view(), name="tareas_desactivar"),
     path("tubo/tareas/<int:pk>/reactivar/", views.Reactivar.as_view(), name="tareas_reactivar"),
     path("tubo/tareas/<int:pk>/mover/", views.Mover.as_view(), name="tareas_mover"),
+    path("tubo/tareas/<int:pk>/cerrar/", views.Cerrar.as_view(), name="tareas_cerrar"),
+    path(
+        "tubo/tareas/<int:pk>/verificar/",
+        views.Verificar.as_view(),
+        name="tareas_verificar",
+    ),
+    path("tubo/por-verificar/", views.PorVerificar.as_view(), name="por_verificar"),
     path("tubo/enviar/<str:origen>/<int:pk>/", views.EnviarAlTubo.as_view(), name="enviar"),
     path("tubo/tareas/<int:pk>/reasignar/", views.Reasignar.as_view(), name="tareas_reasignar"),
     path(

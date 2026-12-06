@@ -304,30 +304,6 @@ class RegistrosListado(_Registros, ListadoBase):
 class RegistrosAlta(_Registros, AltaBase):
     titulo = "Nuevo registro"
 
-    def form_valid(self, form):
-        respuesta = super().form_valid(form)
-        self._crear_evidencia(form)
-        return respuesta
-
-    def _crear_evidencia(self, form):
-        """Crea la evidencia adjunta en el mismo alta (una por actividad).
-
-        El autor es quien registra y el vínculo con la actividad es el registro
-        recién creado.
-        """
-        archivo = form.cleaned_data.get("evidencia_archivo")
-        vinculo = form.cleaned_data.get("evidencia_vinculo")
-        if not (archivo or vinculo):
-            return
-        Evidencia.objects.create(
-            registro=self.object,
-            autor=self.request.user,
-            archivo=archivo,
-            vinculo=vinculo or "",
-            tipo=form.cleaned_data.get("evidencia_tipo") or "",
-            tamano=archivo.size if archivo else None,
-        )
-
 
 class RegistrosEdicion(_Registros, EdicionBase):
     titulo = "Editar registro"
@@ -579,12 +555,12 @@ class _Evidencias:
 class EvidenciasListado(_Evidencias, ListadoBase):
     template_name = "sgr/evidencias_lista.html"
     etiqueta_nueva = "Nueva evidencia"
-    busqueda = ("referencia", "tipo", "registro__referencia", "autor__first_name")
-    relacionadas = ("registro", "autor")
+    busqueda = ("referencia", "tipo", "compromiso__referencia", "autor__first_name")
+    relacionadas = ("compromiso", "autor")
     exportar_nombre = "evidencias"
     exportar_columnas = (
         ("Código", "referencia"),
-        ("Registro", "registro.referencia"),
+        ("Compromiso", "compromiso.referencia"),
         ("Autor", "autor.get_full_name"),
         ("Revisión", "get_estado_revision_display"),
         ("Fecha", "fecha"),
@@ -611,6 +587,7 @@ class EvidenciasBorrado(_Evidencias, BorradoBase):
 class EvidenciasConsulta(_Evidencias, ConsultaBase):
     consulta_campos = (
         ("Código", "referencia"),
+        ("Compromiso", "compromiso.referencia"),
         ("Registro", "registro.referencia"),
         ("Autor", "autor.get_full_name"),
         ("Tipo", "tipo"),

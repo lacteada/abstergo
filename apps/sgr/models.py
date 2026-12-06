@@ -131,6 +131,19 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
     tope_total = models.DecimalField(
         "tope total", max_digits=4, decimal_places=2, default=Decimal("1.50")
     )
+    tope_felicitaciones = models.PositiveIntegerField(
+        "máximo de felicitaciones", default=3
+    )
+    tope_reclamos = models.PositiveIntegerField("máximo de reclamos", default=2)
+    valor_felicitacion = models.DecimalField(
+        "valor por felicitación", max_digits=4, decimal_places=2, default=Decimal("0.10")
+    )
+    valor_reclamo = models.DecimalField(
+        "valor por reclamo", max_digits=4, decimal_places=2, default=Decimal("-0.20")
+    )
+    tope_ajuste = models.DecimalField(
+        "tope de ajuste", max_digits=4, decimal_places=2, default=Decimal("0.30")
+    )
     version = models.PositiveIntegerField("versión", default=1)
     reabierto_por = models.ForeignKey(
         "cuentas.Usuario",
@@ -306,9 +319,18 @@ class MetaIndicador(ConReferencia, BorradoLogico):
         verbose_name_plural = "metas de indicador"
         ordering = ["periodo", "area", "indicador"]
         constraints = [
+            # Una meta general por área e indicador, y una meta propia por
+            # funcionario: el mismo ítem se puede repartir entre personas.
             models.UniqueConstraint(
-                fields=["periodo", "area", "indicador"], name="meta_por_area_indicador"
-            )
+                fields=["periodo", "area", "indicador"],
+                condition=models.Q(funcionario__isnull=True),
+                name="meta_general_por_area_indicador",
+            ),
+            models.UniqueConstraint(
+                fields=["periodo", "area", "indicador", "funcionario"],
+                condition=models.Q(funcionario__isnull=False),
+                name="meta_por_funcionario",
+            ),
         ]
 
     def __str__(self):
@@ -406,12 +428,14 @@ class RegistroGestion(ConReferencia, BorradoLogico):
     def save(self, *args, **kwargs):
         from apps.sgr.validaciones import evaluar_puntaje
 
-        self.puntua, self.motivo_no_puntua = evaluar_puntaje(
-            self.etapa,
-            self.tipo_solicitante,
-            self.contacto_nombre,
-            self.contacto_telefono,
-        )
+        # Un registro ya validado conserva su puntaje: editarlo no lo anula.
+        if self.estado not in ("aprobada", "rechazada", "correccion"):
+            self.puntua, self.motivo_no_puntua = evaluar_puntaje(
+                self.etapa,
+                self.tipo_solicitante,
+                self.contacto_nombre,
+                self.contacto_telefono,
+            )
         if not kwargs.get("update_fields"):
             self.version = (self.version or 0) + 1
         super().save(*args, **kwargs)
@@ -483,7 +507,7 @@ class AjusteConducta(ConReferencia, BorradoLogico):
 
         if self.valor is None:
             cargo = self.area.cargo.codigo if self.area_id and self.area.cargo_id else None
-            self.valor = valor_conducta(self.tipo, cargo)
+            self.valor = valor_conducta(self.tipo, cargo, self.periodo)
         super().save(*args, **kwargs)
 
     def clean(self):
@@ -536,7 +560,12 @@ class Ausencia(ConReferencia, BorradoLogico):
 
 
 class Evidencia(ConReferencia, BorradoLogico):
-    """Respaldo de una gestión (foto o vínculo) con su estado de revisión."""
+    """Respaldo de cierre: un archivo o un vínculo con su estado de revisión.
+
+    La evidencia se adjunta al **cerrar un compromiso** del tubo, no al crear
+    cualquier registro. Queda atada al compromiso y, si nace de una actividad,
+    también a su registro.
+    """
 
     PREFIJO = "EVE"
 
@@ -547,14 +576,44 @@ class Evidencia(ConReferencia, BorradoLogico):
         ("correccion", "Corrección solicitada"),
     ]
 
-    EXTENSIONES = ("jpg", "jpeg", "png", "pdf")
-    TAMANO_MAX = 5 * 1024 * 1024
+    # Formatos aceptados al cerrar: imagen, documento, planilla, video y audio.
+    EXTENSIONES = (
+        "jpg",
+        "jpeg",
+        "png",
+        "webp",
+        "heic",
+        "pdf",
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "ppt",
+        "pptx",
+        "txt",
+        "csv",
+        "mp4",
+        "mov",
+        "mp3",
+        "m4a",
+    )
+    TAMANO_MAX = 25 * 1024 * 1024
 
     registro = models.ForeignKey(
         RegistroGestion,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="evidencias",
         verbose_name="registro",
+    )
+    compromiso = models.ForeignKey(
+        "tubo.TareaTubo",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="evidencias",
+        verbose_name="compromiso",
     )
     archivo = models.FileField("archivo", upload_to="evidencias/", null=True)
     vinculo = models.URLField("vínculo", max_length=300, blank=True)
@@ -578,14 +637,19 @@ class Evidencia(ConReferencia, BorradoLogico):
         ordering = ["-fecha"]
 
     def __str__(self):
-        return f"{self.referencia} · {self.registro}"
+        destino = self.compromiso or self.registro
+        return f"{self.referencia} · {destino}"
 
     def clean(self):
-        # Una evidencia vale con archivo o con vínculo; el archivo, si viene,
-        # pasa por formato y tamaño (RNF-009).
+        # La evidencia vale con archivo o con vínculo, y debe apuntar a algo:
+        # al compromiso que se cierra o al registro de origen.
         if not (self.archivo or self.vinculo):
             raise ValidationError(
                 {"archivo": "La evidencia debe incluir un archivo o un vínculo."}
+            )
+        if not (self.compromiso_id or self.registro_id):
+            raise ValidationError(
+                {"compromiso": "La evidencia debe estar asociada a un compromiso."}
             )
         if not self.archivo:
             return
@@ -593,14 +657,19 @@ class Evidencia(ConReferencia, BorradoLogico):
         extension = nombre.rsplit(".", 1)[-1].lower() if "." in nombre else ""
         if extension not in self.EXTENSIONES:
             raise ValidationError(
-                {"archivo": "Formato no permitido (usa jpg, png o pdf)."}
+                {
+                    "archivo": (
+                        "Formato no permitido (usa imagen, PDF, Word, Excel, "
+                        "PowerPoint, texto, video o audio)."
+                    )
+                }
             )
         try:
             tamano = self.archivo.size
         except (OSError, ValueError):
             tamano = 0
         if tamano > self.TAMANO_MAX:
-            raise ValidationError({"archivo": "El archivo supera el máximo de 5 MB."})
+            raise ValidationError({"archivo": "El archivo supera el máximo de 25 MB."})
 
 
 class Validacion(ConReferencia, BorradoLogico):
@@ -640,12 +709,17 @@ class Validacion(ConReferencia, BorradoLogico):
         return f"{self.get_decision_display()} · {self.evidencia}"
 
     def clean(self):
-        # RNF-004: segregación de funciones.
-        if (
-            self.evidencia_id
-            and self.verificador_id
-            and self.evidencia.registro.funcionario_id == self.verificador_id
-        ):
+        # RNF-004: quien registró (o quien es responsable del compromiso) no
+        # valida su propia evidencia.
+        if not (self.evidencia_id and self.verificador_id):
+            return
+        autores = {self.evidencia.autor_id}
+        compromiso = self.evidencia.compromiso
+        if compromiso and compromiso.responsable_id:
+            autores.add(compromiso.responsable_id)
+        if self.evidencia.registro_id:
+            autores.add(self.evidencia.registro.funcionario_id)
+        if self.verificador_id in autores:
             raise ValidationError(
                 {"verificador": "Quien registra no puede validar su propia evidencia."}
             )
@@ -655,18 +729,30 @@ class Validacion(ConReferencia, BorradoLogico):
         evidencia = self.evidencia
         evidencia.estado_revision = self.decision
         evidencia.save(update_fields=["estado_revision"])
+
+        compromiso = evidencia.compromiso
         registro = evidencia.registro
-        if self.decision == "aprobada":
-            registro.estado = "aprobada"
-        elif self.decision == "correccion":
-            registro.estado = "correccion"
-        else:
-            registro.estado = "rechazada"
-        registro.save(update_fields=["estado"])
-        # Al aprobar la evidencia, el compromiso de origen queda realizado (RF-020).
-        if self.decision == "aprobada" and registro.compromiso_id:
-            registro.compromiso.estado = "realizada"
-            registro.compromiso.save(update_fields=["estado"])
+        if registro is None and compromiso is not None:
+            registro = RegistroGestion.objects.filter(compromiso=compromiso).first()
+        if registro is not None:
+            if self.decision == "aprobada":
+                registro.estado = "aprobada"
+            elif self.decision == "correccion":
+                registro.estado = "correccion"
+            else:
+                registro.estado = "rechazada"
+            registro.save(update_fields=["estado"])
+            compromiso = compromiso or registro.compromiso
+
+        if compromiso is None:
+            return
+        # Aprobar cierra el compromiso; rechazar o pedir corrección lo devuelve
+        # a «en proceso» para rehacer (RF-020).
+        destino = "realizada" if self.decision == "aprobada" else "en_proceso"
+        if compromiso.estado != destino:
+            compromiso.estado = destino
+            compromiso._usuario_cambio = self.verificador
+            compromiso.save(update_fields=["estado"])
 
 
 class Comentario(ConReferencia, BorradoLogico):
