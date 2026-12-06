@@ -67,11 +67,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='metaindicador',
-            constraint=models.UniqueConstraint(condition=models.Q(('funcionario__isnull', True)), fields=('periodo', 'area', 'indicador'), name='meta_general_por_area_indicador'),
-        ),
-        migrations.AddConstraint(
-            model_name='metaindicador',
-            constraint=models.UniqueConstraint(condition=models.Q(('funcionario__isnull', False)), fields=('periodo', 'area', 'indicador', 'funcionario'), name='meta_por_funcionario'),
+            constraint=models.UniqueConstraint(fields=('periodo', 'area', 'indicador'), name='meta_por_area_indicador'),
         ),
         migrations.RunPython(enlazar_evidencias, migrations.RunPython.noop),
     ]

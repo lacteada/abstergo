@@ -319,17 +319,12 @@ class MetaIndicador(ConReferencia, BorradoLogico):
         verbose_name_plural = "metas de indicador"
         ordering = ["periodo", "area", "indicador"]
         constraints = [
-            # Una meta general por área e indicador, y una meta propia por
-            # funcionario: el mismo ítem se puede repartir entre personas.
-            models.UniqueConstraint(
-                fields=["periodo", "area", "indicador"],
-                condition=models.Q(funcionario__isnull=True),
-                name="meta_general_por_area_indicador",
-            ),
+            # Una meta por área, indicador y funcionario. MariaDB no soporta
+            # constraints condicionales, así que la unicidad de la meta general
+            # (funcionario nulo) se valida en `clean()`.
             models.UniqueConstraint(
                 fields=["periodo", "area", "indicador", "funcionario"],
-                condition=models.Q(funcionario__isnull=False),
-                name="meta_por_funcionario",
+                name="meta_por_area_indicador_funcionario",
             ),
         ]
 
@@ -346,6 +341,31 @@ class MetaIndicador(ConReferencia, BorradoLogico):
             raise ValidationError(
                 {"meta": "La meta de un ítem cuantitativo debe ser mayor que cero."}
             )
+        if not (self.periodo_id and self.area_id and self.indicador_id):
+            return
+        # Una sola meta general (sin funcionario) por área e indicador: el
+        # índice único no la cubre porque MariaDB admite varios NULL.
+        if self.funcionario_id is None:
+            repetida = (
+                type(self)
+                .objects.filter(
+                    periodo_id=self.periodo_id,
+                    area_id=self.area_id,
+                    indicador_id=self.indicador_id,
+                    funcionario__isnull=True,
+                )
+                .exclude(pk=self.pk)
+                .exists()
+            )
+            if repetida:
+                raise ValidationError(
+                    {
+                        "funcionario": (
+                            "Ya existe una meta general para este ítem: asigna una "
+                            "meta general o una por funcionario, no dos generales."
+                        )
+                    }
+                )
 
 
 class RegistroGestion(ConReferencia, BorradoLogico):
