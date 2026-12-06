@@ -3,6 +3,10 @@
 Cada tarea tiene un estado (las columnas del tablero) y un funcionario
 responsable. El estado es el ciclo de vida de la tarea, no la vigencia del
 registro, así que no se usa `ConEstado` (igual que en `Atencion`).
+
+Cerrar un compromiso no lo da por realizado: lo deja «por verificar». Solo un
+verificador, al aprobar la evidencia, lo pasa a «realizada». Si la rechaza,
+vuelve a «en proceso» para rehacer.
 """
 
 from django.core.exceptions import ValidationError
@@ -18,24 +22,40 @@ ESTADOS = [
     ("ingresada", "Ingresada"),
     ("pendiente", "Pendiente"),
     ("en_proceso", "En proceso"),
+    ("por_verificar", "Por verificar"),
     ("realizada", "Realizada"),
 ]
 
+# Estados que exigen evidencia adjunta (el cierre del compromiso).
+ESTADOS_CON_EVIDENCIA = ("por_verificar", "realizada")
+
 TIPOS = [("externo", "Externo"), ("interno", "Interno")]
 
-# Transiciones permitidas entre estados (RF-018).
+# Transiciones permitidas entre estados (RF-018, RF-020).
 TRANSICIONES = {
     "ingresada": {"pendiente", "en_proceso"},
     "pendiente": {"ingresada", "en_proceso"},
-    "en_proceso": {"pendiente", "realizada"},
+    "en_proceso": {"pendiente", "por_verificar"},
+    "por_verificar": {"en_proceso", "realizada"},
     "realizada": {"en_proceso"},
 }
+
+# Solo el verificador (o el admin) puede aprobar el cierre. El resto de cambios
+# de estado lo hace el dueño del compromiso.
+TRANSICION_DE_VERIFICACION = "realizada"
 
 # El paso hacia adelante del flujo: la acción principal de cada tarjeta.
 ACCION_SIGUIENTE = {
     "ingresada": "pendiente",
     "pendiente": "en_proceso",
-    "en_proceso": "realizada",
+    "en_proceso": "por_verificar",
+}
+
+# Rótulo del botón principal, por estado.
+ETIQUETAS_ACCION = {
+    "pendiente": "A Pendiente",
+    "en_proceso": "A Proceso",
+    "por_verificar": "Cerrar y adjuntar",
 }
 
 
@@ -47,7 +67,7 @@ class TareaTubo(ConReferencia, BorradoLogico):
     titulo = models.CharField("título", max_length=160, validators=[validar_texto])
     descripcion = models.TextField("descripción", blank=True)
     estado = models.CharField(
-        "estado", max_length=12, choices=ESTADOS, default="ingresada"
+        "estado", max_length=16, choices=ESTADOS, default="ingresada"
     )
     delegacion = models.ForeignKey(
         "organizacion.Delegacion",
@@ -139,6 +159,24 @@ class TareaTubo(ConReferencia, BorradoLogico):
         return ACCION_SIGUIENTE.get(self.estado, "")
 
     @property
+    def accion_etiqueta(self):
+        return ETIQUETAS_ACCION.get(self.accion_destino, "")
+
+    @property
+    def exige_evidencia(self):
+        """¿El paso siguiente requiere adjuntar evidencia? (cierre del compromiso)"""
+        return self.accion_destino in ESTADOS_CON_EVIDENCIA
+
+    @property
+    def evidencia_aprobada(self):
+        return self.evidencias.filter(estado_revision="aprobada").exists()
+
+    @property
+    def ticket_abierto(self):
+        """Compromiso abierto: todavía en manos del funcionario."""
+        return self.estado in ("ingresada", "pendiente", "en_proceso")
+
+    @property
     def vencida(self):
         """Si la fecha de compromiso ya pasó y la tarea sigue abierta (RF-019)."""
         if not self.fecha_compromiso or self.estado == "realizada":
@@ -178,8 +216,8 @@ class HistorialEstado(ConReferencia, BorradoLogico):
     tarea = models.ForeignKey(
         TareaTubo, on_delete=models.PROTECT, related_name="historial", verbose_name="tarea"
     )
-    anterior = models.CharField("estado anterior", max_length=12, choices=ESTADOS)
-    estado = models.CharField("estado nuevo", max_length=12, choices=ESTADOS)
+    anterior = models.CharField("estado anterior", max_length=16, choices=ESTADOS)
+    estado = models.CharField("estado nuevo", max_length=16, choices=ESTADOS)
     usuario = models.ForeignKey(
         "cuentas.Usuario",
         on_delete=models.PROTECT,

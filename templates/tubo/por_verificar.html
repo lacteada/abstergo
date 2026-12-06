@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ titulo }}</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+  </div>
+
+  <p class="subtitulo">
+    Compromisos cerrados que esperan tu revisión. Al aprobar, quedan realizados;
+    al pedir corrección, vuelven a «En proceso» con el responsable.
+  </p>
+
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Título</th>
+          <th>Delegación</th>
+          <th>Responsable</th>
+          <th>Evidencias</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tarea in tareas %}
+          <tr>
+            <td>{{ tarea.referencia }}</td>
+            <td>{{ tarea.titulo }}</td>
+            <td>{{ tarea.delegacion|default:"—" }}</td>
+            <td>{{ tarea.responsable.get_full_name|default:"—" }}</td>
+            <td>{{ tarea.evidencias.all|length }}</td>
+            <td class="acciones">
+              <ul class="acciones-lista">
+                <li>
+                  <a class="accion" href="{% url 'tubo:tareas_verificar' tarea.pk %}"
+                     title="Verificar" aria-label="Verificar">
+                    {% include 'iconos/ver.html' %}<span>Verificar</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="accion" href="{% url 'tubo:tareas_consultar' tarea.pk %}"
+                     data-modal title="Consultar" aria-label="Consultar">
+                    {% include 'iconos/ver.html' %}<span>Detalle</span>
+                  </a>
+                </li>
+              </ul>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="vacio">No hay evidencias pendientes de verificación.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="pie">{{ tareas|length }} compromiso{{ tareas|length|pluralize }} por verificar.</p>
+
+{% endblock %}

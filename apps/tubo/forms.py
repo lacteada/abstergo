@@ -1,6 +1,9 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
 from apps.common.forms import FormularioCRUD
+from apps.sgr.models import Evidencia
+from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo.models import Carta, TareaTubo
 
 
@@ -40,6 +43,73 @@ class TareaTuboForm(FormularioCRUD):
         super().__init__(*args, **kwargs)
         # El orden lo administra el tablero (kanban), no la persona.
         self.fields["orden"].widget = forms.HiddenInput()
+
+
+class CierreForm(forms.Form):
+    """Cerrar un compromiso: adjuntar su evidencia y pasarlo a «por verificar».
+
+    Es el único punto donde la evidencia es obligatoria. El archivo, si viene,
+    pasa por las reglas de `Evidencia.clean()` (formato y tamaño).
+    """
+
+    archivo = forms.FileField(
+        label="Evidencia (archivo)",
+        required=False,
+        help_text=(
+            "Imagen, PDF, Word, Excel, PowerPoint, texto, video o audio, "
+            "hasta 25 MB. Desde el móvil puedes tomar la foto."
+        ),
+    )
+    vinculo = forms.URLField(
+        label="Evidencia (vínculo)",
+        required=False,
+        help_text="Alternativa al archivo: enlace a la evidencia.",
+    )
+    tipo = forms.CharField(label="Tipo de evidencia", required=False, max_length=40)
+    observacion = forms.CharField(
+        label="Observación del cierre",
+        required=False,
+        max_length=200,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+    def __init__(self, *args, compromiso=None, **kwargs):
+        self.compromiso = compromiso
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        datos = super().clean()
+        archivo = datos.get("archivo")
+        vinculo = datos.get("vinculo")
+        mensaje = falta_evidencia_cierre(archivo, vinculo)
+        if mensaje:
+            raise ValidationError({"archivo": mensaje})
+        prueba = Evidencia(
+            archivo=archivo, vinculo=vinculo or "", compromiso=self.compromiso
+        )
+        try:
+            prueba.clean()
+        except ValidationError as error:
+            raise ValidationError({"archivo": error.messages})
+        return datos
+
+
+class VerificacionForm(forms.Form):
+    """Decisión del verificador sobre la evidencia del cierre."""
+
+    decision = forms.ChoiceField(
+        label="Decisión",
+        choices=(
+            ("aprobada", "Aprobar y dar por realizado"),
+            ("correccion", "Pedir corrección"),
+            ("rechazada", "Rechazar"),
+        ),
+    )
+    observacion = forms.CharField(
+        label="Observación",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
 
 
 class CartaForm(FormularioCRUD):

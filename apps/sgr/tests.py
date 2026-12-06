@@ -325,7 +325,7 @@ def test_el_generador_marca_ingresos_sospechosos(crear_usuario):
     assert Alerta.todos.filter(tipo="ingreso-sospechoso").exists()
 
 
-# ------------------------------------------- Evidencia en el alta (mismo form)
+# -------------------------------- Cierre de compromiso y verificación
 def _datos_registro(usuario, area, indicador, **extra):
     datos = {
         "fecha": timezone.localdate().isoformat(),
@@ -342,66 +342,43 @@ def _datos_registro(usuario, area, indicador, **extra):
     return datos
 
 
-def test_el_alta_exige_evidencia_si_el_indicador_la_requiere(crear_usuario):
-    from apps.sgr.forms import RegistroGestionForm
+def _compromiso(centro, responsable):
+    from apps.tubo.models import TareaTubo
 
-    usuario = crear_usuario("fun@test.cl", codigo="funcionario")
-    area = _area()
-    indicador = Indicador.objects.create(
-        nombre="Con evidencia", grupo="gestor-social", requiere_evidencia=True
+    return TareaTubo.objects.create(
+        titulo="Poda de la plaza",
+        delegacion=centro,
+        responsable=responsable,
+        fecha_compromiso=timezone.localdate(),
+        estado="en_proceso",
     )
-    formulario = RegistroGestionForm(data=_datos_registro(usuario, area, indicador))
-    assert formulario.is_valid() is False
-    assert "evidencia_archivo" in formulario.errors
 
 
-def test_el_alta_web_crea_la_evidencia_en_la_misma_peticion(
-    cliente, crear_usuario, settings, tmp_path
-):
-    from django.core.files.uploadedfile import SimpleUploadedFile
-
-    settings.MEDIA_ROOT = tmp_path
+def test_la_actividad_ya_no_exige_evidencia_al_crearse(cliente, crear_usuario):
+    """La evidencia se pide al cerrar el compromiso, no al registrar la gestión."""
     usuario = crear_usuario("fun@test.cl", codigo="funcionario")
     area = _area()
     indicador = Indicador.objects.create(
         nombre="Con evidencia", grupo="gestor-social", requiere_evidencia=True
     )
     cliente.force_login(usuario)
-    archivo = SimpleUploadedFile("foto.png", b"contenido", content_type="image/png")
     respuesta = cliente.post(
         reverse("sgr:registros_nueva"),
-        _datos_registro(
-            usuario,
-            area,
-            indicador,
-            contacto_nombre="Ana",
-            contacto_telefono="912345678",
-            evidencia_archivo=archivo,
-            evidencia_tipo="foto",
-        ),
+        _datos_registro(usuario, area, indicador, contacto_nombre="Ana",
+                        contacto_telefono="912345678"),
     )
     assert respuesta.status_code == 302
-    registro = RegistroGestion.objects.get()
-    evidencia = Evidencia.objects.get()
-    assert evidencia.registro == registro
-    assert evidencia.autor == usuario
-    assert evidencia.tipo == "foto"
-    assert evidencia.estado_revision == "pendiente"
+    assert RegistroGestion.objects.count() == 1
+    assert Evidencia.objects.count() == 0
 
 
-def test_la_api_crea_la_evidencia_con_el_registro(
-    cliente, crear_usuario, settings, tmp_path
-):
-    from django.core.files.uploadedfile import SimpleUploadedFile
-
-    settings.MEDIA_ROOT = tmp_path
+def test_la_api_crea_el_registro_sin_evidencia(cliente, crear_usuario):
     usuario = crear_usuario("fun@test.cl", codigo="funcionario")
     area = _area()
     indicador = Indicador.objects.create(
         nombre="Con evidencia", grupo="gestor-social", requiere_evidencia=True
     )
     cliente.force_login(usuario)
-    archivo = SimpleUploadedFile("respaldo.pdf", b"%PDF-1.4", content_type="application/pdf")
     respuesta = cliente.post(
         "/api/v1/sgr-records/",
         {
@@ -414,36 +391,185 @@ def test_la_api_crea_la_evidencia_con_el_registro(
             "requester_type": "externo",
             "status": "registrada",
             "activity": "visita",
-            "evidence_file": archivo,
-            "evidence_kind": "informe",
         },
     )
     assert respuesta.status_code == 201
-    evidencia = Evidencia.objects.get()
-    assert evidencia.registro_id == respuesta.json()["id"]
-    assert evidencia.autor == usuario
 
 
-def test_la_api_rechaza_el_registro_sin_la_evidencia_exigida(cliente, crear_usuario):
-    usuario = crear_usuario("fun@test.cl", codigo="funcionario")
-    area = _area()
-    indicador = Indicador.objects.create(
-        nombre="Con evidencia", grupo="gestor-social", requiere_evidencia=True
-    )
-    cliente.force_login(usuario)
+def test_cerrar_el_compromiso_exige_evidencia(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    tarea = _compromiso(centro, funcionario)
+    cliente.force_login(funcionario)
+
+    sin_evidencia = cliente.post(reverse("tubo:tareas_cerrar", args=[tarea.pk]), {})
+    assert sin_evidencia.status_code == 400
+    tarea.refresh_from_db()
+    assert tarea.estado == "en_proceso"
+
     respuesta = cliente.post(
-        "/api/v1/sgr-records/",
-        {
-            "date": timezone.localdate().isoformat(),
-            "area": area.pk,
-            "indicator": indicador.pk,
-            "staff": usuario.pk,
-            "quantity": 1,
-            "stage": "ejecutada",
-            "requester_type": "externo",
-            "status": "registrada",
-            "activity": "visita",
-        },
+        reverse("tubo:tareas_cerrar", args=[tarea.pk]),
+        {"vinculo": "https://ejemplo.cl/respaldo", "tipo": "informe"},
     )
-    assert respuesta.status_code == 400
-    assert not RegistroGestion.objects.exists()
+    assert respuesta.status_code == 302
+    tarea.refresh_from_db()
+    assert tarea.estado == "por_verificar"
+    evidencia = Evidencia.objects.get()
+    assert evidencia.compromiso == tarea
+    assert evidencia.autor == funcionario
+
+
+def test_solo_el_verificador_da_el_compromiso_por_realizado(
+    cliente, crear_usuario, centro
+):
+    from apps.tubo.models import TareaTubo
+
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = _compromiso(centro, funcionario)
+    Evidencia.objects.create(
+        compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto"
+    )
+    TareaTubo.objects.filter(pk=tarea.pk).update(estado="por_verificar")
+    tarea.refresh_from_db()
+
+    cliente.force_login(funcionario)
+    propio = cliente.post(
+        reverse("tubo:tareas_mover", args=[tarea.pk]), {"estado": "realizada"}
+    )
+    # Quien no verifica no «realiza»: su arrastre se normaliza a por_verificar,
+    # pero el compromiso ya estaba así, de modo que no cambia de estado.
+    assert propio.status_code == 200
+    tarea.refresh_from_db()
+    assert tarea.estado == "por_verificar"
+
+    cliente.force_login(verificador)
+    aprobada = cliente.post(
+        reverse("tubo:tareas_verificar", args=[tarea.pk]),
+        {"decision": "aprobada", "observacion": "Todo bien"},
+    )
+    assert aprobada.status_code == 302
+    tarea.refresh_from_db()
+    assert tarea.estado == "realizada"
+
+
+def test_el_verificador_devuelve_el_compromiso_a_proceso(
+    cliente, crear_usuario, centro
+):
+    from apps.tubo.models import TareaTubo
+
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = _compromiso(centro, funcionario)
+    Evidencia.objects.create(
+        compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto"
+    )
+    TareaTubo.objects.filter(pk=tarea.pk).update(estado="por_verificar")
+
+    cliente.force_login(verificador)
+    respuesta = cliente.post(
+        reverse("tubo:tareas_verificar", args=[tarea.pk]),
+        {"decision": "correccion", "observacion": "Falta la firma"},
+    )
+    assert respuesta.status_code == 302
+    tarea.refresh_from_db()
+    assert tarea.estado == "en_proceso"
+    assert Evidencia.objects.get().estado_revision == "correccion"
+
+
+def test_la_cola_de_verificacion_lista_lo_cerrado(cliente, crear_usuario, centro):
+    from apps.tubo.models import TareaTubo
+
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = _compromiso(centro, funcionario)
+    TareaTubo.objects.filter(pk=tarea.pk).update(estado="por_verificar")
+
+    cliente.force_login(verificador)
+    respuesta = cliente.get(reverse("tubo:por_verificar"))
+    assert respuesta.status_code == 200
+    assert tarea.referencia in respuesta.content.decode()
+
+
+def test_la_meta_se_puede_asignar_a_un_funcionario(crear_usuario, centro):
+    from apps.organizacion.models import Delegacion
+
+    usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    area = Area.objects.create(
+        nombre="Gestor 1", grupo="gestor-social", delegacion=centro
+    )
+    indicador = Indicador.objects.create(nombre="Visitas", grupo="gestor-social")
+    hoy = timezone.localdate()
+    periodo = Periodo.objects.create(
+        nombre="Período de asignación",
+        inicio=hoy - timedelta(days=5),
+        termino=hoy + timedelta(days=5),
+    )
+    general = MetaIndicador.objects.create(
+        periodo=periodo, area=area, indicador=indicador, ponderador=1, meta=10
+    )
+    propia = MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        funcionario=usuario,
+        ponderador=1,
+        meta=5,
+    )
+    assert general.pk != propia.pk
+    # Un segundo funcionario también recibe su meta del mismo ítem.
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        funcionario=otro,
+        ponderador=1,
+        meta=5,
+    )
+    assert MetaIndicador.objects.filter(periodo=periodo).count() == 3
+    assert Delegacion.objects.count() == 1
+
+
+def test_el_ajuste_de_conductas_respeta_los_topes_del_periodo():
+    from apps.sgr.validaciones import ajuste_conductas
+
+    hoy = timezone.localdate()
+    periodo = Periodo.objects.create(
+        nombre="Período con topes",
+        inicio=hoy - timedelta(days=5),
+        termino=hoy + timedelta(days=5),
+        tope_felicitaciones=1,
+        tope_reclamos=1,
+        tope_ajuste=Decimal("0.30"),
+    )
+    area = _area()
+    AjusteConducta.objects.create(area=area, tipo="felicitacion", periodo=periodo,
+                                  respaldo="Oficio 1")
+    AjusteConducta.objects.create(area=area, tipo="felicitacion", periodo=periodo,
+                                  respaldo="Oficio 2")
+    AjusteConducta.objects.create(area=area, tipo="reclamo", periodo=periodo)
+    resultado = ajuste_conductas(
+        list(AjusteConducta.objects.filter(area=area, periodo=periodo)), periodo
+    )
+    # Solo cuenta 1 felicitación y 1 reclamo: 0,10 − 0,20 = −0,10.
+    assert resultado == Decimal("-0.10")
+
+
+def test_el_formulario_bloquea_reclamos_sobre_el_tope(crear_usuario):
+    from apps.sgr.forms import AjusteConductaForm
+
+    crear_usuario("del@test.cl", codigo="delegado")
+    area = _area()
+    hoy = timezone.localdate()
+    periodo = Periodo.objects.create(
+        nombre="Período de reclamos",
+        inicio=hoy - timedelta(days=5),
+        termino=hoy + timedelta(days=5),
+        tope_reclamos=1,
+    )
+    AjusteConducta.objects.create(area=area, tipo="reclamo", periodo=periodo)
+    formulario = AjusteConductaForm(
+        data={"area": area.pk, "tipo": "reclamo", "fecha": hoy, "periodo": periodo.pk}
+    )
+    assert formulario.is_valid() is False
+    assert "máximo" in str(formulario.errors)

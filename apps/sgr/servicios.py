@@ -20,9 +20,7 @@ from apps.sgr.models import (
     Periodo,
     RegistroGestion,
 )
-from apps.sgr.validaciones import MAX_FELICITACIONES, VALOR_FELICITACION
-
-MAX_RECLAMOS = 2
+from apps.sgr.validaciones import ajuste_conductas
 
 
 def periodo_activo(pk=None):
@@ -34,11 +32,12 @@ def periodo_activo(pk=None):
     return Periodo.objects.order_by("-inicio").first()
 
 
-def _avance(periodo, area, indicador):
+def _avance(periodo, area, indicador, funcionario=None):
     """La cantidad de gestiones que puntúan de un área/indicador en el período.
 
-    Si el ítem exige evidencia validada, solo cuentan los registros aprobados
-    (RN-010); si no, los estados válidos corrientes.
+    Si la meta es de una persona, solo cuentan sus registros. Si el ítem exige
+    evidencia validada, solo cuentan los registros aprobados (RN-010); si no,
+    los estados válidos corrientes.
     """
     estados = ("aprobada",) if indicador.requiere_evidencia else ESTADOS_VALIDOS
     registros = RegistroGestion.objects.filter(
@@ -49,6 +48,8 @@ def _avance(periodo, area, indicador):
         puntua=True,
         estado__in=estados,
     )
+    if funcionario is not None:
+        registros = registros.filter(funcionario=funcionario)
     return sum(registro.cantidad for registro in registros)
 
 
@@ -60,15 +61,8 @@ def _conductas(periodo, area):
 
 
 def _ajuste_conductas(periodo, area):
-    """La suma de reclamos y felicitaciones del área (doc 3)."""
-    conductas = _conductas(periodo, area)
-    felicitaciones = [c for c in conductas if c.tipo == "felicitacion"]
-    exceso = max(0, len(felicitaciones) - MAX_FELICITACIONES)
-    valor = sum((c.valor for c in conductas), Decimal("0"))
-    # Solo se permiten 3 felicitaciones: se descuentan las de más.
-    if exceso:
-        valor -= VALOR_FELICITACION * exceso
-    return valor
+    """La suma de reclamos y felicitaciones del área, con sus topes (doc 3)."""
+    return ajuste_conductas(_conductas(periodo, area), periodo)
 
 
 def _dias_ausencia(periodo, area):
@@ -92,12 +86,16 @@ def resumen_area(periodo, area):
     """El detalle de un área: indicadores, ponderado, semáforo y alertas."""
     fraccion = _fraccion(periodo, area)
     filas = []
-    for meta in MetaIndicador.objects.filter(periodo=periodo, area=area):
-        avance = _avance(periodo, area, meta.indicador)
+    for meta in MetaIndicador.objects.filter(periodo=periodo, area=area).select_related(
+        "indicador", "funcionario"
+    ):
+        avance = _avance(periodo, area, meta.indicador, meta.funcionario)
         porcentaje = calculos.porcentaje(avance, meta.meta, periodo.tope_item)
         filas.append(
             {
                 "indicador": meta.indicador,
+                "meta_registro": meta,
+                "funcionario": meta.funcionario,
                 "ponderador": meta.ponderador,
                 "meta": meta.meta,
                 "avance": avance,
@@ -110,7 +108,8 @@ def resumen_area(periodo, area):
             }
         )
     logrado = sum((fila["ponderado"] for fila in filas), Decimal("0"))
-    logrado += _ajuste_conductas(periodo, area)
+    ajuste = _ajuste_conductas(periodo, area)
+    logrado += ajuste
     suma_ponderadores = sum((fila["ponderador"] for fila in filas), Decimal("0"))
     esperado = suma_ponderadores * Decimal(str(fraccion))
     reclamos = len([c for c in _conductas(periodo, area) if c.tipo == "reclamo"])
@@ -130,7 +129,11 @@ def resumen_area(periodo, area):
         "relativo": calculos.relativo(logrado_total, esperado_total),
         "semaforo": calculos.semaforo(logrado, esperado, periodo.umbral_ambar),
         "reclamos": reclamos,
-        "alerta_reclamos": reclamos > MAX_RECLAMOS,
+        "felicitaciones": len(
+            [c for c in _conductas(periodo, area) if c.tipo == "felicitacion"]
+        ),
+        "ajuste": ajuste,
+        "alerta_reclamos": reclamos > periodo.tope_reclamos,
         # RN-001: la suma de ponderadores del área debe dar 100 %, salvo la
         # excepción configurada. No bloquea: advierte.
         "suma_ponderadores": suma_ponderadores,

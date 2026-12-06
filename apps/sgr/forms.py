@@ -17,7 +17,7 @@ from apps.sgr.models import (
     RegistroGestion,
     Validacion,
 )
-from apps.sgr.validaciones import falta_evidencia
+from apps.sgr.validaciones import falta_evidencia_cierre
 
 
 class PeriodoForm(FormularioCRUD):
@@ -27,6 +27,8 @@ class PeriodoForm(FormularioCRUD):
         ("situacion", "estado"),
         ("umbral_minimo", "umbral_ambar"),
         ("tope_item", "tope_total"),
+        ("tope_felicitaciones", "tope_reclamos"),
+        ("valor_felicitacion", "valor_reclamo", "tope_ajuste"),
     )
 
     class Meta:
@@ -41,6 +43,11 @@ class PeriodoForm(FormularioCRUD):
             "umbral_ambar",
             "tope_item",
             "tope_total",
+            "tope_felicitaciones",
+            "tope_reclamos",
+            "valor_felicitacion",
+            "valor_reclamo",
+            "tope_ajuste",
             "estado",
         )
 
@@ -95,6 +102,24 @@ class MetaIndicadorForm(FormularioCRUD):
             "vigente_desde",
         )
 
+    def clean(self):
+        datos = super().clean()
+        # Un funcionario asignado debe pertenecer a la delegación del área: la
+        # meta se reparte entre la gente del mismo territorio.
+        area = datos.get("area")
+        funcionario = datos.get("funcionario")
+        if area and area.delegacion_id and funcionario:
+            autorizadas = set(
+                funcionario.delegaciones_autorizadas.values_list("pk", flat=True)
+            )
+            if funcionario.delegacion_id:
+                autorizadas.add(funcionario.delegacion_id)
+            if area.delegacion_id not in autorizadas:
+                raise ValidationError(
+                    {"funcionario": "El funcionario no pertenece a la delegación del área."}
+                )
+        return datos
+
 
 class RegistroGestionForm(FormularioCRUD):
     filas = (
@@ -105,7 +130,6 @@ class RegistroGestionForm(FormularioCRUD):
         ("contacto_nombre", "contacto_telefono"),
         ("accion", "actividad", "organizacion"),
         ("compromiso", "estado"),
-        ("evidencia_archivo", "evidencia_vinculo", "evidencia_tipo"),
     )
 
     class Meta:
@@ -129,22 +153,6 @@ class RegistroGestionForm(FormularioCRUD):
             "estado",
         )
 
-    # Evidencia adjunta en la misma alta (una por actividad). No son campos del
-    # modelo: la vista crea la Evidencia al guardar el registro.
-    evidencia_archivo = forms.FileField(
-        label="Evidencia (archivo)",
-        required=False,
-        help_text="JPG, PNG o PDF, hasta 5 MB.",
-    )
-    evidencia_vinculo = forms.URLField(
-        label="Evidencia (vínculo)",
-        required=False,
-        help_text="Alternativa al archivo: enlace a la evidencia.",
-    )
-    evidencia_tipo = forms.CharField(
-        label="Tipo de evidencia", required=False, max_length=40
-    )
-
     # Concurrencia optimista (RF-034/RNF-002).
     version = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
@@ -157,9 +165,6 @@ class RegistroGestionForm(FormularioCRUD):
                 self.fields["funcionario"].initial = request.user.pk
         else:
             self.fields["version"].initial = self.instance.version
-            # La evidencia se adjunta en el alta; en edición no se toca acá.
-            for campo in ("evidencia_archivo", "evidencia_vinculo", "evidencia_tipo"):
-                self.fields.pop(campo, None)
 
     def clean(self):
         datos = super().clean()
@@ -168,28 +173,53 @@ class RegistroGestionForm(FormularioCRUD):
                 raise ValidationError(
                     "Otro usuario modificó este registro; vuelve a abrirlo."
                 )
-        if not self.instance.pk:
-            self._validar_evidencia(datos)
         return datos
 
-    def _validar_evidencia(self, datos):
-        """Exige evidencia cuando el indicador la requiere (RN-010).
 
-        Reutiliza `Evidencia.clean()` para el formato y el tamaño, así la regla
-        vive en un solo lugar.
-        """
-        archivo = datos.get("evidencia_archivo")
-        vinculo = datos.get("evidencia_vinculo")
-        mensaje = falta_evidencia(datos.get("indicador"), archivo, vinculo)
+class EvidenciaCierreForm(FormularioCRUD):
+    """La evidencia que se adjunta al cerrar un compromiso.
+
+    Es el único borde donde se pide: archivo (o vínculo) más un tipo libre. El
+    archivo pasa por las mismas reglas de `Evidencia.clean()` (formato y tamaño).
+    """
+
+    archivo = forms.FileField(
+        label="Evidencia (archivo)",
+        required=False,
+        help_text="Imagen, PDF, Word, Excel, PowerPoint, texto, video o audio, hasta 25 MB.",
+    )
+    vinculo = forms.URLField(
+        label="Evidencia (vínculo)",
+        required=False,
+        help_text="Alternativa al archivo: enlace a la evidencia.",
+    )
+    tipo = forms.CharField(
+        label="Tipo de evidencia", required=False, max_length=40
+    )
+
+    class Meta:
+        model = Evidencia
+        fields = ("archivo", "vinculo", "tipo")
+
+    def __init__(self, *args, compromiso=None, request=None, **kwargs):
+        self.compromiso = compromiso
+        super().__init__(*args, request=request, **kwargs)
+
+    def clean(self):
+        datos = super().clean()
+        archivo = datos.get("archivo")
+        vinculo = datos.get("vinculo")
+        mensaje = falta_evidencia_cierre(archivo, vinculo)
         if mensaje:
-            raise ValidationError({"evidencia_archivo": mensaje})
-        if not archivo:
-            return
-        prueba = Evidencia(archivo=archivo)
+            raise ValidationError({"archivo": mensaje})
+        prueba = Evidencia(
+            archivo=archivo, vinculo=vinculo or "", compromiso=self.compromiso
+        )
         try:
             prueba.clean()
         except ValidationError as error:
-            raise ValidationError({"evidencia_archivo": error.messages})
+            raise ValidationError({"archivo": error.messages})
+        return datos
 
 
 class AjusteConductaForm(FormularioCRUD):
@@ -203,6 +233,28 @@ class AjusteConductaForm(FormularioCRUD):
     class Meta:
         model = AjusteConducta
         fields = ("area", "tipo", "fecha", "respaldo", "medio", "valor", "periodo")
+
+    def clean(self):
+        datos = super().clean()
+        periodo = datos.get("periodo") or self.instance.periodo
+        area = datos.get("area") or self.instance.area
+        tipo = datos.get("tipo") or self.instance.tipo
+        if not (periodo and area and tipo):
+            return datos
+        # El período fija cuántos reclamos y felicitaciones cuentan: el alta se
+        # bloquea al llegar al tope, no solo se descuenta en el tablero.
+        existentes = AjusteConducta.objects.filter(
+            area=area, periodo=periodo, tipo=tipo
+        ).exclude(pk=self.instance.pk)
+        tope = (
+            periodo.tope_reclamos if tipo == "reclamo" else periodo.tope_felicitaciones
+        )
+        if existentes.count() >= tope:
+            etiqueta = "reclamos" if tipo == "reclamo" else "felicitaciones"
+            raise ValidationError(
+                f"El período ya alcanzó el máximo de {tope} {etiqueta} para esta área."
+            )
+        return datos
 
 
 class AusenciaForm(FormularioCRUD):
@@ -219,11 +271,11 @@ class AusenciaForm(FormularioCRUD):
 
 
 class EvidenciaForm(FormularioCRUD):
-    filas = (("registro", "tipo"), ("archivo", "vinculo"))
+    filas = (("compromiso", "registro"), ("tipo",), ("archivo", "vinculo"))
 
     class Meta:
         model = Evidencia
-        fields = ("registro", "archivo", "vinculo", "tipo")
+        fields = ("compromiso", "registro", "archivo", "vinculo", "tipo")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

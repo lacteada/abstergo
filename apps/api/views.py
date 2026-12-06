@@ -3,6 +3,7 @@
 from django.contrib.auth import get_user_model
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +15,7 @@ from apps.catalogos.models import Meta as MetaModel
 from apps.catalogos.models import SubAtencion, TipoAtencion
 from apps.ciudadanos.models import Vecino
 from apps.common.delegaciones import acotar, campo_delegacion_de
+from apps.common.permisos import puede
 from apps.comunidad.models import Organizacion
 from apps.cuentas import otp
 from apps.cuentas.models import Rol
@@ -42,6 +44,7 @@ from .serializers import (
     AusenciaSerializer,
     CargoSerializer,
     CasoSocialSerializer,
+    CierreCompromisoSerializer,
     ComentarioSerializer,
     DelegacionSerializer,
     DetalleSerializer,
@@ -66,6 +69,7 @@ from .serializers import (
     ValidacionSerializer,
     ValidarSerializer,
     VecinoSerializer,
+    VerificacionCompromisoSerializer,
 )
 
 Usuario = get_user_model()
@@ -203,6 +207,62 @@ class TareaTuboViewSet(BaseViewSet):
     queryset = TareaTubo.objects.select_related("delegacion", "responsable", "vecino")
     serializer_class = TareaTuboSerializer
     modulo = "tasks"
+    # El kanban del móvil: cerrar un compromiso adjunta su evidencia; aprobar
+    # esa evidencia (realizar) es del verificador.
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    @action(detail=True, methods=["post"], url_path="close")
+    def close(self, request, pk=None):
+        tarea = self.get_object()
+        if tarea.estado not in ("en_proceso", "pendiente", "ingresada"):
+            return Response(
+                {"detail": "Solo se cierra un compromiso abierto."}, status=400
+            )
+        serializer = CierreCompromisoSerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        archivo = serializer.validated_data.get("archivo")
+        Evidencia.objects.create(
+            compromiso=tarea,
+            autor=request.user,
+            archivo=archivo,
+            vinculo=serializer.validated_data.get("vinculo") or "",
+            tipo=serializer.validated_data.get("tipo") or "",
+            tamano=archivo.size if archivo else None,
+        )
+        tarea.estado = "por_verificar"
+        tarea.save(update_fields=["estado"])
+        return Response(TareaTuboSerializer(tarea).data)
+
+    @action(detail=True, methods=["post"], url_path="review")
+    def review(self, request, pk=None):
+        if not puede(request.user, "validation", escritura=True):
+            return Response(
+                {"detail": "Solo el verificador revisa evidencias."}, status=403
+            )
+        tarea = self.get_object()
+        if tarea.estado != "por_verificar":
+            return Response(
+                {"detail": "El compromiso no está pendiente de verificación."},
+                status=400,
+            )
+        serializer = VerificacionCompromisoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        decision = serializer.validated_data["decision"]
+        observacion = serializer.validated_data.get("observation") or ""
+        evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
+        if not evidencias.exists():
+            evidencias = tarea.evidencias.all()
+        for evidencia in evidencias:
+            Validacion.objects.create(
+                evidencia=evidencia,
+                verificador=request.user,
+                decision=decision,
+                observacion=observacion,
+            )
+        tarea.refresh_from_db()
+        return Response(TareaTuboSerializer(tarea).data)
 
 
 class CasoSocialViewSet(BaseViewSet):

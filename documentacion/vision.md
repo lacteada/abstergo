@@ -274,6 +274,30 @@ OTP            ^\d{6}$
 - El **período activo** se muestra siempre en la barra superior y se elige desde
   ahí; el **tablero SGR** del período es visible en el panel de inicio.
 
+### 6.7 Cierre de compromiso y verificación de evidencias
+
+- **La evidencia se adjunta al cerrar el compromiso**, no al registrar la
+  actividad. Es uno de varios tipos de archivo (imagen, PDF, Office, texto, video
+  o audio), o un vínculo.
+- El flujo del compromiso es `ingresada → pendiente → en_proceso →
+  por_verificar → realizada`. Pasar a «Por verificar» exige la evidencia; solo el
+  **verificador** puede dar el paso a «Realizada».
+- Si el verificador **rechaza o pide corrección**, el compromiso vuelve a «En
+  proceso» para rehacerlo. Quien registra no valida su propia evidencia.
+- El verificador tiene una **cola simple** (`/tubo/por-verificar/`) con lo que está
+  a la espera de revisión.
+
+### 6.8 Metas, límites de puntaje y tableros por rol
+
+- Las **metas** se asignan por período, área e indicador, y pueden ser **generales
+  o de un funcionario específico** de la delegación.
+- El período fija sus **límites de puntaje**: cuántos reclamos y felicitaciones
+  cuentan, cuánto vale cada uno, y un tope de ajuste neto. La resta o suma de
+  puntaje por reclamos y recomendaciones nunca excede ese tope.
+- Cada rol tiene su **tablero**: el delegado ve su delegación; el coordinador, la
+  consola de configuración de períodos y metas; el verificador, la cola de
+  evidencias; y el funcionario, su ficha, sus metas y su kanban.
+
 ---
 
 ## 7. Flujo "Crear Atención" (rol Funcionario)

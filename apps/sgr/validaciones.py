@@ -10,10 +10,13 @@ from decimal import Decimal
 # Doc 1, punto 3: el ingreso diario no puede superar las 7 gestiones.
 MAX_REGISTROS_DIA = 7
 
-# Doc 1, reglas 7 y 8: valor de cada reclamo y de cada felicitación.
+# Doc 1, reglas 7 y 8: valor de cada reclamo y de cada felicitación. El período
+# puede sobrescribir estos valores y sus topes.
 VALOR_RECLAMO = Decimal("-0.2")
 VALOR_FELICITACION = Decimal("0.1")
 MAX_FELICITACIONES = 3
+MAX_RECLAMOS = 2
+TOPE_AJUSTE = Decimal("0.30")
 
 # Algunos cargos rebajan más el reclamo (doc 3: −0.3 en Apoyo Administrativo).
 VALORES_RECLAMO_POR_CARGO = {"apoyo-administrativo": Decimal("-0.3")}
@@ -51,11 +54,38 @@ def excede_tope_diario(ingresados, extra=1, tope=MAX_REGISTROS_DIA):
     return ingresados + extra > tope
 
 
-def valor_conducta(tipo, cargo=None):
-    """El valor por defecto de un reclamo o una felicitación (el reclamo varía por cargo)."""
+def valor_conducta(tipo, cargo=None, periodo=None):
+    """El valor por defecto de un reclamo o una felicitación.
+
+    El período manda si lo trae: así los topes y valores se configuran por
+    trimestre y no quedan fijos en el código. Sin período se usan los valores
+    históricos (el reclamo varía por cargo).
+    """
+    if periodo is not None:
+        return periodo.valor_reclamo if tipo == "reclamo" else periodo.valor_felicitacion
     if tipo == "reclamo":
         return VALORES_RECLAMO_POR_CARGO.get(cargo, VALOR_RECLAMO)
     return VALOR_FELICITACION
+
+
+def ajuste_conductas(conductas, periodo=None):
+    """La suma neta de reclamos y felicitaciones de un área en el período.
+
+    Cada tipo se corta en su tope (cuántos cuentan) y el total se recorta en el
+    tope de ajuste del período, en valor absoluto. Una sola fuente para el
+    tablero y la ficha.
+    """
+    tope_felicitaciones = getattr(periodo, "tope_felicitaciones", MAX_FELICITACIONES)
+    tope_reclamos = getattr(periodo, "tope_reclamos", MAX_RECLAMOS)
+    tope = getattr(periodo, "tope_ajuste", TOPE_AJUSTE)
+
+    felicitaciones = sorted(
+        (c.valor for c in conductas if c.tipo == "felicitacion"), reverse=True
+    )[:tope_felicitaciones]
+    reclamos = sorted(c.valor for c in conductas if c.tipo == "reclamo")[:tope_reclamos]
+
+    total = sum(felicitaciones, Decimal("0")) + sum(reclamos, Decimal("0"))
+    return max(-tope, min(tope, total))
 
 
 def evaluar_puntaje(etapa, tipo_solicitante, contacto_nombre, contacto_telefono):
@@ -82,4 +112,15 @@ def falta_evidencia(indicador, archivo, vinculo):
     """
     if indicador and indicador.requiere_evidencia and not (archivo or vinculo):
         return "Este indicador requiere evidencia: adjunta un archivo o un vínculo."
+    return None
+
+
+def falta_evidencia_cierre(archivo, vinculo):
+    """El mensaje si un compromiso se cierra sin evidencia adjunta.
+
+    El requisito cambió: la evidencia ya no se pide al crear cualquier registro,
+    sino al **pasar el compromiso a completado**. Compartido por la web y la API.
+    """
+    if not (archivo or vinculo):
+        return "Para cerrar el compromiso adjunta una evidencia (archivo o vínculo)."
     return None

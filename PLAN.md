@@ -38,9 +38,9 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - R5 · Reemplazar el Excel: importación única, export y UX del funcionario — **parcial**.
 - R6 · Cumplimiento Ley 21.719 (ARCOP, consentimiento, retención, incidentes, auditoría) — **parcial** (modelos implementados; gestión solo por Admin).
 - R7 · API para el cliente Android — **parcial** (API v1 con token, CRUD y recuperación; falta HTTPS).
-- R8 · Dashboard por rol — **parcial**.
+- R8 · Dashboard por rol — **hecho** (tableros dedicados: delegación, consola de período, ficha de funcionario; cola de verificación del verificador).
 - R9 · Seguridad de producción (HTTPS, rate limiting) — **parcial** (HSTS/cookies/rate limit opt-in con `PRODUCCION_SEGURA=1`; falta TLS efectivo).
-- R10 · Calidad (tests, CI) — **hecho** (CI en verde; **131 pruebas** con `pytest` y `ruff`, registro en `documentacion/pruebas.md`).
+- R10 · Calidad (tests, CI) — **hecho** (CI en verde; **153 pruebas** con `pytest` y `ruff`, registro en `documentacion/pruebas.md`).
 
 ## 3. Módulos (variable, paralelizable)
 - Un módulo = una entidad de dominio: modelo, migración, serializer/form, vista, permiso, tests, import/export.
@@ -161,6 +161,28 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - **2026-11-24 · Rediseño de formularios y UX (Fase A)**: los 22 formularios agrupan sus campos en filas (`FormularioCRUD.filas`/`distribucion`); la directiva de `OrganizacionForm` es un selector de persona con buscador y alta inline (`SelectorPersona` + `personas.js`); fechas nativas con calendario (`CampoFecha`/`CampoFechaHora`), multiselect con búsqueda (`SelectMultipleBuscable` + `multibuscable.js`), teléfono con teclado numérico; accesibilidad (`:focus-visible`, `aria-invalid`/`aria-describedby`, `<title>` por pantalla, contraste) y menú off-canvas. Verificación: 131 pruebas, 0 fallos, ruff limpio. Detalle en `documentacion/auditoria/INFORME_UX_ABSTERGO.md` y `REDISENO_ANTES_DESPUES.md`.
 
 - **2026-11-24 · Navegación y kanban (Fases B y C)**: una sola fuente de menú (`apps/common/menu.py`) alimenta el sidebar y el panel; las acciones del panel se filtran por la matriz de módulos (sin enlaces que terminen en 403 — se quitó el "Tablero de delegación" del delegado). El kanban usa Pointer Events: marcador de destino, animación FLIP, sin recarga de página, soporte táctil y arrastre solo con permiso de escritura (`data-escribir`). Se suman migas, visor de evidencia en la ficha y estado de envío del botón de guardar. Verificación: 131 pruebas, 0 fallos, ruff limpio.
+
+- **2026-12-06 · Metas por funcionario, topes de puntaje, cierre con evidencia y tableros por rol**:
+  - `MetaIndicador` separa la meta general de la meta por funcionario (dos
+    restricciones únicas parciales); el formulario valida la delegación y el
+    tablero cuenta solo los registros de la persona.
+  - `Periodo` suma `tope_felicitaciones`, `tope_reclamos`, `valor_felicitacion`,
+    `valor_reclamo` y `tope_ajuste`. El cálculo neto vive en
+    `validaciones.ajuste_conductas` y `AjusteConductaForm` bloquea el exceso.
+  - La evidencia se adjunta al **cerrar el compromiso** (`Evidencia.compromiso`),
+    no al registrar la actividad; el registro queda opcional y suben los formatos
+    y el tamaño (25 MB). Se quita la evidencia de `RegistroGestionForm` y del
+    serializer de registros.
+  - Flujo del tubo: `... → en_proceso → por_verificar → realizada`. Cerrar exige
+    evidencia (`/tubo/tareas/<pk>/cerrar/`); solo el verificador realiza
+    (`/tubo/tareas/<pk>/verificar/`) y su rechazo devuelve a proceso. Cola simple
+    en `/tubo/por-verificar/`.
+  - Tableros por rol (`apps/panel/dashboards.py`): `/tablero/` (delegación),
+    `/periodo/` (consola del coordinador) y `/mi-ficha/` (funcionario); menú y
+    acciones del panel actualizados.
+  - API: acciones `tasks/{id}/close/` y `tasks/{id}/review/`; `evidence` acepta
+    `task`. Migraciones `sgr/0011` y `tubo/0008` (con traspaso de evidencias).
+  - Verificación: 153 pruebas, 0 fallos; `scripts/verificar.sh` en verde.
 
 ## 11. Verificación
 - Cada ítem del esqueleto tiene estado (hecho / parcial / ausente).
