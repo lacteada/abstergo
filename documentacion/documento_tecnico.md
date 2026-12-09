@@ -1450,6 +1450,7 @@ app y desde un NodeMCU.
 - `barrier/<department_id>/`: `GET` estado y `POST {"action": "open" | "close"}`.
 - `device/scan/`: el NodeMCU envía `{"sensor_code", "department"}` y recibe `allowed`, `led` (`green`/`red`), `reason` y `barrier_open`.
 - `device/barrier/?department=<id>`: estado y último comando para el dispositivo.
+- `last-scan/?department=<id>`: último UID leído por el dispositivo, para el alta de sensores sin teclear.
 - Contrato en inglés; el dominio interno sigue en español.
 - `IOT_DEVICE_TOKEN` protege los endpoints `device/` con la cabecera `X-Device-Token`. Vacío en desarrollo.
 
