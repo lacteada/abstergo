@@ -5,6 +5,23 @@
 - Objetivo: que cada decisión se elija viendo el flujo y los números, no en abstracto.
 - Estado: **borrador**. Al aprobar, cada una pasa a `docs/decisions/DEC-###.md`.
 
+## Índice por requisito
+
+- **RN-007** · Conteo de días de borde → DEC-001
+- **RN-004** · Razón o diferencia en el cumplimiento → DEC-002
+- **RN-005** · Alcance del tope de 150 % → DEC-003
+- **RN-006** · Umbral mínimo colectivo de 80 % → DEC-004
+- **RN-008** · Umbrales del semáforo → DEC-005
+- **RN-011** · Valores de felicitaciones y reclamos → DEC-006
+- **RF-006** · Bloqueo de ponderadores que no suman 100 % → DEC-007
+- **RF-012** · Evidencia en la actividad o en el compromiso → DEC-008
+- **RF-008 a RF-015** · Reconstrucción de requisitos corruptos → DEC-009
+- **Guía §10–§11** · Secciones ausentes → DEC-010
+- **RF-003 y RF-007** · Metas derivadas del descriptor → DEC-011
+- **RF-006 y RF-007** · Alcance de la meta: cargo, delegación o empleado → DEC-012
+- **RNF-015** · Parametrización de reglas en código → DEC-013
+- **RF-026** · Meta esperada topada en 100 % (cerrada) → DEC-014
+
 ## Escenario base (se repite en todos los ejemplos)
 
 - Período Q3-2026: inicio **2026-07-01**, término **2026-09-30**.
@@ -22,7 +39,7 @@
 
 ---
 
-## DEC-001 — ¿Cómo se cuentan los días de borde? (RN-007)
+## RN-007 · Conteo de días de borde (registro DEC-001)
 
 **Qué dice el PDF.** "Meta esperada al día = días transcurridos computables / días totales computables × 100, **con tratamiento definido para fecha inicial y final**" (p. 12). La regla **no define** ese tratamiento. §13.1 solo prohíbe fijar 90 o 91 días.
 
@@ -43,7 +60,7 @@
 
 ---
 
-## DEC-002 — ¿"Cumplimiento" es razón o diferencia? (RN-004)
+## RN-004 · Razón o diferencia en el cumplimiento (registro DEC-002)
 
 **Qué dice el PDF.** "% de cumplimiento = avance actual / meta del período × 100. La presentación denomina este valor como **diferencia**, pero los ejemplos corresponden a una razón; debe validarse" (p. 11).
 
@@ -62,7 +79,7 @@
 
 ---
 
-## DEC-003 — ¿Dónde se aplica el tope de 150 %? (RN-005 + DEV-001)
+## RN-005 · Alcance del tope de 150 % (registro DEC-003)
 
 **Qué dice el PDF.** "El máximo observado es 150 %" (p. 11) y "El máximo académico inicial es 150 %, pero debe ser configurable" (§13.1, p. 27). No menciona 120 % por ítem.
 
@@ -83,7 +100,7 @@
 
 ---
 
-## DEC-004 — ¿Qué significa "umbral mínimo colectivo 80 %"? (RN-006)
+## RN-006 · Umbral mínimo colectivo de 80 % (registro DEC-004)
 
 **Qué dice el PDF.** "El umbral mínimo de cumplimiento **colectivo** indicado en la presentación es 80 %. Deberá ser configurable por período o indicador" (p. 11). §13.1: "Se propone 80 % como valor inicial configurable".
 
@@ -103,7 +120,7 @@
 
 ---
 
-## DEC-005 — ¿Se confirman los umbrales del semáforo? (RN-008)
+## RN-008 · Umbrales del semáforo (registro DEC-005)
 
 **Qué dice el PDF.** Verde si avance ≥ esperado; ámbar si ≥ 60 % del esperado y < esperado; rojo si < 60 % (p. 12). §13.1 lo repite. Añade "Confirmar umbrales".
 
@@ -123,7 +140,7 @@
 
 ---
 
-## DEC-006 — ¿Qué valores tienen felicitaciones y reclamos? (RN-011)
+## RN-011 · Valores de felicitaciones y reclamos (registro DEC-006)
 
 **Qué dice el PDF.** "Valores parametrizables. La presentación muestra penalizaciones de −20 % y −30 %, por lo que **se requiere definición oficial**" (p. 12). §13.1: "no se codifican valores fijos hasta que exista una regla parametrizada y aprobada" (p. 27).
 
@@ -144,7 +161,7 @@
 
 ---
 
-## DEC-007 — ¿Se bloquea guardar ponderadores que no suman 100 %? (RF-006 vs RN-001)
+## RF-006 · Bloqueo de ponderadores que no suman 100 % (registro DEC-007)
 
 **Qué dice el PDF.** RF-006: "La configuración se guarda **solo cuando** la suma aplicable cumple la regla" (p. 6). RN-001: suma 100 %, "**salvo excepción formalmente configurada**" (p. 11).
 
@@ -164,7 +181,7 @@
 
 ---
 
-## DEC-008 — ¿La evidencia va en la actividad o en el compromiso? (RF-012)
+## RF-012 · Evidencia en la actividad o en el compromiso (registro DEC-008)
 
 **Qué dice el PDF.** RF-011/RF-012: el código único de la **actividad** nombra y vincula su evidencia (p. 7). RF-020: al cerrar un **compromiso validado** se actualiza el ítem (p. 8).
 
@@ -184,7 +201,7 @@
 
 ---
 
-## DEC-009 — ¿Se reconstruyen RF-008 a RF-015 corruptos?
+## RF-008 a RF-015 · Reconstrucción de requisitos corruptos (registro DEC-009)
 
 **Qué dice el PDF.** Los textos están dañados con `7ore ta`, `8ore ta`, `8ore tapas` (p. 7). No es un problema de la conversión.
 
@@ -206,7 +223,7 @@
 
 ---
 
-## DEC-010 — ¿Qué se hace con las secciones 10 y 11 ausentes?
+## Guía §10–§11 · Secciones ausentes (registro DEC-010)
 
 **Qué dice el PDF.** La página 14 salta a la 15: faltan "Supuestos, restricciones y decisiones pendientes" y "Trazabilidad con la presentación fuente".
 
@@ -220,7 +237,7 @@
 
 ---
 
-## DEC-011 — ¿De dónde salen las metas si el descriptor no trae métricas?
+## RF-003 y RF-007 · Metas derivadas del descriptor (registro DEC-011)
 
 **Qué dice el PDF.** El descriptor define funciones por cargo, sin metas ni ponderadores (p. 1–8).
 
@@ -241,7 +258,7 @@
 
 ---
 
-## DEC-012 — ¿La meta es por cargo, por delegación o por empleado?
+## RF-006 y RF-007 · Alcance de la meta: cargo, delegación o empleado (registro DEC-012)
 
 **Qué dice el PDF.** §8: "Meta: ítem, **funcionario/cargo**, valor objetivo, unidad y ponderador" (p. 13). La delegación no aparece como alcance de meta.
 
@@ -261,7 +278,7 @@
 
 ---
 
-## DEC-013 — ¿Se parametrizan las reglas que hoy están en código? (RNF-015)
+## RNF-015 · Parametrización de reglas en código (registro DEC-013)
 
 **Qué dice el PDF.** RNF-015: metas, ponderadores, estados, catálogos y umbrales deben configurarse sin cambios de código (p. 11). Las reglas afectadas hoy son **extras** (vienen del correo, no del PDF): 7 registros/día, cierre semanal, exclusión del delegado, contacto obligatorio, −0,30 por cargo.
 
@@ -281,7 +298,7 @@
 
 ---
 
-## DEC-014 — (Cerrada) La meta esperada no supera el 100 %
+## RF-026 · Meta esperada topada en 100 % (cerrada, registro DEC-014)
 
 **Qué dice el PDF.** RF-026: "no supera el 100 % del período" (p. 9). §13.1 y RN-007 lo confirman.
 
@@ -291,8 +308,8 @@
 
 ## Cómo responder
 
-Basta con una línea por decisión, por ejemplo:
+Basta con una línea por requisito, por ejemplo:
 
-`DEC-001=A, DEC-002=A, DEC-003=B, DEC-004=B, DEC-005=A, DEC-006=B, DEC-007=A, DEC-008=C, DEC-009=A, DEC-010=B, DEC-011=B, DEC-012=B+C(extra), DEC-013=A`
+`RN-007=A, RN-004=A, RN-005=B, RN-006=B, RN-008=A, RN-011=B, RF-006=A, RF-012=C, RF-008..015=A, §10–11=B, RF-003/RF-007=B, RF-006/RF-007=B+C(extra), RNF-015=A`
 
 Las que dejes en blanco se registran con mi recomendación como `ASSUMPTION`.
