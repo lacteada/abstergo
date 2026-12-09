@@ -171,15 +171,18 @@ class DispositivoScanView(APIView):
             )
 
         services.registrar_acceso(sensor, permitido, departamento=departamento)
+        barrera_abierta = False
         if permitido and departamento:
-            services.mover_barrera(departamento, True)
+            barrera = services.barrera_de(departamento)
+            barrera_abierta = not barrera.abierta
+            services.mover_barrera(departamento, barrera_abierta)
 
         return Response(
             {
                 "allowed": permitido,
                 "led": "green" if permitido else "red",
                 "reason": motivo,
-                "barrier_open": bool(permitido),
+                "barrier_open": barrera_abierta,
             }
         )
 
