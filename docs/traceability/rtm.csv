@@ -1,0 +1,123 @@
+ID,Bloque,Requisito,Prioridad,Estado,Codigo,Prueba,Evidencia,Notas
+RF-001,RF,"Administrar delegaciones (crear, modificar, activar, desactivar) con nombre único",Alta,VERIFIED,"`apps/organizacion/models.py` (Delegacion), `apps/organizacion/views.py`",`test_desactivar_es_posible_aunque_el_registro_este_en_uso`,CRUD web + API `delegations`; smoke `/delegaciones/`,Desactivar en vez de borrar; conserva historia
+RF-002,RF,"Administrar usuarios y roles con estado, cargo, delegación y roles",Alta,VERIFIED,"`apps/cuentas/models.py` (Usuario, Rol), `apps/common/permisos.py`",fixture `crear_usuario`; `test_el_usuario_queda_en_el_grupo_de_su_rol`,"CRUD web + API `users`, `roles`",—
+RF-003,RF,Asociar a cada cargo funciones e ítems medibles,Alta,VERIFIED,"`apps/organizacion/models.py` (Cargo.funciones), `apps/sgr/models.py` (Indicador.cargo)",`test_el_cargo_suma_permisos_al_rol`,`apps/sgr/models.py:257`,Vigencia de ítems: ver RF-007
+RF-004,RF,"Catálogo de actividades, servicios, tipos y subatenciones por área",Alta,VERIFIED,"`apps/catalogos/models.py` (Meta, TipoAtencion, SubAtencion)",`test_el_formulario_acota_la_delegacion_a_las_autorizadas`,"CRUD + API `attention-types`, `attention-subtypes`",Desactivar sin alterar históricos
+RF-005,RF,"Configurar períodos con inicio, término, estado y días computables",Alta,VERIFIED,`apps/sgr/models.py:105` (Periodo),`test_los_periodos_calculan_sus_dias`,`apps/sgr/models.py:169-189`,Rechaza término < inicio (`clean`)
+RF-006,RF,Configurar ponderaciones; guardar solo si la suma cumple la regla,Alta,DIVERGENT,"`apps/sgr/models.py:288` (MetaIndicador), `apps/sgr/servicios.py:137-141`",sin prueba de bloqueo,`suma_incompleta` solo advierte en tablero,**No bloquea el guardado**; el CA exige bloquear
+RF-007,RF,"Metas, umbrales, máximo computable y semáforo versionados por período",Alta,PARTIAL,"`apps/sgr/models.py:147,288`",`test_los_topes_son_configurables_por_periodo`,"`Periodo.version`, `MetaIndicador.vigente_desde`",Sin resolución por vigencia ni snapshot
+RF-008,RF,"Ficha personal con funcionario, cargo, delegación, ítems, metas, avance y ponderado",Alta,VERIFIED,"`apps/panel/dashboards.py` (ficha_funcionario), `apps/sgr/views.py` (FichaPersonal)","smoke `/mi-ficha/`, smoke `/sgr/personal/<pk>/`",`apps/sgr/templates/sgr/personal.html`,—
+RF-009,RF,"Registrar actividades con fecha, solicitud, acción, contacto, teléfono, ítem y agenda",Alta,VERIFIED,`apps/sgr/models.py:376` (RegistroGestion),"`test_el_registro_guarda_si_puntua`, `test_la_api_crea_el_registro_sin_evidencia`","`apps/sgr/forms.py`, `apps/sgr/views.py`",—
+RF-010,RF,"Validar obligatoriedad, formatos y coherencia",Alta,VERIFIED,"`apps/sgr/models.py` (`clean`), `apps/common/validators.py`",`test_el_registro_no_supera_los_siete_del_dia`,`apps/sgr/forms.py`,—
+RF-011,RF,Código único e inmutable por actividad para vincular evidencia,Alta,VERIFIED,`apps/common/referencia.py`,"`test_dos_registros_no_comparten_codigo`, `test_el_codigo_no_cambia_al_guardar_de_nuevo`",`ConReferencia`,—
+RF-012,RF,Asociar evidencia fotográfica o archivo a una actividad mediante su código,Alta,PARTIAL,`apps/sgr/models.py:517` (Evidencia),`test_cerrar_el_compromiso_exige_evidencia`,"`Evidencia.registro`, `Evidencia.compromiso`","La evidencia se adjunta al **cerrar compromiso**, no al registrar actividad"
+RF-013,RF,"Verificador aprueba, rechaza o solicita corrección con observación",Alta,VERIFIED,`apps/sgr/models.py:625` (Validacion),`test_la_validacion_no_la_puede_hacer_quien_registra`,`Validacion.clean`,—
+RF-014,RF,Solo actividades con validación aprobada aportan al avance,Alta,VERIFIED,"`apps/sgr/servicios.py:_avance`, `apps/sgr/models.py:97`",`test_la_actividad_ya_no_exige_evidencia_al_crearse`,`ESTADOS_VALIDOS`,—
+RF-015,RF,Hasta tres gestiones por persona usuaria en un mismo caso,Alta,VERIFIED,"`apps/atenciones/models.py` (MAX_GESTIONES), `apps/casos/models.py`",`test_el_reingreso_exige_el_caso_anterior`,`MAX_GESTIONES = 3`,—
+RF-016,RF,Crear compromisos futuros en agenda colectiva,Alta,VERIFIED,`apps/tubo/models.py` (TareaTubo),`test_la_tarea_deriva_su_referencia`,"`/tubo/`, `/tubo/tareas/`",—
+RF-017,RF,"Compromiso con solicitante, territorio, responsable, apoyo y fecha",Alta,VERIFIED,`apps/tubo/models.py:…`,`test_mover_cambia_el_estado_de_la_tarea`,`apps/tubo/forms.py`,—
+RF-018,RF,Transiciones controladas Ingresado/Pendiente/En proceso/Realizado,Alta,VERIFIED,"`apps/tubo/models.py` (TRANSICIONES, HistorialEstado)",`test_mover_rechaza_una_transicion_no_permitida`,`HistorialEstado.save`,—
+RF-019,RF,"Identificar próximos a vencer, vencidos y fuera de plazo",Alta,VERIFIED,"`apps/tubo/models.py` (vencida, dias_atraso)",`test_la_tarea_vencida_se_marca`,`test_el_kanban_destaca_las_tareas_atrasadas`,—
+RF-020,RF,El cierre de compromiso alimenta el indicador cuando el ítem lo configura,Alta,PARTIAL,"`apps/sgr/models.py:625` (Validacion.save), `apps/tubo/models.py`",`test_solo_el_verificador_da_el_compromiso_por_realizado`,mueve estado del compromiso,No hay configuración ítem→compromiso explícita
+RF-021,RF,Resumen colectivo por funcionario y estado con % realizado y pendiente,Alta,PARTIAL,"`apps/tubo/views.py` (tablero), `apps/sgr/servicios.py:150`",`test_la_cola_de_verificacion_lista_lo_cerrado`,KPIs de tablero,Totales de delegación vía servicios
+RF-022,RF,"Avance por ítem, funcionario, delegación y período",Alta,VERIFIED,`apps/sgr/servicios.py:38-56`,`test_el_tablero_responde_al_admin`,`_avance()`,—
+RF-023,RF,"% cumplimiento = avance / meta, expresado en porcentaje",Alta,DIVERGENT,`apps/sgr/calculos.py:32` (porcentaje),`test_el_porcentaje_se_recorta_en_el_tope`,recorta en `tope_item`,La razón cruda existe en `relativo()`; RF-023 espera avance/meta
+RF-024,RF,"Ponderado = % cumplimiento × ponderador, respetando máximo configurado",Alta,VERIFIED,`apps/sgr/calculos.py:41` (ponderado),`test_el_ponderado_multiplica_ponderador_por_porcentaje`,"`total_ponderado` con tope 1,5",—
+RF-025,RF,Incentivos y penalizaciones parametrizables (felicitaciones/reclamos),Media,PARTIAL,"`apps/sgr/models.py:455` (AjusteConducta), `apps/sgr/validaciones.py:67`",`test_el_ajuste_de_conductas_respeta_los_topes_del_periodo`,campos de período + default por cargo,"−0,30 por cargo hardcodeado; §13.1 prohíbe valores fijos"
+RF-026,RF,Meta esperada al día según días transcurridos; no supera 100 %,Alta,VERIFIED,"`apps/sgr/models.py:175-182`, `apps/sgr/servicios.py:76-82`",`test_la_ausencia_descuenta_la_meta_al_dia`,"`min(1.0, …)`",—
+RF-027,RF,Semáforo verde/ámbar/rojo con umbrales configurables,Alta,VERIFIED,`apps/sgr/calculos.py:52`,`test_el_semaforo_usa_el_objetivo_al_dia`,`Periodo.umbral_ambar`,—
+RF-028,RF,"Tablero personal con metas, avance, cumplimiento, evidencias y compromisos",Alta,VERIFIED,"`apps/sgr/views.py` (FichaPersonal), `apps/sgr/templates/sgr/personal.html`",smoke `/sgr/personal/<pk>/`,`apps/panel/dashboards.py`,—
+RF-029,RF,"Tablero de delegación con responsables, avance, semáforo, meta y global",Alta,VERIFIED,`apps/panel/dashboards.py:panel_delegacion`,smoke `/tablero/`,`apps/panel/views.py`,—
+RF-030,RF,"Último ingreso, días sin ingreso, cantidad y promedio diario",Media,IMPLEMENTED-UNTESTED,`apps/sgr/servicios.py:142-146`,sin prueba directa,"`ultimo_ingreso`, `dias_sin_ingreso`, `promedio_diario`",—
+RF-031,RF,Vista global por cargos con navegación a detalle,Media,VERIFIED,`apps/sgr/views.py` (TableroGlobal),smoke `/sgr/global/`,`apps/sgr/templates/sgr/global.html`,—
+RF-032,RF,"Filtrar por delegación, área, funcionario, cargo, período, ítem, estado y fechas",Alta,VERIFIED,`apps/common/vistas_base.py` (ListadoBase),`test_la_busqueda_es_parcial_y_no_distingue_mayusculas`,`apps/common/*`,—
+RF-033,RF,Generar y exportar informes conservando filtros y encabezados,Media,VERIFIED,export openpyxl en `apps/common/`,"`test_la_exportacion_respeta_el_filtro`, `test_la_exportacion_lleva_fecha_de_generacion`",smoke de export,—
+RF-034,RF,Trabajo simultáneo sin sobrescritura silenciosa,Alta,PARTIAL,"`apps/sgr/models.py:438` (version), `apps/sgr/forms.py:157-172`",`test_la_edicion_rechaza_una_version_antigua`,bloqueo optimista en edición,No cubre inserciones simultáneas a nivel BD
+RF-035,RF,Comentarios asociados a registros con autor y fecha,Media,IMPLEMENTED-UNTESTED,`apps/sgr/models.py:717` (Comentario),sin prueba directa,`apps/sgr/views.py`,—
+RF-036,RF,"Trazabilidad de altas, modificaciones, validaciones y ajustes",Alta,PARTIAL,"`apps/cumplimiento/models.py` (RegistroAuditoria), `apps/tubo/models.py` (HistorialEstado)",`test_la_bitacora_registra_una_escritura`,append-only,Cobertura parcial de entidades
+RF-037,RF,"Alertas por vencimientos, evidencias, ausencia y avance bajo umbral",Media,VERIFIED,"`apps/sgr/models.py:744` (Alerta), `apps/sgr/alertas.py`",`test_el_generador_crea_alertas_de_tareas_vencidas`,`generar_alertas`,—
+RF-038,RF,Versionar parámetros y conservar vigencia histórica,Alta,PARTIAL,"`apps/sgr/models.py:147,288`",sin prueba de período cerrado estable,"`version`, `vigente_desde`",Sin resolución efectiva ni snapshot; cerrados solo por bloqueo
+RNF-001,RNF,"Disponibilidad 99,5 % y registro de indisponibilidades",—,MISSING,—,—,—,Sin monitoreo de disponibilidad
+RNF-002,RNF,Registro ≤2 s; tableros ≤5 s,—,IMPLEMENTED-UNTESTED,`scripts/estres.py`,no ejecutado en CI,script de estrés manual,Sin umbral verificado
+RNF-003,RNF,Concurrencia sin pérdida ni duplicación,—,PARTIAL,`apps/sgr/models.py:438`,`test_la_edicion_rechaza_una_version_antigua`,bloqueo optimista,Igual que RF-034
+RNF-004,RNF,Identidad individual y MFA recomendada,—,VERIFIED,"`apps/cuentas/models.py` (SegundoFactor), `apps/cuentas/test_mfa.py`",13 pruebas MFA,TOTP + recuperación,—
+RNF-005,RNF,"Autorización por rol, delegación, función y operación; mínimo privilegio",—,VERIFIED,"`apps/common/permisos.py`, `apps/common/vistas_base.py`",`test_el_funcionario_solo_ve_su_delegacion`,matriz rol × módulo y cargo,—
+RNF-006,RNF,Cifrado en tránsito y protección de repositorios,—,PARTIAL,`config/settings.py:42-58`,—,HSTS/cookies con `PRODUCCION_SEGURA=1`,TLS efectivo no verificado
+RNF-007,RNF,"Validar formatos, relaciones, duplicados y concurrencia",—,VERIFIED,"`apps/common/validators.py`, `clean()` en modelos",`test_un_enlace_invalido_no_cambia_nada`,validadores y restricciones,—
+RNF-008,RNF,"Auditoría con usuario, fecha, origen, acción, valor anterior y nuevo",—,PARTIAL,`apps/cumplimiento/models.py` (RegistroAuditoria),`test_la_bitacora_registra_una_escritura`,append-only,No cubre todos los eventos críticos
+RNF-009,RNF,"Minimizar datos, restringir visualización, conservación y eliminación",—,PARTIAL,`apps/cumplimiento/models.py`,`test_la_solicitud_tiene_plazo_de_30_dias`,modelos ARCOP/consentimiento,Gestión solo por Admin
+RNF-010,RNF,"Respaldo automatizado, RPO 24 h, RTO 4 h",—,MISSING,—,—,—,No hay respaldo automatizado en repo
+RNF-011,RNF,"Etiquetas comprensibles, validación contextual, filtros consistentes",—,PARTIAL,"`templates/`, `static/css/institucional.css`",—,UX en rediseño,Se evalúa en Fase 5
+RNF-012,RNF,"Navegación por teclado, contraste, textos alternativos",—,PARTIAL,`static/css/institucional.css` (`:focus-visible`),—,aria-invalid / aria-describedby,Sin auditoría automatizada
+RNF-013,RNF,"Chrome y Edge soportados, escritorio y móvil",—,MISSING,—,no ejecutado,—,Sin matriz de compatibilidad
+RNF-014,RNF,"Incorporar delegaciones, cargos, actividades, períodos y usuarios sin rediseño",—,VERIFIED,catálogos y FKs parametrizadas,`test_el_cargo_suma_permisos_al_rol`,modelo extensible,—
+RNF-015,RNF,"Configurar metas, ponderadores, estados, catálogos y umbrales sin código",—,DIVERGENT,`apps/sgr/validaciones.py:11-35`,—,"constantes `MAX_*`, `PLAZO_*`, `VALOR_*`",Parámetros hardcodeados
+RNF-016,RNF,Exportación estructurada e integración futura controlada,—,VERIFIED,"`apps/api/` (DRF + schema), export Excel",`test_login_y_me`,"`/api/schema/`, `/api/docs/`",—
+RNF-017,RNF,"Formatos, tamaño, antivirus, metadatos, retención y eliminación segura",—,PARTIAL,"`apps/sgr/models.py:517` (EXTENSIONES, TAMANO_MAX)",`test_cerrar_el_compromiso_exige_evidencia`,"18 extensiones, 25 MB",Sin antivirus ni retención
+RNF-018,RNF,"Métricas y alertas de errores, integración, capacidad y tareas",—,MISSING,`apps/panel/calidad.py` (no es monitoreo),—,panel de calidad puntual,Sin monitoreo operativo
+RN-001,RN,"Suma de ponderadores = 100 % por cargo y período, salvo excepción configurada",—,DIVERGENT,`apps/sgr/servicios.py:137-141`,sin prueba de bloqueo,`suma_incompleta`,"Advierte, no impide guardar"
+RN-002,RN,Meta de ítem cuantitativo > 0,—,VERIFIED,`apps/sgr/models.py:339` (clean),`test_los_periodos_calculan_sus_dias` (contexto),validación de modelo,Ítems porcentuales: sin fórmula declarada
+RN-003,RN,Avance = actividades válidas del ítem en el período,—,VERIFIED,`apps/sgr/servicios.py:38-56`,`test_el_tablero_responde_al_admin`,`_avance()`,—
+RN-004,RN,% cumplimiento = avance / meta × 100,—,VERIFIED,"`apps/sgr/calculos.py:32,47`",`test_el_porcentaje_se_recorta_en_el_tope`,razón y relativo,"Término ""diferencia"" ambiguo en fuente"
+RN-005,RN,Ponderado = ponderador × %; máximo 150 % a confirmar,—,VERIFIED,`apps/sgr/calculos.py:72`,`test_el_total_ponderado_no_pasa_del_150`,`TOPE_TOTAL = 1.5`,"Además aplica 1,2 por ítem (EXTRA)"
+RN-006,RN,"Umbral mínimo colectivo 80 %, configurable",—,PARTIAL,"`apps/sgr/models.py:122`, `servicios.py:106`",`test_el_resumen_marca_los_items_bajo_umbral`,`umbral_minimo=0.80`,"Marca por ítem, no agregado colectivo"
+RN-007,RN,Meta esperada = días computables transcurridos / totales × 100,—,PARTIAL,`apps/sgr/models.py:175-189`,`test_la_ausencia_descuenta_la_meta_al_dia`,inclusivo en ambos extremos,Fuente no define conteo de bordes (DEC)
+RN-008,RN,Semáforo: verde ≥ esperado; ámbar ≥60 % y <; rojo <60 %,—,VERIFIED,`apps/sgr/calculos.py:52`,`test_el_semaforo_usa_el_objetivo_al_dia`,`FACTOR_SEMAFORO = 0.6`,Umbrales configurables por período
+RN-009,RN,Solo validación aprobada otorga el punto,—,VERIFIED,`apps/sgr/servicios.py:_avance`,`test_la_validacion_no_la_puede_hacer_quien_registra`,`ESTADOS_VALIDOS`,—
+RN-010,RN,"Códigos únicos, inmutables, relación 1:1 o 1:N",—,VERIFIED,`apps/common/referencia.py`,`test_dos_registros_no_comparten_codigo`,`ConReferencia`,—
+RN-011,RN,Ajustes con valores parametrizables; −20 %/−30 % por definir,—,PARTIAL,"`apps/sgr/models.py:455`, `validaciones.py:67`",`test_el_reclamo_toma_el_valor_del_cargo`,campos de período,"Default −0,30 por cargo hardcodeado"
+RN-012,RN,Hasta tres gestiones por persona usuaria,—,VERIFIED,`apps/atenciones/models.py`,`test_el_reingreso_exige_el_caso_anterior`,`MAX_GESTIONES = 3`,—
+RN-013,RN,Períodos cerrados no se modifican salvo reapertura autorizada y auditada,—,VERIFIED,"`apps/sgr/models.py:191-193`, `clean`",`test_un_periodo_cerrado_bloquea_el_registro`,"`situacion`, `reabierto_por`",—
+CA-01,CA,Registro validado aumenta el avance una vez,—,VERIFIED,`apps/sgr/servicios.py:_avance`,`test_el_registro_guarda_si_puntua`,—,—
+CA-02,CA,Evidencia rechazada no puntúa y conserva observación,—,VERIFIED,`apps/sgr/models.py:625`,`test_la_validacion_no_la_puede_hacer_quien_registra`,estado `rechazada`,—
+CA-03,CA,"Compromiso vencido aparece destacado, con historial y alerta",—,VERIFIED,"`apps/tubo/models.py` (vencida), `alertas.py`",`test_la_tarea_vencida_se_marca`,—,—
+CA-04,CA,Caso social con tres gestiones y secuencia completa,—,VERIFIED,"`apps/casos/models.py`, `apps/atenciones/models.py`",`test_el_reingreso_exige_el_caso_anterior`,—,—
+CA-05,CA,Meta acumulada y semáforo se recalculan con fecha y avance,—,VERIFIED,"`apps/sgr/models.py`, `calculos.py`",`test_el_semaforo_usa_el_objetivo_al_dia`,—,—
+CA-06,CA,Totales de delegación coinciden con el detalle filtrado,—,VERIFIED,`apps/sgr/servicios.py:150`,smoke `/tablero/`,`resumen_periodo`,—
+CA-07,CA,Control de acceso por rol y ámbito,—,VERIFIED,"`apps/common/permisos.py`, `test_web.py`",`test_el_funcionario_solo_ve_su_delegacion`,—,—
+CA-08,CA,Registro simultáneo sin pérdida ni sobrescritura silenciosa,—,PARTIAL,`apps/sgr/models.py:438`,`test_la_edicion_rechaza_una_version_antigua`,bloqueo optimista,Solo edición
+CA-09,CA,"Historial con usuario, fecha, valor anterior y nuevo",—,PARTIAL,`apps/cumplimiento/models.py`,`test_la_bitacora_registra_una_escritura`,append-only,Cobertura parcial
+CA-10,CA,Usuario operativo no altera período cerrado; reapertura auditada,—,VERIFIED,`apps/sgr/models.py:191-193`,`test_un_periodo_cerrado_bloquea_el_registro`,`reabierto_por/motivo`,—
+HU-01,HU,Registro diario de actividades,P1,VERIFIED,`RegistroGestion`,`test_el_registro_guarda_si_puntua`,RF-009/010/014/022,—
+HU-02,HU,Registro de compromisos ciudadanos,P1,VERIFIED,`TareaTubo`,`test_la_tarea_deriva_su_referencia`,RF-016..021,—
+HU-03,HU,Registro de servicios entregados,P2,PARTIAL,"`apps/atenciones`, `apps/casos`",`test_registra_la_atencion_y_muestra_el_identificador`,RF-004/015,Historial por caso
+HU-04,HU,Administración de funciones por cargo,P1,VERIFIED,"`Cargo.funciones`, `Indicador`",`test_el_cargo_suma_permisos_al_rol`,RF-003/006/007,—
+HU-05,HU,Definición de metas,P1,VERIFIED,`MetaIndicador`,`test_la_meta_se_puede_asignar_a_un_funcionario`,RF-005..007,—
+HU-06,HU,Seguimiento de avance,P1,VERIFIED,tablero personal,smoke `/mi-ficha/`,RF-008/022/023/028,—
+HU-07,HU,Cálculo automático de cumplimiento,P1,VERIFIED,`calculos.py`,`test_el_ponderado_multiplica_ponderador_por_porcentaje`,RF-023..026,—
+HU-08,HU,Visualización del desempeño organizacional,P2,VERIFIED,`panel/dashboards.py`,smoke `/tablero/`,RF-029/031,—
+HU-09,HU,Registro de evidencia fotográfica,P1,PARTIAL,`Evidencia`,`test_cerrar_el_compromiso_exige_evidencia`,RF-012/RNF-017,"Evidencia ligada al cierre, no a la actividad"
+HU-10,HU,Generación de códigos verificadores,P1,VERIFIED,`ConReferencia`,`test_dos_registros_no_comparten_codigo`,RF-011,—
+HU-11,HU,Validación de actividades,P1,VERIFIED,`Validacion`,`test_la_validacion_no_la_puede_hacer_quien_registra`,RF-013/014/036,—
+HU-12,HU,Agenda compartida,P1,VERIFIED,`tubo` vistas,`test_el_delegado_ve_el_kanban_de_su_delegacion`,RF-016/017,—
+HU-13,HU,Actualización de estados,P1,VERIFIED,"`TRANSICIONES`, `HistorialEstado`",`test_mover_cambia_el_estado_de_la_tarea`,RF-018/036,—
+HU-14,HU,Seguimiento de compromisos,P1,VERIFIED,`tubo` tablero,`test_el_kanban_destaca_las_tareas_atrasadas`,RF-019/021/037,—
+HU-15,HU,Continuidad operativa y reasignación,P2,VERIFIED,`tubo/reasignar`,`test_el_delegado_ve_el_kanban_de_su_delegacion`,RF-017/036,—
+HU-16,HU,Semáforo de cumplimiento,P1,VERIFIED,`calculos.semaforo`,`test_el_semaforo_usa_el_objetivo_al_dia`,RF-026/027,—
+HU-17,HU,Comparación avance esperado vs real,P1,VERIFIED,`servicios.resumen_area`,`test_el_resumen_marca_los_items_bajo_umbral`,RF-023/026/027,—
+HU-18,HU,Resumen ejecutivo,P1,VERIFIED,`panel`,smoke `/tablero/`,RF-028/029/031,—
+HU-19,HU,Control de actividad de usuarios,P2,PARTIAL,`servicios.py:142-146`,sin prueba directa,RF-030/037,—
+HU-20,HU,Generación de informes,P1,VERIFIED,export,`test_la_exportacion_respeta_el_filtro`,RF-032/033,—
+HU-21,HU,Identificación de rezagados,P2,VERIFIED,`bajo_umbral`,`test_el_resumen_marca_los_items_bajo_umbral`,RF-027/029/037,—
+HU-22,HU,Brechas de productividad históricas,P3,PARTIAL,`Periodo.version`,sin prueba,RF-031/038,Sin comparación por versión de reglas
+HU-23,HU,Trabajo colaborativo en línea,P1,PARTIAL,`version` optimista,`test_la_edicion_rechaza_una_version_antigua`,RF-034/RNF-003,Solo edición
+HU-24,HU,Comunicación entre delegaciones,P2,IMPLEMENTED-UNTESTED,`Comentario`,sin prueba directa,RF-035,—
+HU-25,HU,Adaptación continua sin perder historia,P1,PARTIAL,"`version`, `vigente_desde`",sin prueba,RF-038,Sin resolución por vigencia
+HU-26,HU,"Administración de delegaciones, usuarios y roles",P1,VERIFIED,"`cuentas`, `organizacion`",`test_solo_el_admin_administra_los_cargos`,RF-001/002/RNF-004/005,—
+HU-27,HU,Administración de catálogos,P1,VERIFIED,`catalogos`,`test_crea_la_meta_derivando_el_codigo_del_nombre`,RF-004,—
+HU-28,HU,Administración de períodos,P1,VERIFIED,`Periodo`,`test_los_periodos_calculan_sus_dias`,RF-005/RN-013,—
+HU-29,HU,Búsqueda y filtros,P1,VERIFIED,`ListadoBase`,`test_la_busqueda_es_parcial_y_no_distingue_mayusculas`,RF-032,—
+HU-30,HU,Auditoría de cambios,P1,PARTIAL,`RegistroAuditoria`,`test_la_bitacora_registra_una_escritura`,RF-036/RNF-008,Cobertura parcial
+HU-31,HU,Alertas operativas,P2,VERIFIED,"`Alerta`, `alertas.py`",`test_el_generador_crea_alertas_de_tareas_vencidas`,RF-037,—
+DEV-001,EXTRA,Tope de 120 % por ítem,No obligatorio (No),IMPLEMENTED,"`apps/sgr/models.py:128` (`tope_item`), `calculos.py`",,`test_el_porcentaje_se_recorta_en_el_tope`,Fuera de los PDF
+DEV-002,EXTRA,Máximo 7 registros de actividad por día,No obligatorio (No),IMPLEMENTED,`apps/sgr/validaciones.py:11`,,`test_el_registro_no_supera_los_siete_del_dia`,Fuera de los PDF
+DEV-003,EXTRA,La semana se cierra el lunes siguiente,No obligatorio (No),IMPLEMENTED,`apps/sgr/validaciones.py` (`en_semana_actual`),,`test_la_semana_cierra_el_lunes_siguiente`,Fuera de los PDF
+DEV-004,EXTRA,Actividades solicitadas por el propio delegado no puntúan,No obligatorio (No),IMPLEMENTED,`apps/sgr/validaciones.py` (`evaluar_puntaje`),,`test_regla_de_puntaje_del_correo`,Fuera de los PDF
+DEV-005,EXTRA,Exigir nombre y teléfono de contacto para puntuar,No obligatorio (No),IMPLEMENTED,`apps/sgr/validaciones.py` (`evaluar_puntaje`),,`test_regla_de_puntaje_del_correo`,Fuera de los PDF
+DEV-006,EXTRA,"Penalización de reclamo −0,30 por cargo, fija en código",No obligatorio (No),DIVERGENT (RN-011/§13.1),`apps/sgr/validaciones.py:67`,,`test_el_reclamo_toma_el_valor_del_cargo`,Fuera de los PDF
+DEV-007,EXTRA,Metas por delegación (espacio `Area` con delegación),No obligatorio (No),IMPLEMENTED,"`apps/sgr/models.py:222` (Area), `MetaIndicador`",,`test_la_meta_se_puede_asignar_a_un_funcionario`,Fuera de los PDF
+DEV-008,EXTRA,Módulo IoT de control de acceso RFID,No obligatorio (No),IMPLEMENTED,"`apps/iot/`, `apps/api/iot_views.py`",,sin prueba de dominio,Fuera de los PDF
+DEV-009,EXTRA,Panel de calidad `/calidad/` con reporte firmado,No obligatorio (No),IMPLEMENTED,`apps/panel/calidad.py`,,`test_solo_roles_autorizados_consultan_calidad`,Fuera de los PDF
+DEV-010,EXTRA,Cartas del tubo con tipo felicitación/regaño,No obligatorio (No),IMPLEMENTED,`apps/tubo/models.py` (Carta),,`test_el_kanban_de_cartas_agrupa_por_estado`,Fuera de los PDF
+DEV-011,EXTRA,"Alertas de ingreso sospechoso, reclamo repetido y organización sin visita",No obligatorio (No),IMPLEMENTED,`apps/sgr/alertas.py`,,`test_el_generador_marca_ingresos_sospechosos`,Fuera de los PDF
+DEV-012,EXTRA,Llamada preventiva posterior a la atención,No obligatorio (No (deriva del descriptor)),IMPLEMENTED,`apps/casos/models.py` (Llamada),,`test_la_atencion_genera_llamada_preventiva`,Fuera de los PDF
