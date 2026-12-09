@@ -64,5 +64,10 @@ urlpatterns = [
         iot_views.DispositivoBarreraView.as_view(),
         name="api-iot-device-barrier",
     ),
+    path(
+        "iot/last-scan/",
+        iot_views.UltimoUidView.as_view(),
+        name="api-iot-last-scan",
+    ),
     path("", include(router.urls)),
 ]

@@ -3,7 +3,7 @@
 from rest_framework import serializers
 
 from apps.cuentas.models import Usuario
-from apps.iot.models import Barrera, Departamento, EventoAcceso, Residente, Sensor
+from apps.iot.models import Barrera, Departamento, EventoAcceso, Residente, Sensor, UltimoUid
 
 from .serializers import CodigoVisibleMixin
 
@@ -222,6 +222,16 @@ class BarreraSerializer(serializers.ModelSerializer):
     class Meta:
         model = Barrera
         fields = ["department", "is_open", "command", "updated_at"]
+
+
+class UltimoUidSerializer(serializers.ModelSerializer):
+    department = serializers.IntegerField(source="departamento_id", read_only=True)
+    sensor_code = serializers.CharField(source="codigo", read_only=True)
+    occurred_at = serializers.DateTimeField(source="actualizado", read_only=True)
+
+    class Meta:
+        model = UltimoUid
+        fields = ["department", "sensor_code", "occurred_at"]
 
 
 class DispositivoScanSerializer(serializers.Serializer):
