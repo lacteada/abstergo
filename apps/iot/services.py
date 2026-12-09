@@ -1,5 +1,7 @@
 """Reglas del control de acceso, compartidas por la API y el Admin."""
 
+from django.utils import timezone
+
 from apps.common.permisos import ADMIN, codigo_de
 from apps.iot.models import Barrera, Departamento, EventoAcceso, Residente, Sensor
 
@@ -87,12 +89,25 @@ def barrera_de(departamento):
     return barrera
 
 
-def mover_barrera(departamento, abrir):
+def mover_barrera(departamento, abrir, auto_cierra=False):
     """Cambia el estado y deja el comando para que el NodeMCU lo lea."""
     barrera = barrera_de(departamento)
     barrera.abierta = abrir
     barrera.comando = Barrera.ABRIR if abrir else Barrera.CERRAR
+    barrera.auto_cierra = auto_cierra
     barrera.save()
+    return barrera
+
+
+def sincronizar_barrera(departamento):
+    """Cierra sola la barrera abierta por RFID tras 10 segundos."""
+    barrera = barrera_de(departamento)
+    if barrera.abierta and barrera.auto_cierra:
+        if (timezone.now() - barrera.actualizada).total_seconds() >= 10:
+            barrera.abierta = False
+            barrera.comando = Barrera.CERRAR
+            barrera.auto_cierra = False
+            barrera.save(update_fields=["abierta", "comando", "auto_cierra", "actualizada"])
     return barrera
 
 

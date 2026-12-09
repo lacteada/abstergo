@@ -235,6 +235,7 @@ class Barrera(models.Model):
         verbose_name="departamento",
     )
     abierta = models.BooleanField("abierta", default=False)
+    auto_cierra = models.BooleanField("cierra automáticamente", default=False)
     comando = models.CharField(
         "último comando", max_length=10, choices=COMANDOS, blank=True, default=""
     )
