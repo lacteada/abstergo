@@ -41,7 +41,7 @@ Consecuencia: si el código implementa algo que no se deduce de los PDF, se clas
 ## 4. Defectos de la fuente (dentro de los PDF)
 
 - **Secciones 10 y 11 ausentes**: la página 14 (sección 9, CA-01..CA-10) salta a la página 15 (sección 12). Faltan "Supuestos, restricciones y decisiones pendientes" y "Trazabilidad con la presentación fuente".
-- **RF-008 a RF-015 corruptos** (p. 7): el texto contiene `7ore ta`, `7ore t`, `7ore tapas`, `8ore ta`, `8ore t`, `8ore tapa`, `8ore tapas`. El daño está **en el PDF**, no en la conversión. No se reconstruye por conjetura: se registra como DEC.
+- **RF-008 a RF-015 corruptos** (pp. 7–8; RF-008..011 en p. 7 y RF-012..015 en p. 8): el texto contiene `7ore ta`, `7ore t`, `7ore tapas`, `8ore ta`, `8ore t`, `8ore tapa`, `8ore tapas`. El daño está **en el PDF**, no en la conversión. No se reconstruye por conjetura: se registra como DEC.
 - **RN-004** (p. 11): "% de cumplimiento = avance / meta" pero advierte que la presentación lo llama "diferencia". Ambigüedad declarada.
 - **RN-005** (p. 11): "El máximo observado es 150 %… deberá confirmarse". No dice si es por ítem, por persona o por área.
 - **RN-006** (p. 11): umbral colectivo 80 % "configurable por período o indicador".
@@ -51,6 +51,20 @@ Consecuencia: si el código implementa algo que no se deduce de los PDF, se clas
 - **§7.1** (p. 12): semáforo "requiere validación funcional".
 - **Descriptor** (p. 1–8): solo funciones; ningún cargo trae metas ni ponderadores.
 - **Relación de artefactos** (p. 1–13): plantilla de ejemplo "Gestionar Empleados"; debe adaptarse al SGR.
+
+## 4.1 Páginas no legibles o sin capa de texto
+
+- **guía pp. 7–8**: texto corrupto. RF-008..011 en p. 7; RF-012..015 en p. 8.
+- **guía pp. 14–15**: las páginas se leen, pero **falta contenido**: no existen las secciones 10 ni 11.
+- **guía p. 5**: Infografía 1 (dibujo; solo se lee el rótulo).
+- **guía p. 6**: Infografía 2.
+- **guía p. 12**: Infografía 3.
+- **guía p. 28**: Infografía 5.
+- **contexto p. 5**: 18 palabras y 2 imágenes; el mapa territorial no es texto.
+- **relación p. 1**: Imagen 1; p. 2: Imagen 3; p. 4: Imagen 4.
+- **relación pp. 11–13**: "Mockups / Prototipos" y las láminas son imágenes; p. 11 tiene 3 palabras, pp. 12–13 no tienen texto.
+- **descriptor p. 1**: portada con logo; 24 palabras, legible.
+- Todo el resto de los cuatro PDF se extrajo con texto legible.
 
 ## 5. Línea base académica §13.1 (está dentro del PDF, por tanto cuenta)
 

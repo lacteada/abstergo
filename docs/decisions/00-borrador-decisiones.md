@@ -183,7 +183,7 @@
 
 ## RF-012 · Evidencia en la actividad o en el compromiso (registro DEC-008)
 
-**Qué dice el PDF.** RF-011/RF-012: el código único de la **actividad** nombra y vincula su evidencia (p. 7). RF-020: al cerrar un **compromiso validado** se actualiza el ítem (p. 8).
+**Qué dice el PDF.** RF-011 (p. 7) y RF-012 (p. 8): el código único de la **actividad** nombra y vincula su evidencia. RF-020 (p. 8): al cerrar un **compromiso validado** se actualiza el ítem.
 
 **Opciones**
 - A. Evidencia sobre la actividad (como el PDF).
@@ -203,7 +203,7 @@
 
 ## RF-008 a RF-015 · Reconstrucción de requisitos corruptos (registro DEC-009)
 
-**Qué dice el PDF.** Los textos están dañados con `7ore ta`, `8ore ta`, `8ore tapas` (p. 7). No es un problema de la conversión.
+**Qué dice el PDF.** Los textos están dañados con `7ore ta`, `8ore ta`, `8ore tapas` (pp. 7–8). No es un problema de la conversión.
 
 **Opciones**
 - A. Reconstruir solo donde otra parte del PDF lo hace **inequívoco**, citando la fuente.
