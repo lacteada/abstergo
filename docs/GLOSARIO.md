@@ -1,0 +1,25 @@
+# Glosario
+
+- **Actor**: rol que interactúa con el sistema (Administrador, Coordinador, Delegado, Funcionario, Verificador, Consulta).
+- **Área**: instancia de medición que combina cargo, delegación y responsable.
+- **Avance**: suma de unidades de actividades válidas de un ítem en el período.
+- **Cargo**: puesto funcional del descriptor (Delegado, Gestor Social, Apoyo Administrativo, Organizaciones Comunitarias, Gestor de Compras y Proyectos, Gestión y Planificación, Coordinador de Servicios Comunitarios).
+- **Cumplimiento**: avance dividido por la meta, expresado en porcentaje.
+- **Delegación**: unidad territorial municipal (Avenida del Mar, Centro, La Antena, Las Compañías, La Pampa, Rural).
+- **Días computables**: días del período menos ausencias del funcionario.
+- **Evidencia**: archivo o vínculo que respalda una actividad o el cierre de un compromiso.
+- **Ítem / Indicador**: unidad medible asociada a un cargo.
+- **Meta**: valor objetivo de un ítem en el período.
+- **Meta esperada al día**: parte de la meta que debería estar cumplida a la fecha.
+- **Ponderador**: peso relativo del ítem; la suma por cargo y período debe ser 100 %.
+- **Ponderado**: ponderador multiplicado por el cumplimiento.
+- **Período**: intervalo de medición con inicio, término, días, umbrales y topes.
+- **Semáforo**: verde si el avance alcanza lo esperado; ámbar si llega al 60 % de lo esperado; rojo si está por debajo.
+- **Tope**: límite máximo del cumplimiento (150 % en los PDF).
+- **Tubo / agenda colectiva**: conjunto de compromisos con responsable, fecha y estado.
+- **Umbral mínimo**: 80 % de cumplimiento colectivo, configurable.
+- **Validación**: decisión del verificador sobre una evidencia (aprobada, rechazada o corrección).
+- **EXTRA**: requerimiento documentado y trazado que no se deduce de los PDF y **no es obligatorio**.
+- **ASSUMPTION**: decisión adoptada por criterio cuando la fuente no define el punto.
+- **CONSULTA-DOCENTE**: decisión que requiere respuesta del docente.
+- **RTM**: matriz de trazabilidad de requisitos.
