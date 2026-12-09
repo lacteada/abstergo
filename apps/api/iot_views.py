@@ -119,7 +119,7 @@ class BarreraView(APIView):
         departamento = get_object_or_404(Departamento, pk=departamento_id)
         if not services.departamentos_visibles(request.user).filter(pk=departamento.pk).exists():
             raise PermissionDenied("Ese departamento no está a tu cargo.")
-        return Response(BarreraSerializer(services.barrera_de(departamento)).data)
+        return Response(BarreraSerializer(services.sincronizar_barrera(departamento)).data)
 
     def post(self, request, departamento_id):
         departamento = get_object_or_404(Departamento, pk=departamento_id)
@@ -171,18 +171,15 @@ class DispositivoScanView(APIView):
             )
 
         services.registrar_acceso(sensor, permitido, departamento=departamento)
-        barrera_abierta = False
         if permitido and departamento:
-            barrera = services.barrera_de(departamento)
-            barrera_abierta = not barrera.abierta
-            services.mover_barrera(departamento, barrera_abierta)
+            services.mover_barrera(departamento, True, auto_cierra=True)
 
         return Response(
             {
                 "allowed": permitido,
                 "led": "green" if permitido else "red",
                 "reason": motivo,
-                "barrier_open": barrera_abierta,
+                "barrier_open": bool(permitido),
             }
         )
 
@@ -195,7 +192,7 @@ class DispositivoBarreraView(APIView):
         departamento = get_object_or_404(
             Departamento, pk=request.query_params.get("department")
         )
-        return Response(BarreraSerializer(services.barrera_de(departamento)).data)
+        return Response(BarreraSerializer(services.sincronizar_barrera(departamento)).data)
 
 
 class UltimoUidView(APIView):
