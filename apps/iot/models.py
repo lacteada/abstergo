@@ -246,3 +246,23 @@ class Barrera(models.Model):
 
     def __str__(self):
         return f"Barrera {self.departamento} · {'abierta' if self.abierta else 'cerrada'}"
+
+
+class UltimoUid(models.Model):
+    """Último UID leído por el NodeMCU, para el alta de sensores sin teclear."""
+
+    departamento = models.OneToOneField(
+        Departamento,
+        on_delete=models.CASCADE,
+        related_name="ultimo_uid",
+        verbose_name="departamento",
+    )
+    codigo = models.CharField("código UID", max_length=40, blank=True)
+    actualizado = models.DateTimeField("actualizado", auto_now=True)
+
+    class Meta:
+        verbose_name = "último UID"
+        verbose_name_plural = "últimos UID"
+
+    def __str__(self):
+        return f"{self.departamento} · {self.codigo}"

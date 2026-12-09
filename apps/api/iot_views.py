@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.iot import services
-from apps.iot.models import Departamento, EventoAcceso, Residente, Sensor
+from apps.iot.models import Departamento, EventoAcceso, Residente, Sensor, UltimoUid
 
 from .iot_serializers import (
     BarreraAccionSerializer,
@@ -24,6 +24,7 @@ from .iot_serializers import (
     EventoAccesoSerializer,
     ResidenteSerializer,
     SensorSerializer,
+    UltimoUidSerializer,
 )
 
 
@@ -163,6 +164,12 @@ class DispositivoScanView(APIView):
                 pk=datos.validated_data["department"]
             ).first()
 
+        if departamento:
+            UltimoUid.objects.update_or_create(
+                departamento=departamento,
+                defaults={"codigo": datos.validated_data["sensor_code"].strip().upper()},
+            )
+
         services.registrar_acceso(sensor, permitido, departamento=departamento)
         if permitido and departamento:
             services.mover_barrera(departamento, True)
@@ -186,3 +193,22 @@ class DispositivoBarreraView(APIView):
             Departamento, pk=request.query_params.get("department")
         )
         return Response(BarreraSerializer(services.barrera_de(departamento)).data)
+
+
+class UltimoUidView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        departamento_id = request.query_params.get("department")
+        departamento = get_object_or_404(Departamento, pk=departamento_id)
+        if not services.departamentos_visibles(request.user).filter(
+            pk=departamento.pk
+        ).exists():
+            raise PermissionDenied("Ese departamento no está a tu cargo.")
+        ultimo = UltimoUid.objects.filter(departamento=departamento).first()
+        datos = (
+            UltimoUidSerializer(ultimo).data
+            if ultimo
+            else {"sensor_code": "", "occurred_at": None}
+        )
+        return Response(datos)
