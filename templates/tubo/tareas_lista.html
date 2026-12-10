@@ -24,6 +24,17 @@
   <td class="acciones">
     <ul class="acciones-lista">
       <li><a class="accion" href="{% url 'tubo:tareas_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>
+      {% if puede_escribir and fila.puede_cerrarse %}
+      <li><a class="accion" href="{% url 'tubo:tareas_cerrar' fila.pk %}" title="Cerrar con evidencia" aria-label="Cerrar con evidencia">{% include 'iconos/guardar.html' %}<span>Cerrar</span></a></li>
+      {% elif puede_escribir and fila.accion_destino %}
+      <li>
+        <form method="post" action="{% url 'tubo:tareas_mover' fila.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="estado" value="{{ fila.accion_destino }}">
+          <button type="submit" class="accion">{{ fila.accion_etiqueta }}</button>
+        </form>
+      </li>
+      {% endif %}
       {% if puede_escribir %}
       <li><a class="accion" href="{% url 'tubo:tareas_editar' fila.pk %}" data-modal title="Editar" aria-label="Editar">{% include 'iconos/editar.html' %}<span>Editar</span></a></li>
       {% if fila.eliminado %}

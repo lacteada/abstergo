@@ -7,6 +7,7 @@ delegación no autorizada aunque la petición la altere.
 """
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from apps.common import autocomplete
@@ -25,6 +26,43 @@ def _iso_primero(actuales, iso):
     return list(iso) + [f for f in actuales if f not in iso]
 
 
+def describir_campos(formulario):
+    """Asocia la ayuda de cada campo con su control (aria-describedby).
+
+    El id lo fija `templates/componentes/campo.html`; aquí solo se declara la
+    relación para que el lector de pantalla anuncie el porqué del campo.
+    """
+    for nombre, campo in formulario.fields.items():
+        if campo.help_text:
+            campo.widget.attrs["aria-describedby"] = f"ayuda_{nombre}"
+
+
+def marcar_error(formulario, campo):
+    """Marca un campo con error y lo asocia a su mensaje (RNF-010)."""
+    if not campo or campo not in formulario.fields:
+        return
+    widget = formulario.fields[campo].widget
+    widget.attrs["aria-invalid"] = "true"
+    descritos = widget.attrs.get("aria-describedby", "").split()
+    if f"error_{campo}" not in descritos:
+        descritos.append(f"error_{campo}")
+    widget.attrs["aria-describedby"] = " ".join(descritos)
+
+
+def marcar_errores(formulario, campo, error):
+    """Marca todos los campos que quedaron con error.
+
+    `clean()` puede lanzar un dict de errores; Django los reparte dentro de la
+    misma llamada a `add_error(None, ...)` sin volver a entrar por campo, así
+    que hay que recorrerlos acá.
+    """
+    if campo is None and isinstance(error, ValidationError) and hasattr(error, "error_dict"):
+        for nombre in error.error_dict:
+            marcar_error(formulario, nombre)
+    else:
+        marcar_error(formulario, campo)
+
+
 class FormularioCRUD(forms.ModelForm):
     # Ruta del campo de delegación a acotar ("delegacion" o "territorio").
     campo_delegacion = None
@@ -40,6 +78,7 @@ class FormularioCRUD(forms.ModelForm):
         self._fechas()
         self._buscables()
         self._etiquetas_vacias()
+        describir_campos(self)
 
     def _etiquetas_vacias(self):
         """Opción en blanco en español, no el "- Select an option -" de Django.
@@ -61,12 +100,9 @@ class FormularioCRUD(forms.ModelForm):
                     campo.choices = opciones
 
     def add_error(self, field, error):
-        """Marca el campo con error para lectores de pantalla (RNF-010)."""
+        """Marca los campos con error para lectores de pantalla (RNF-010)."""
         super().add_error(field, error)
-        if field and field in self.fields:
-            widget = self.fields[field].widget
-            widget.attrs["aria-invalid"] = "true"
-            widget.attrs.setdefault("aria-describedby", f"error_{field}")
+        marcar_errores(self, field, error)
 
     def _fechas(self):
         """Fecha y hora nativas: el navegador ofrece el calendario (RNF-010).

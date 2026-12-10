@@ -34,7 +34,7 @@
   function enviar(url, datos) {
     return fetch(url, {
       method: "POST",
-      headers: { "X-CSRFToken": csrf() },
+      headers: { "X-CSRFToken": csrf(), "X-Requested-With": "XMLHttpRequest" },
       body: datos,
     }).then(function (respuesta) {
       return respuesta.json().then(function (cuerpo) {

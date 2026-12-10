@@ -21,25 +21,33 @@
     Responsable: {{ tarea.responsable.get_full_name|default:"—" }}
   </p>
 
-  <p class="estado azul">
-    Para cerrar este compromiso debes adjuntar una evidencia. Quedará a la espera
-    de que el verificador la revise.
-  </p>
+  <div class="aviso">
+    <p>
+      <strong>Para cerrar este compromiso debes adjuntar una evidencia.</strong>
+      Quedará a la espera de que el verificador la revise.
+    </p>
+  </div>
 
   <form class="formulario" method="post" enctype="multipart/form-data" action="{% url 'tubo:tareas_cerrar' tarea.pk %}">
     {% csrf_token %}
+    <p class="pista">Adjunta un archivo o un vínculo. Los campos con * son obligatorios.</p>
+    {% include "componentes/resumen_errores.html" with formulario=formulario %}
     {% for campo in formulario %}
-      <p class="campo{% if campo.errors %} campo-error{% endif %}">
-        <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {% if campo.is_hidden %}
         {{ campo }}
-        {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
-        {% for error in campo.errors %}<span class="error">{{ error }}</span>{% endfor %}
-      </p>
+      {% else %}
+        {% include "componentes/campo.html" with campo=campo %}
+      {% endif %}
     {% endfor %}
-    <p class="acciones-formulario">
+    {% for error in formulario.non_field_errors %}
+      <p class="error">{{ error }}</p>
+    {% endfor %}
+    <div class="botonera">
       <button type="submit" class="btn-muni">Cerrar y enviar a verificación</button>
-      <a class="boton" href="{% url 'tubo:tablero' %}">Cancelar</a>
-    </p>
+      <a class="btn-icono btn-con-texto" href="{% url 'tubo:tablero' %}">
+        {% include 'iconos/cancelar.html' %} Cancelar
+      </a>
+    </div>
   </form>
 
 {% endblock %}

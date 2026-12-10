@@ -22,18 +22,35 @@
   </div>
   {% if subtitulo %}<p class="subtitulo">{{ subtitulo }}</p>{% endif %}
 
+{% comment %}
+Listado único del sistema. Contrato de la pantalla:
+
+- La URL es el estado: `q` (búsqueda), `por` (filas), `page` y `exportar`.
+  Todos los enlaces se construyen con `{% querystring %}`, así ningún filtro
+  se pierde al paginar, cambiar el tamaño o exportar.
+- El filtro activo se ve como chip removible.
+- El total visible siempre está.
+- Sin filas hay un estado vacío que enseña qué hacer, con la acción al lado.
+{% endcomment %}
+
   <div class="barra">
     <form class="buscador" method="get">
       <span class="buscador-campo">
         <input type="search" name="q" value="{{ request.GET.q|default:'' }}"
-               placeholder="Buscar..." autocomplete="off"
-               data-busqueda data-url="{% url url_listado %}">
+               placeholder="Buscar por nombre, RUT o código" autocomplete="off"
+               aria-label="Buscar en el listado" data-busqueda
+               data-url="{% url url_listado %}">
         <span class="buscador-lupa">{% include 'iconos/buscar.html' %}</span>
       </span>
+      {% if request.GET.por %}<input type="hidden" name="por" value="{{ request.GET.por }}">{% endif %}
     </form>
 
     <form class="tamano" method="get">
-      {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+      {% for clave, valor in request.GET.items %}
+        {% if clave != 'por' and clave != 'page' %}
+          <input type="hidden" name="{{ clave }}" value="{{ valor }}">
+        {% endif %}
+      {% endfor %}
       <label>Mostrar
         <select name="por" data-tamano aria-label="Filas por página">
           {% for n in tamanos_pagina %}
@@ -47,12 +64,31 @@
 
     {% if permite_exportar %}
       <a class="btn-muni btn-icono"
-         href="?exportar=1{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+         href="{% querystring exportar=1 page=None %}"
          title="Exportar Excel" aria-label="Exportar Excel">
         {% include 'iconos/exportar.html' %}
       </a>
     {% endif %}
   </div>
+
+  {% if request.GET.q or request.GET.por %}
+    <div class="chips-filtros">
+      {% if request.GET.q %}
+        <span class="chip-filtro">
+          Búsqueda: {{ request.GET.q }}
+          <a href="{% querystring q=None page=None %}"
+             aria-label="Quitar el filtro de búsqueda">×</a>
+        </span>
+      {% endif %}
+      {% if request.GET.por %}
+        <span class="chip-filtro">
+          Filas: {{ tamano_actual }}
+          <a href="{% querystring por=None page=None %}"
+             aria-label="Volver a las filas por omisión">×</a>
+        </span>
+      {% endif %}
+    </div>
+  {% endif %}
 
   <div class="tabla-envoltura" data-tabla>
     <div class="tabla-cargando" data-cargando hidden>Cargando…</div>
@@ -65,12 +101,31 @@
           <tr{% if fila.is_active is False or fila.estado == 'inactivo' or fila.estado == 'Inactivo' or fila.eliminado %} class="fila-inactiva"{% endif %}>{% block fila %}{% endblock %}</tr>
         {% empty %}
           <tr>
-            <td colspan="20" class="vacio">
-              {% if request.GET.q %}
-                Sin coincidencias para «{{ request.GET.q }}».
-              {% else %}
-                Aún no hay registros.
-              {% endif %}
+            <td colspan="20">
+              <div class="estado-vacio">
+                {% if request.GET.q %}
+                  <p class="estado-vacio-titulo">
+                    Sin coincidencias para «{{ request.GET.q }}»
+                  </p>
+                  <p class="estado-vacio-texto">
+                    Prueba con otro nombre, RUT o código, o quita la búsqueda.
+                  </p>
+                  <a class="btn-muni" href="{% querystring q=None page=None %}">
+                    Limpiar búsqueda
+                  </a>
+                {% else %}
+                  <p class="estado-vacio-titulo">Aún no hay registros</p>
+                  <p class="estado-vacio-texto">
+                    Crea el primero para verlo acá con su código.
+                  </p>
+                  {% if puede_escribir %}
+                    <button type="button" class="btn-muni"
+                            data-modal="{{ url_nueva }}">
+                      {{ etiqueta_nueva }}
+                    </button>
+                  {% endif %}
+                {% endif %}
+              </div>
             </td>
           </tr>
         {% endfor %}
@@ -79,19 +134,19 @@
   </div>
 
   <p class="pie" data-pie>
-    {{ paginator.count }} registro{{ paginator.count|pluralize }}.
+    {{ paginator.count }} registro{{ paginator.count|pluralize }}{% if request.GET.q %} con «{{ request.GET.q }}»{% endif %}.
   </p>
 
   <nav class="paginacion" data-paginacion>
     {% if is_paginated %}
       {% if page_obj.has_previous %}
         <a class="accion accion-icono" title="Anterior" aria-label="Anterior"
-           href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}&por={{ tamano_actual }}">{% include 'iconos/anterior.html' %}</a>
+           href="{% querystring page=page_obj.previous_page_number %}">{% include 'iconos/anterior.html' %}</a>
       {% endif %}
       <span class="pie">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
       {% if page_obj.has_next %}
         <a class="accion accion-icono" title="Siguiente" aria-label="Siguiente"
-           href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}&por={{ tamano_actual }}">{% include 'iconos/siguiente.html' %}</a>
+           href="{% querystring page=page_obj.next_page_number %}">{% include 'iconos/siguiente.html' %}</a>
       {% endif %}
     {% endif %}
   </nav>

@@ -4,40 +4,40 @@ Campos y botonera de un formulario del CRUD.
 Lo usan la página completa (formulario.html) y el fragmento del modal
 (modal/formulario.html). El `action` apunta a la vista que lo renderizó, así
 el mismo POST funciona en los dos contextos.
+
+Cada campo se dibuja con `componentes/campo.html`: etiqueta arriba, obligatorio
+marcado, ayuda y error junto al control.
 {% endcomment %}
 <form class="formulario" method="post" action="{{ request.path }}"
       enctype="multipart/form-data">
   {% csrf_token %}
+
+  <p class="pista">Los campos con * son obligatorios.</p>
+
+  {% include "componentes/resumen_errores.html" with formulario=form %}
 
   {% for fila in form.distribucion %}
     {% if fila|length > 1 %}<div class="campo-fila">{% endif %}
     {% for campo in fila %}
       {% if campo.is_hidden %}
         {{ campo }}
-        {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
       {% else %}
-        <div class="campo">
-          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-          {{ campo }}
-          {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
-          {% for error in campo.errors %}
-            <p class="error" id="error_{{ campo.name }}">{{ error }}</p>
-          {% endfor %}
-        </div>
+        {% include "componentes/campo.html" with campo=campo %}
       {% endif %}
     {% endfor %}
     {% if fila|length > 1 %}</div>{% endif %}
   {% endfor %}
 
-  {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+  {% for error in form.non_field_errors %}
+    <p class="error">{{ error }}</p>
+  {% endfor %}
 
   <div class="botonera">
-    <button class="btn-muni btn-icono" type="submit" title="Guardar" aria-label="Guardar">
-      {% include 'iconos/guardar.html' %}
+    <button class="btn-muni btn-icono btn-con-texto" type="submit">
+      {% include 'iconos/guardar.html' %} Guardar
     </button>
-    <a class="btn-icono" href="{% url url_listado %}" data-modal-cerrar
-       title="Cancelar" aria-label="Cancelar">
-      {% include 'iconos/cancelar.html' %}
+    <a class="btn-icono btn-con-texto" href="{% url url_listado %}" data-modal-cerrar>
+      {% include 'iconos/cancelar.html' %} Cancelar
     </a>
   </div>
 </form>

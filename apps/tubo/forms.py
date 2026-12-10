@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from apps.common.forms import FormularioCRUD
+from apps.common.forms import FormularioCRUD, describir_campos, marcar_errores
 from apps.sgr.models import Evidencia
 from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo.models import Carta, TareaTubo
@@ -76,6 +76,12 @@ class CierreForm(forms.Form):
     def __init__(self, *args, compromiso=None, **kwargs):
         self.compromiso = compromiso
         super().__init__(*args, **kwargs)
+        describir_campos(self)
+
+    def add_error(self, field, error):
+        """Marca los campos con error y los asocia a su mensaje (RNF-010)."""
+        super().add_error(field, error)
+        marcar_errores(self, field, error)
 
     def clean(self):
         datos = super().clean()

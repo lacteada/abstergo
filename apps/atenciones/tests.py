@@ -57,6 +57,31 @@ def test_registra_la_atencion_y_muestra_el_identificador(cliente, crear_usuario,
     assert atencion.referencia in respuesta.content.decode()
 
 
+def test_el_alta_vuelve_al_listado_filtrado_por_codigo(cliente, crear_usuario, centro):
+    """El alta termina en la fila recién creada, con su siguiente acción."""
+    orientacion, tramites, _ = _catalogos()
+    vecino = _vecino(centro)
+    cliente.force_login(
+        crear_usuario("func@test.cl", codigo="funcionario", delegacion=centro)
+    )
+
+    respuesta = cliente.post(
+        reverse("atenciones:crear"),
+        {
+            "vecino": vecino.pk,
+            "tipo_atencion": orientacion.pk,
+            "sub_atencion": tramites.pk,
+            "motivo": "Consulta de trámite",
+            "estado": "ingresada",
+            "canal": "presencial",
+        },
+    )
+
+    atencion = Atencion.objects.get()
+    assert respuesta.status_code == 302
+    assert respuesta["Location"].endswith(f"?q={atencion.referencia}")
+
+
 def test_rechaza_una_subatencion_de_otro_tipo(cliente, crear_usuario, centro):
     orientacion, _, subsidio = _catalogos()
     vecino = _vecino(centro)
