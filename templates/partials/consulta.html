@@ -37,8 +37,9 @@ Campos de la ficha de consulta. Los arma `ConsultaBase` a partir de
 {% if acciones_tubo %}
   <div class="ficha-acciones">
     {% for accion in acciones_tubo %}
-      <form method="post" action="{{ accion.url }}"
-            data-confirmar="¿Enviar al tubo de trabajo?">
+      {# Enviar al tubo no destruye nada y se puede repetir: pide confirmación
+         solo quien borra, no quien agrega. #}
+      <form method="post" action="{{ accion.url }}">
         {% csrf_token %}
         <button type="submit" class="btn-muni btn-icono btn-con-texto">
           {% include 'iconos/nuevo.html' %}<span>{{ accion.etiqueta }}</span>

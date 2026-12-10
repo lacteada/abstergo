@@ -160,3 +160,46 @@ def test_el_listado_pagina_y_ofrece_tamanos(cliente, crear_usuario, centro):
 
     invalido = cliente.get(reverse("ciudadanos:vecinos"), {"por": "99"})
     assert len(invalido.context["object_list"]) == 8
+
+
+def test_el_listado_muestra_el_filtro_activo(cliente, crear_usuario, centro):
+    _vecino("Ana Centro", "11111111-1", centro)
+    cliente.force_login(crear_usuario("admin@test.cl", codigo="admin"))
+
+    html = cliente.get(
+        reverse("ciudadanos:vecinos"), {"q": "ana", "por": 16}
+    ).content.decode()
+
+    assert "Búsqueda: ana" in html
+    assert "1 registro con «ana»" in html
+    assert "?por=16" in html, "quitar la búsqueda debe conservar el tamaño de página"
+
+
+def test_el_listado_sin_coincidencias_ensena_que_hacer(cliente, crear_usuario, centro):
+    _vecino("Ana Centro", "11111111-1", centro)
+    cliente.force_login(crear_usuario("admin@test.cl", codigo="admin"))
+
+    html = cliente.get(reverse("ciudadanos:vecinos"), {"q": "zzz"}).content.decode()
+
+    assert "Sin coincidencias para «zzz»" in html
+    assert "Limpiar búsqueda" in html
+
+
+def test_la_exportacion_conserva_el_filtro(cliente, crear_usuario, centro):
+    _vecino("Ana Centro", "11111111-1", centro)
+    cliente.force_login(crear_usuario("admin@test.cl", codigo="admin"))
+
+    html = cliente.get(reverse("ciudadanos:vecinos"), {"q": "ana"}).content.decode()
+
+    assert "exportar=1" in html and "q=ana" in html
+
+
+def test_la_pagina_permite_saltar_al_contenido(cliente, crear_usuario):
+    """Primer tabulador útil y atajos de teclado (WCAG 2.4.1)."""
+    cliente.force_login(crear_usuario("admin@test.cl", codigo="admin"))
+
+    html = cliente.get(reverse("panel:inicio")).content.decode()
+
+    assert 'class="saltar"' in html and 'href="#contenido"' in html
+    assert 'id="contenido"' in html
+    assert 'id="atajos"' in html

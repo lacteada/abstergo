@@ -53,8 +53,8 @@ ACCION_SIGUIENTE = {
 
 # Rótulo del botón principal, por estado.
 ETIQUETAS_ACCION = {
-    "pendiente": "A Pendiente",
-    "en_proceso": "A Proceso",
+    "pendiente": "Pasar a pendiente",
+    "en_proceso": "Pasar a proceso",
     "por_verificar": "Cerrar y adjuntar",
 }
 
@@ -152,6 +152,11 @@ class TareaTubo(ConReferencia, BorradoLogico):
     def puede_pasar_a(self, estado):
         """Si el cambio de estado respeta las transiciones permitidas."""
         return estado == self.estado or estado in TRANSICIONES.get(self.estado, set())
+
+    @property
+    def puede_cerrarse(self):
+        """Si la tabla puede ofrecer la acción de cierre con evidencia."""
+        return self.puede_pasar_a("por_verificar")
 
     @property
     def accion_destino(self):

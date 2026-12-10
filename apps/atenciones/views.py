@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views import View
 
 from apps.atenciones.forms import AtencionForm
@@ -98,7 +99,9 @@ class CrearAtencion(LoginRequiredMixin, PermisoRequeridoMixin, View):
                 request,
                 f"Atención {atencion.referencia} registrada para {vecino.nombre}.",
             )
-            return redirect("atenciones:listado")
+            # Vuelve al listado filtrado por el código: la atención recién
+            # creada queda a la vista, con su siguiente acción al lado.
+            return redirect(f"{reverse('atenciones:listado')}?q={atencion.referencia}")
         return render(
             request,
             self._plantilla(),

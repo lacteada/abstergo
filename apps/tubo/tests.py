@@ -17,6 +17,20 @@ def test_la_tarea_deriva_su_referencia(centro):
     assert tarea.estado == "ingresada"
 
 
+def test_la_tabla_ofrece_el_siguiente_paso(cliente, crear_usuario, centro):
+    """Cada estado tiene una acción visible: avanzar o cerrar con evidencia."""
+    cliente.force_login(crear_usuario("del@test.cl", codigo="delegado", delegacion=centro))
+    tarea = TareaTubo.objects.create(titulo="Compromiso", delegacion=centro)
+
+    html = cliente.get(reverse("tubo:tareas")).content.decode()
+    assert "Pasar a pendiente" in html
+
+    tarea.estado = "en_proceso"
+    tarea.save(update_fields=["estado"])
+    html = cliente.get(reverse("tubo:tareas")).content.decode()
+    assert ">Cerrar<" in html
+
+
 def test_el_delegado_ve_el_kanban_de_su_delegacion(cliente, crear_usuario, centro, mar):
     TareaTubo.objects.create(titulo="Tarea del Centro", delegacion=centro)
     TareaTubo.objects.create(titulo="Tarea del Mar", delegacion=mar)
@@ -35,7 +49,9 @@ def test_mover_cambia_el_estado_de_la_tarea(cliente, crear_usuario, centro):
     delegado = crear_usuario("del@test.cl", codigo="delegado", delegacion=centro)
     cliente.force_login(delegado)
     respuesta = cliente.post(
-        reverse("tubo:tareas_mover", args=[tarea.pk]), {"estado": "en_proceso"}
+        reverse("tubo:tareas_mover", args=[tarea.pk]),
+        {"estado": "en_proceso"},
+        HTTP_X_REQUESTED_WITH="XMLHttpRequest",
     )
     assert respuesta.status_code == 200
     assert respuesta.json()["estado"] == "en_proceso"

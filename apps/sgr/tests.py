@@ -434,7 +434,9 @@ def test_solo_el_verificador_da_el_compromiso_por_realizado(
 
     cliente.force_login(funcionario)
     propio = cliente.post(
-        reverse("tubo:tareas_mover", args=[tarea.pk]), {"estado": "realizada"}
+        reverse("tubo:tareas_mover", args=[tarea.pk]),
+        {"estado": "realizada"},
+        HTTP_X_REQUESTED_WITH="XMLHttpRequest",
     )
     # Quien no verifica no «realiza»: su arrastre se normaliza a por_verificar,
     # pero el compromiso ya estaba así, de modo que no cambia de estado.

@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.generic import TemplateView, View
 
 from apps.atenciones.models import Atencion
@@ -258,7 +259,11 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
     def get(self, request, pk):
         tarea = self._tarea(request, pk)
         if not tarea.puede_pasar_a("por_verificar"):
-            messages.error(request, "Este compromiso no está en condiciones de cerrarse.")
+            messages.error(
+                request,
+                f"{tarea.referencia} no se puede cerrar desde su estado actual. "
+                "Solo se cierra un compromiso abierto; revisa su estado en el tablero.",
+            )
             return redirect("tubo:tablero")
         return render(
             request,
@@ -298,7 +303,8 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         tarea.save(update_fields=["estado"])
         registrar(request, "editar", tarea, "Compromiso cerrado con evidencia.")
         messages.success(
-            request, "Compromiso cerrado. Queda a la espera de la verificación."
+            request,
+            f"Compromiso {tarea.referencia} cerrado. Queda a la espera de la verificación.",
         )
         return redirect("tubo:tablero")
 
@@ -363,10 +369,12 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
             )
         registrar(request, "editar", tarea, f"Verificación: {decision}.")
         if decision == "aprobada":
-            messages.success(request, "Compromiso dado por realizado.")
+            messages.success(request, f"Compromiso {tarea.referencia} dado por realizado.")
         else:
             messages.warning(
-                request, "Se pidió rehacer el compromiso; vuelve a «En proceso»."
+                request,
+                f"{tarea.referencia} vuelve a «En proceso»: "
+                "se pidió rehacer el compromiso.",
             )
         return redirect("tubo:por_verificar")
 
@@ -433,9 +441,21 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
             tarea._usuario_cambio = request.user
             tarea.save(update_fields=["estado"])
         self._reordenar(request, nuevo)
-        return JsonResponse(
-            {"pk": tarea.pk, "estado": tarea.estado, "exige_evidencia": tarea.exige_evidencia}
+        # El tablero mueve con fetch y espera JSON; la tabla envía un formulario
+        # normal y merece un aviso con el código y la siguiente acción.
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse(
+                {
+                    "pk": tarea.pk,
+                    "estado": tarea.estado,
+                    "exige_evidencia": tarea.exige_evidencia,
+                }
+            )
+        messages.success(
+            request,
+            f"Compromiso {tarea.referencia} pasó a «{tarea.get_estado_display()}».",
         )
+        return redirect(f"{reverse('tubo:tareas')}?q={tarea.referencia}")
 
     @staticmethod
     def _reordenar(request, estado):
@@ -478,7 +498,9 @@ class EnviarAlTubo(LoginRequiredMixin, PermisoRequeridoMixin, View):
             )
         else:
             messages.info(request, f"{tarea.referencia} ya estaba en el tubo.")
-        return redirect("tubo:tareas")
+        # La tabla filtrada por el código deja el compromiso a la vista, con su
+        # botón de cierre al lado.
+        return redirect(f"{reverse('tubo:tareas')}?q={tarea.referencia}")
 
 
 class Reasignar(LoginRequiredMixin, PermisoRequeridoMixin, View):

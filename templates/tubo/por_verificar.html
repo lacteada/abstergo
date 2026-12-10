@@ -57,7 +57,21 @@
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6" class="vacio">No hay evidencias pendientes de verificación.</td></tr>
+          <tr>
+            <td colspan="6">
+              <div class="estado-vacio">
+                <p class="estado-vacio-titulo">
+                  No hay evidencias pendientes de verificación
+                </p>
+                <p class="estado-vacio-texto">
+                  Cuando alguien cierre un compromiso con evidencia, aparecerá acá.
+                </p>
+                <a class="btn-muni" href="{% url 'tubo:tablero' %}">
+                  Volver al tablero
+                </a>
+              </div>
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>

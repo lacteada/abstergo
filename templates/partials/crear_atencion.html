@@ -68,22 +68,26 @@ renderizó, no al listado.
         <h3 class="subtitulo-columna">Nueva atención</h3>
         {% csrf_token %}
         <input type="hidden" name="vecino" value="{{ vecino.pk }}">
+        <p class="pista">
+          Los campos con * son obligatorios. Al guardar, la atención queda en el
+          listado con su código, lista para enviar al tubo.
+        </p>
+        {% include "componentes/resumen_errores.html" with formulario=form %}
         {% for campo in form %}
-          <div class="campo">
-            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {% if campo.is_hidden %}
             {{ campo }}
-            {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
-          </div>
+          {% else %}
+            {% include "componentes/campo.html" with campo=campo %}
+          {% endif %}
         {% endfor %}
         {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
         <div class="botonera">
-          <button class="btn-muni btn-icono" type="submit"
-                  title="Registrar atención" aria-label="Registrar atención">
-            {% include 'iconos/guardar.html' %}
+          <button class="btn-muni btn-icono btn-con-texto" type="submit">
+            {% include 'iconos/guardar.html' %} Registrar atención
           </button>
-          <a class="btn-icono" href="{% url 'atenciones:listado' %}" data-modal-cerrar
-             title="Cancelar" aria-label="Cancelar">
-            {% include 'iconos/cancelar.html' %}
+          <a class="btn-icono btn-con-texto" href="{% url 'atenciones:listado' %}"
+             data-modal-cerrar>
+            {% include 'iconos/cancelar.html' %} Cancelar
           </a>
         </div>
       </form>
