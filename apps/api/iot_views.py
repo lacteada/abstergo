@@ -76,6 +76,12 @@ class ResidenteViewSet(BaseIotViewSet):
             raise PermissionDenied("No administras ese departamento.")
         serializer.save()
 
+    def perform_destroy(self, instance):
+        # Al quitar al residente, sus tarjetas dejan de abrir: se bloquean, no
+        # se eliminan, para conservar el historial.
+        services.bloquear_sensores_de(instance.usuario)
+        instance.delete()
+
 
 class SensorViewSet(BaseIotViewSet):
     queryset = Sensor.objects.select_related("departamento", "usuario")
