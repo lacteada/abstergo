@@ -1439,7 +1439,7 @@ app y desde un NodeMCU.
 
 - `Departamento`: `numero`, `torre`, `piso`, `condominio`; código visible `DEP-nn`; borrado lógico.
 - `Residente`: `usuario` (uno a uno), `departamento`, `es_administrador`, `activo`. La regla impide dos administradores activos por departamento.
-- `Sensor`: `codigo_sensor` (UID/MAC único, se guarda en mayúsculas), `tipo` (llavero/tarjeta), `estado` (activo/inactivo/perdido/bloqueado), `departamento`, `usuario` opcional, `fecha_alta`, `fecha_baja`.
+- `Sensor`: `codigo_sensor` (UID/MAC único, se guarda en mayúsculas), `tipo` (llavero/tarjeta), `estado` (activo/inactivo/perdido/bloqueado), `departamento`, `usuario` opcional, `fecha_alta`, `fecha_baja`. Al dar de baja o borrar al `usuario`, sus sensores pasan a `bloqueado` y se conservan (no se eliminan); al borrar la cuenta, el dueño queda en nulo. El listado de la API devuelve los cuatro estados: las tarjetas inactivas, perdidas y bloqueadas siguen visibles en la app.
 - `EventoAcceso`: `sensor` y `usuario` opcionales, `departamento`, `tipo_evento` (acceso válido/rechazado, apertura/cierre manual), `resultado` (permitido/denegado), `origen` (rfid/app/dispositivo), `fecha_hora`.
 - `Barrera`: uno a uno con `Departamento`; `abierta`, `comando` (abrir/cerrar) y `actualizada`.
 

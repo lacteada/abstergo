@@ -70,6 +70,21 @@ def validar_acceso(codigo, departamento_id=None):
     return sensor, True, "Acceso permitido."
 
 
+def bloquear_sensores_de(usuario):
+    """Al dar de baja al usuario, sus sensores quedan bloqueados, no se borran.
+
+    Una tarjeta sin dueño activo no debe seguir abriendo la barrera; se conserva
+    la fila para no perder el historial ni el UID.
+    """
+    if not usuario:
+        return 0
+    return (
+        Sensor.objects.filter(usuario=usuario)
+        .exclude(estado=Sensor.BLOQUEADO)
+        .update(estado=Sensor.BLOQUEADO)
+    )
+
+
 def registrar_acceso(sensor, permitido, departamento=None, usuario=None, origen=None):
     if sensor is not None:
         departamento = departamento or sensor.departamento
