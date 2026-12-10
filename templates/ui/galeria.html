@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block titulo %}Galería de interfaz{% endblock %}
+
+{% block contenido %}
+<div class="cabecera">
+  <div class="titulo">
+    <h1>Galería de interfaz</h1>
+    <p class="pista">
+      El contrato visual del sistema. Cada componente aparece con sus estados
+      reales: normal, obligatorio, con error, deshabilitado y vacío. Si un
+      componente no está acá, no existe.
+    </p>
+  </div>
+</div>
+
+<section data-componente="campo">
+  <h2>Campo</h2>
+  <div class="formulario">
+    <div class="campo">
+      <label for="g-normal">Nombre del vecino</label>
+      <input id="g-normal" type="text" value="María Pérez">
+    </div>
+
+    <div class="campo obligatorio">
+      <label for="g-obligatorio">RUT</label>
+      <input id="g-obligatorio" type="text" value="12345678-5">
+      <p class="ayuda">El RUT evita duplicados: se valida el dígito verificador.</p>
+    </div>
+
+    <div class="campo con-error">
+      <label for="g-error">Teléfono</label>
+      <input id="g-error" type="text" value="+56 9" aria-invalid="true"
+             aria-describedby="g-error-mensaje">
+      <p class="error" id="g-error-mensaje">
+        Faltan dígitos. Escribe los nueve del celular, por ejemplo 9 1234 5678.
+      </p>
+    </div>
+
+    <div class="campo">
+      <label for="g-deshabilitado">Delegación</label>
+      <input id="g-deshabilitado" type="text" value="Centro" disabled>
+      <p class="ayuda">La asigna el contexto activo; no se edita a mano.</p>
+    </div>
+  </div>
+</section>
+
+<section data-componente="boton">
+  <h2>Botones</h2>
+  <div class="botonera">
+    <button type="button" class="btn-muni">Guardar atención</button>
+    <button type="button" class="btn-muni-v2">Cancelar</button>
+    <button type="button" class="btn-peligro">Eliminar</button>
+    <button type="button" class="btn-muni" disabled>Guardando…</button>
+  </div>
+  <p class="ayuda">Un solo botón primario por pantalla. Lo destructivo va separado.</p>
+</section>
+
+<section data-componente="chip">
+  <h2>Estados y filtros</h2>
+  <p>
+    <span class="estado activo">Activo</span>
+    <span class="estado inactivo">Inactivo</span>
+    <span class="estado pendiente">Pendiente</span>
+    <span class="estado verde">Verde</span>
+    <span class="estado naranja">Ámbar</span>
+    <span class="estado rojo">Rojo</span>
+    <span class="estado azul">En revisión</span>
+  </p>
+  <p>
+    <span class="chip-filtro">
+      Delegación: Centro
+      <button type="button" aria-label="Quitar filtro Delegación: Centro">×</button>
+    </span>
+    <span class="chip-filtro">
+      Estado: pendiente
+      <button type="button" aria-label="Quitar filtro Estado: pendiente">×</button>
+    </span>
+  </p>
+  <p class="ayuda">El filtro activo se ve y se quita. La URL conserva el estado.</p>
+</section>
+
+<section data-componente="vacio">
+  <h2>Estado vacío</h2>
+  <div class="estado-vacio">
+    <p class="estado-vacio-titulo">Aún no hay atenciones registradas</p>
+    <p class="estado-vacio-texto">
+      Registra la primera atención del día y aparecerá acá con su código.
+    </p>
+    <button type="button" class="btn-muni">Registrar atención</button>
+  </div>
+  <p class="ayuda">Nunca "no hay datos": siempre qué hacer y la acción al lado.</p>
+</section>
+
+<section data-componente="aviso">
+  <h2>Avisos</h2>
+  <div class="aviso">
+    <strong>El período está cerrado.</strong>
+    Para registrar actividad hay que reabrirlo desde la consola del coordinador.
+  </div>
+</section>
+
+<section data-componente="resumen-error">
+  <h2>Resumen de errores</h2>
+  <div class="resumen-errores" role="alert">
+    <h2>Revisa dos campos antes de guardar</h2>
+    <ul>
+      <li><a href="#g-error">Teléfono: faltan dígitos.</a></li>
+      <li><a href="#g-obligatorio">RUT: el dígito verificador no coincide.</a></li>
+    </ul>
+  </div>
+  <p class="ayuda">Aparece arriba cuando hay más de dos errores y enlaza a cada campo.</p>
+</section>
+
+<section data-componente="pista">
+  <h2>Pistas</h2>
+  <p class="pista">Antes de actuar: esta pantalla registra la atención entregada a un vecino.</p>
+  <p class="ayuda">Una frase, no un párrafo. Explica el porqué, no repite el título.</p>
+</section>
+
+<section data-componente="copiable">
+  <h2>Código copiable</h2>
+  <p>
+    <span class="copiable">
+      VEC-000123
+      <button type="button" data-copiar="VEC-000123">Copiar</button>
+    </span>
+    <span class="copiable">
+      TUB-000045
+      <button type="button" data-copiar="TUB-000045">Copiar</button>
+    </span>
+  </p>
+  <p class="ayuda">El código es la identidad pública del registro: visible y copiable.</p>
+</section>
+
+<section data-componente="guardado">
+  <h2>Silencio en el éxito</h2>
+  <p>
+    <span class="guardado">Guardado · 14:32</span>
+  </p>
+  <p class="ayuda">Sin aviso flotante: el estado aparece en su lugar.</p>
+</section>
+
+<section data-componente="tokens">
+  <h2>Tokens</h2>
+  <p>
+    <span class="estado" style="background: var(--surface-alt); color: var(--text)">surface-alt</span>
+    <span class="estado" style="background: var(--primary); color: var(--surface)">primary</span>
+    <span class="estado" style="background: var(--danger-bg); color: var(--danger)">danger</span>
+    <span class="estado" style="background: var(--success-bg); color: var(--success)">success</span>
+    <span class="estado" style="background: var(--warning-bg); color: var(--warning)">warning</span>
+    <span class="estado" style="background: var(--info-bg); color: var(--info)">info</span>
+  </p>
+  <p class="ayuda">Solo se usan nombres de token. Ningún color literal en plantillas.</p>
+</section>
+
+<section data-componente="checklist">
+  <h2>Checklist por pantalla</h2>
+  <p class="pista">
+    Siete puntos antes de cerrar un cambio de interfaz. Si uno falla, el cambio
+    no está terminado.
+  </p>
+  <ul class="checklist">
+    <li>Contraste suficiente entre texto y fondo.</li>
+    <li>Foco visible en todo control alcanzable.</li>
+    <li>Etiqueta asociada a cada campo, nunca el placeholder como etiqueta.</li>
+    <li>Error identificado en texto, junto al campo y con instrucción.</li>
+    <li>Objetivo táctil cómodo en pantallas angostas.</li>
+    <li>Zoom al 200 % sin pérdida de contenido ni solapamientos.</li>
+    <li>Recorrido completo con teclado, sin trampas de foco.</li>
+  </ul>
+</section>
+{% endblock %}

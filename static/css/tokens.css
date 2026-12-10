@@ -1,0 +1,55 @@
+/* Tokens de interfaz. Única fuente de color, espacio, tipografía y foco.
+   Se carga después de frameworkV1.css y antes de institucional.css.
+   Regla: ningún hex fuera de este archivo; el resto usa var(--...). */
+
+:root {
+  /* Superficies y texto */
+  --surface: #fff;
+  --surface-alt: #f4f5f7;
+  --surface-hover: #fafbfc;
+  --text: #22262b;
+  --muted: #5f6672;
+  --border: #dcdfe4;
+  --border-soft: #eef0f2;
+
+  /* Identidad institucional (el rojo del manual) */
+  --primary: #c41230;
+  --primary-dark: #8b1d19;
+
+  /* Semántica de estado */
+  --danger: #9b1c1c;
+  --danger-bg: #fbe6e6;
+  --success: #1d6b33;
+  --success-bg: #e4f4e8;
+  --warning: #8a5a00;
+  --warning-bg: #fdf3d7;
+  --info: #1f6fa8;
+  --info-bg: #e3eef7;
+
+  /* Espaciado: escala de 4 y 8 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Tipografía */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+
+  /* Forma y elevación */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .06);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, .08);
+
+  /* Foco visible: un solo anillo para todo el sistema */
+  --focus: #c41230;
+  --focus-width: 2px;
+}

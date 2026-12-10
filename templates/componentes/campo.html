@@ -1,0 +1,33 @@
+{% comment %}
+Un campo del sistema, en todos sus estados.
+
+Uso: {% include "componentes/campo.html" with campo=form.nombre %}
+
+Reglas que aplica: etiqueta arriba, obligatorio marcado con asterisco, ayuda
+con el porqué, error junto al campo y asociación para lectores de pantalla
+(aria-describedby lo pone el formulario, no la plantilla).
+{% endcomment %}
+{% if campo.field.widget.input_type == "checkbox" %}
+  <div class="campo{% if campo.field.required %} obligatorio{% endif %}{% if campo.errors %} con-error{% endif %}">
+    <label for="{{ campo.id_for_label }}">
+      {{ campo }} {{ campo.label }}
+    </label>
+    {% if campo.help_text %}
+      <p class="ayuda" id="ayuda_{{ campo.html_name }}">{{ campo.help_text }}</p>
+    {% endif %}
+    {% for error in campo.errors %}
+      <p class="error" id="error_{{ campo.html_name }}">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="campo{% if campo.field.required %} obligatorio{% endif %}{% if campo.errors %} con-error{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}
+      <p class="ayuda" id="ayuda_{{ campo.html_name }}">{{ campo.help_text }}</p>
+    {% endif %}
+    {% for error in campo.errors %}
+      <p class="error" id="error_{{ campo.html_name }}">{{ error }}</p>
+    {% endfor %}
+  </div>
+{% endif %}

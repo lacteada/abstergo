@@ -1,0 +1,179 @@
+/* Componentes de interfaz. Solo tokens: ningún color literal.
+   Se carga después de institucional.css para poder ajustar sin duplicar. */
+
+/* ---------- Campo: obligatorio, error y deshabilitado ---------- */
+.campo.obligatorio > label::after {
+  content: " *";
+  color: var(--danger);
+  font-weight: 700;
+}
+.campo.con-error input,
+.campo.con-error select,
+.campo.con-error textarea {
+  border-color: var(--danger);
+}
+.campo.con-error input:focus-visible,
+.campo.con-error select:focus-visible,
+.campo.con-error textarea:focus-visible {
+  outline-color: var(--danger);
+}
+.campo input:disabled,
+.campo select:disabled,
+.campo textarea:disabled {
+  background: var(--surface-alt);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* ---------- Pista: una frase de contexto antes de actuar ---------- */
+.pista {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ---------- Resumen de errores: arriba del formulario ---------- */
+.resumen-errores {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  font-size: var(--text-base);
+}
+.resumen-errores h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--danger);
+}
+.resumen-errores ul { margin: 0; padding-left: var(--space-5); }
+.resumen-errores a { color: var(--danger); }
+
+/* ---------- Estado vacío: enseña qué hacer ---------- */
+.estado-vacio {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--muted);
+}
+.estado-vacio-titulo {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+.estado-vacio-texto {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+}
+
+/* ---------- Chip de filtro activo, removible ---------- */
+.chips-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  font-size: var(--text-sm);
+}
+.chip-filtro button,
+.chip-filtro a {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.chip-filtro button:hover,
+.chip-filtro a:hover { color: var(--danger); }
+
+/* ---------- Código copiable: identidad pública del registro ---------- */
+.copiable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--muted);
+}
+.copiable button {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.copiable button:hover { background: var(--surface-alt); }
+
+/* ---------- Estado de guardado en su lugar: silencio en el éxito ---------- */
+.guardado {
+  font-size: var(--text-sm);
+  color: var(--success);
+}
+.guardado[hidden] { display: none; }
+
+/* ---------- Botón destructivo ---------- */
+.btn-peligro {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--surface);
+}
+.btn-peligro:hover { filter: brightness(.92); }
+
+/* ---------- Saltar al contenido (primer tabulador) ---------- */
+.saltar {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: var(--text-base);
+  text-decoration: none;
+}
+.saltar:focus { left: var(--space-3); }
+
+/* ---------- Atajos de teclado ---------- */
+.atajos {
+  width: min(420px, 92vw);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.atajos::backdrop { background: rgba(15, 23, 42, .45); }
+.atajos-lista {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-base);
+}
+.atajos-lista dt { margin: 0; }
+.atajos-lista dd { margin: 0; color: var(--muted); }
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: center;
+}
