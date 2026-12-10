@@ -52,6 +52,12 @@ else
   paso "ruff (no instalado, se omite)"
 fi
 
+paso "interfaz"
+"$PY" "$RAIZ/scripts/verificar_ui.py"
+
+paso "barrido de interfaz"
+"$PY" "$RAIZ/scripts/barrido_ui.py"
+
 if "$PY" -c "import pytest" 2>/dev/null; then
   paso "pytest"
   "$PY" -m pytest -q
@@ -86,7 +92,7 @@ for ruta in ["/", "/delegaciones/", "/cargos/", "/territorios/", "/usuarios/", "
              "/sgr/comentarios/", "/sgr/alertas/",
              "/tubo/", "/tubo/tareas/", "/tubo/agenda/", "/tubo/cartas/", "/tubo/cartas/kanban/",
              "/tubo/por-verificar/", "/tablero/", "/periodo/", "/mi-ficha/",
-             "/casos/", "/casos/llamadas/", "/admin/"]:
+             "/casos/", "/casos/llamadas/", "/ui/", "/admin/"]:
     assert c.get(ruta).status_code == 200, ruta
 
 # API v1: esquema, login por token, y las rutas del contrato en inglés.
@@ -140,6 +146,7 @@ assert b.get("/api/v1/users/", **authb).status_code == 403, "consulta no ve usua
 b.post("/login/", {"username": "consulta@test.cl", "password": "Clave.123"}, follow=True)
 assert b.get("/usuarios/").status_code == 403, "web: usuarios prohibido"
 assert b.get("/vecinos/").status_code == 403, "web: vecinos prohibido para consulta"
+assert b.get("/ui/").status_code == 403, "web: galeria solo para perfiles internos"
 perfil2 = b.get("/api/v1/auth/me/", **authb).json()
 assert perfil2["role_code"] == "consulta", perfil2.get("role_code")
 assert set(perfil2["read_modules"]) == {"alerts", "community", "sgr", "sgr_records"}, perfil2.get("read_modules")

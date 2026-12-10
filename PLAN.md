@@ -184,6 +184,79 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
     `task`. Migraciones `sgr/0011` y `tubo/0008` (con traspaso de evidencias).
   - Verificación: 153 pruebas, 0 fallos; `scripts/verificar.sh` en verde.
 
+- **2026-12-10 · U0 de interfaz (contrato visual)**: `static/css/tokens.css`
+  centraliza color, espacio, tipografía, radios y foco; `static/css/componentes.css`
+  suma campo obligatorio, con error y deshabilitado, pista, resumen de errores,
+  estado vacío con acción, chip de filtro removible, código copiable, estado de
+  guardado y botón destructivo. `static/js/ui.js` copia códigos sin aviso flotante.
+  Galería viva en `/ui/` (`apps/common/galeria.py`, `templates/ui/galeria.html`),
+  solo perfiles internos. Nueva puerta `scripts/verificar_ui.py` dentro de
+  `scripts/verificar.sh`: hex fuera de tokens con tope 170 que solo baja, colores
+  literales en `style=` prohibidos (el HTML de correo queda exento) y cada
+  componente declarado debe aparecer en la galería. La galería es el contrato
+  visual; si un componente no está ahí, no existe.
+
+- **2026-12-10 · U1 de interfaz (campos y formularios)**: `templates/componentes/campo.html`
+  es el campo único (etiqueta arriba, obligatorio con asterisco, ayuda con id,
+  error con id y variante para checkbox) y `componentes/resumen_errores.html`
+  resume solo cuando hay más de dos campos mal, con enlace a cada uno.
+  `apps/common/forms.py` suma `describir_campos`, `marcar_error` y `marcar_errores`:
+  la ayuda y el error quedan asociados con `aria-describedby` y el campo con
+  `aria-invalid`. Se corrige el caso en que `clean()` lanza un diccionario:
+  Django reparte los errores dentro de la misma llamada y no vuelve a entrar
+  por campo, así que el marcado se recorre explícitamente. Migrados al parcial
+  único el formulario genérico del CRUD, crear atención y el cierre de
+  compromiso con evidencia; las acciones pasan a llevar verbo visible. Pruebas
+  nuevas en `apps/common/test_formularios.py`.
+
+- **2026-12-10 · U2 de interfaz (listado único)**: `templates/listado.html` fija
+  el contrato de todas las tablas. La URL es el estado (`q`, `por`, `page`,
+  `exportar`) y los enlaces se construyen con `{% querystring %}`, así paginar,
+  cambiar el tamaño de página o exportar no pierde ningún filtro. Se suma el
+  chip de filtro activo removible, el total con el término buscado, el estado
+  vacío que enseña (limpiar la búsqueda o crear el primer registro) y una
+  exportación que conserva lo filtrado. Alcanza a los 27 listados que extienden
+  la plantilla, incluidos atenciones, compromisos y evidencias. Pruebas nuevas
+  en `apps/common/test_web.py` para el chip, el vacío y la exportación.
+
+- **2026-12-10 · U3 de interfaz (flujo crítico)**: cada paso termina con el
+  código a la vista y la siguiente acción al lado. El alta de atención vuelve al
+  listado filtrado por su código; enviar al tubo vuelve a la tabla filtrada por
+  el compromiso. La tabla de compromisos ofrece el paso siguiente: avanzar de
+  estado (`Pasar a pendiente`, `Pasar a proceso`) y `Cerrar` con evidencia
+  cuando corresponde (`TareaTubo.puede_cerrarse`). `Mover` responde JSON al
+  kanban y redirige con aviso a un formulario normal, así la tabla funciona sin
+  JavaScript. Los mensajes de cerrar, mover y verificar nombran el código; la
+  cola de verificación tiene estado vacío con acción. Se retira la confirmación
+  al enviar al tubo: agregar no se confirma, borrar sí. Pruebas nuevas en
+  `apps/tubo/tests.py` y `apps/atenciones/tests.py`.
+
+- **2026-12-10 · U4 de interfaz (teclado y accesibilidad)**: primer tabulador
+  «Saltar al contenido» hacia `<main id="contenido">`; el menú lleva
+  `aria-label`; la búsqueda del listado tiene etiqueta accesible. Capa de
+  teclado en `ui.js`: `/` enfoca la búsqueda y `?` abre el diálogo de atajos,
+  sin interceptar mientras se escribe en un campo; Esc y el foco dentro del
+  diálogo los resuelve el `<dialog>` nativo. El diálogo de atajos vive en
+  `base.html` y se cierra con su botón o Esc. Prueba nueva en
+  `apps/common/test_web.py` para el enlace de salto y los atajos. La caminata
+  completa con teclado en navegador sigue siendo una verificación manual.
+
+- **2026-12-10 · U5 de interfaz (gobierno)**: `scripts/verificar_ui.py` pasa a
+  cuatro reglas binarias: hex fuera de tokens con tope 170, cero hex en los
+  archivos nuevos, presupuesto de líneas por archivo (tokens 60, componentes
+  190, institucional 956) y cada componente declarado presente en la galería.
+  Se comprobó que muerde: un hex literal y quince líneas de más devuelven
+  exit 1; restaurado, vuelve a 0. La galería suma el checklist de siete puntos
+  como sección visible y `AGENTS.md` §11 declara que la interfaz se cierra con
+  la galería y la puerta.
+
+- **2026-12-10 · Barrido de interfaz (puerta permanente)**: `scripts/barrido_ui.py`
+  recorre los 26 formularios de alta y los 27 listados reales, no una muestra.
+  Verifica respuesta 200, ausencia de doble «?» en las URLs, total visible,
+  chip de filtro, estado vacío con la búsqueda sin coincidencias y que cada
+  `aria-describedby` apunte a un id existente. Corre dentro de `verificar.sh`
+  con el resto de las puertas. Resultado: 26 formularios y 27 listados limpios.
+
 ## 11. Verificación
 - Cada ítem del esqueleto tiene estado (hecho / parcial / ausente).
 - Cada requisito tiene estado y un criterio de aceptación verificable.

@@ -240,3 +240,13 @@ sección.
   para entenderse, no era corto.
 - Simplicidad **no** es menos verificación: `scripts/verificar.sh` sigue siendo
   obligatorio para cerrar un cambio.
+
+**Interfaz (galería viva)**
+- La galería `/ui/` es el contrato visual: si un componente no está ahí, no existe.
+- `scripts/verificar_ui.py` corre dentro de `verificar.sh`: hex fuera de tokens,
+  colores literales en `style=`, presupuesto de líneas de CSS y componentes
+  presentes en la galería. Una violación rompe el cierre del turno.
+- Antes de crear una pantalla nueva, se reutiliza un componente de la galería.
+  Antes de agregar CSS, se usa un token.
+- Checklist por pantalla: contraste, foco visible, etiqueta asociada, error en
+  texto, objetivo táctil, zoom al 200 % y recorrido con teclado.
