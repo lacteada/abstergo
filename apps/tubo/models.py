@@ -194,6 +194,14 @@ class TareaTubo(ConReferencia, BorradoLogico):
             return 0
         return (timezone.localdate() - self.fecha_compromiso).days
 
+    @property
+    def ultima_nota(self):
+        """La última nota no vacía del historial, para la tarjeta."""
+        for cambio in self.historial.all():
+            if cambio.motivo:
+                return cambio.motivo
+        return ""
+
     def save(self, *args, **kwargs):
         anterior = None
         if self.pk:
@@ -210,6 +218,7 @@ class TareaTubo(ConReferencia, BorradoLogico):
                 anterior=anterior,
                 estado=self.estado,
                 usuario=getattr(self, "_usuario_cambio", None),
+                motivo=getattr(self, "_motivo_cambio", "")[:200],
             )
 
 

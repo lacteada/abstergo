@@ -48,6 +48,13 @@
                 {% endif %}
               </div>
               <a class="kanban-titulo" href="{% url 'tubo:tareas_consultar' tarea.pk %}" data-modal>{{ tarea.titulo }}</a>
+              {% if tarea.ultima_nota %}
+                <p class="kanban-nota-ultima"><strong>Nota:</strong> {{ tarea.ultima_nota }}</p>
+              {% endif %}
+              {% if puede_escribir %}
+                <textarea class="kanban-nota" name="motivo" maxlength="200" rows="1"
+                          placeholder="Nota del cambio (opcional)"></textarea>
+              {% endif %}
               {% if tarea.solicitante %}
                 <p class="kanban-dato"><strong>Solicitante:</strong> {{ tarea.solicitante }}</p>
               {% endif %}
@@ -113,7 +120,10 @@
               </div>
             </li>
           {% empty %}
-            <li class="kanban-vacio">Sin tareas</li>
+            <li class="kanban-vacio">
+              Sin tareas{% if columna.codigo == 'ingresada' and puede_escribir %}.
+              <a href="{% url url_nueva %}" data-modal>Crea la primera</a>{% endif %}
+            </li>
           {% endfor %}
         </ul>
       </section>

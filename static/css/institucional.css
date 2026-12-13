@@ -741,7 +741,6 @@ tr.fila-deshabilitada .estado.inactivo {
 .kanban-dato strong { font-weight: 700; }
 .kanban-apoyo, .kanban-apoyo strong { color: #1A6FD4; }
 .kanban-divisor { width: 100%; margin: 4px 0; border: 0; border-top: 1px dashed #e0e3e7; }
-
 .kanban-pie {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 10px;

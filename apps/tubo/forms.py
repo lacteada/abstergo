@@ -67,7 +67,7 @@ class CierreForm(forms.Form):
     )
     tipo = forms.CharField(label="Tipo de evidencia", required=False, max_length=40)
     observacion = forms.CharField(
-        label="Observación del cierre",
+        label="Nota del cierre (opcional)",
         required=False,
         max_length=200,
         widget=forms.Textarea(attrs={"rows": 2}),

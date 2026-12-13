@@ -75,6 +75,9 @@ class Listado(_Tubo, ListadoBase):
     )
     url_nueva = "tubo:tareas_nueva"
 
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related("historial")
+
 
 class Alta(_Tubo, AltaBase):
     titulo = "Nuevo compromiso"
@@ -149,7 +152,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
                 self.request,
                 TareaTubo.objects.select_related(
                     "responsable", "delegacion", "apoyo", "atencion"
-                ),
+                ).prefetch_related("historial"),
                 "delegacion",
             )
         )
@@ -300,6 +303,7 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         )
         tarea.estado = "por_verificar"
         tarea._usuario_cambio = request.user
+        tarea._motivo_cambio = formulario.cleaned_data.get("observacion") or ""
         tarea.save(update_fields=["estado"])
         registrar(request, "editar", tarea, "Compromiso cerrado con evidencia.")
         messages.success(
@@ -436,9 +440,11 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
                 {"error": falta_evidencia_cierre(None, None), "exige_evidencia": True},
                 status=400,
             )
+        motivo = (request.POST.get("motivo") or "").strip()[:200]
         if tarea.estado != nuevo:
             tarea.estado = nuevo
             tarea._usuario_cambio = request.user
+            tarea._motivo_cambio = motivo
             tarea.save(update_fields=["estado"])
         self._reordenar(request, nuevo)
         # El tablero mueve con fetch y espera JSON; la tabla envía un formulario
@@ -448,6 +454,7 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
                 {
                     "pk": tarea.pk,
                     "estado": tarea.estado,
+                    "motivo": motivo,
                     "exige_evidencia": tarea.exige_evidencia,
                 }
             )

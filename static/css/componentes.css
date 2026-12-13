@@ -122,6 +122,13 @@
   color: var(--success);
 }
 .guardado[hidden] { display: none; }
+.guardado[data-guardado] {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+}
 
 /* ---------- Botón destructivo ---------- */
 .btn-peligro {
@@ -177,3 +184,26 @@ kbd {
   font-size: var(--text-sm);
   text-align: center;
 }
+
+/* ---------- Lo que te toca hoy (tableros) ---------- */
+.pendientes { list-style: none; margin: 0; padding: 0; }
+.pendientes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pendientes li:last-child { border-bottom: 0; }
+.pendiente-titulo {
+  flex: 1 1 180px;
+  color: var(--text);
+  text-decoration: none;
+}
+.pendiente-titulo:hover { color: var(--primary); }
+.pendiente-fecha { font-size: var(--text-sm); color: var(--muted); }
+.pendiente-fecha.vencida { color: var(--danger); font-weight: 600; }
+.kanban-nota-ultima{margin:0;font-size:var(--text-base);line-height:1.35;color:var(--text);background:var(--warning-bg);border-left:3px solid var(--warning);padding:6px 8px;border-radius:var(--radius-sm)}
+.kanban-nota{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:inherit;font-size:var(--text-base);color:var(--text);resize:vertical;touch-action:auto}
+.kanban-nota::placeholder{color:var(--muted)}

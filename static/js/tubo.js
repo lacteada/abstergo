@@ -117,15 +117,18 @@
     return mapa;
   }
 
-  function enviarMovimiento(url, lista) {
+  function enviarMovimiento(url, lista, tarjeta) {
     var datos = new FormData();
     datos.append("estado", lista.dataset.lista);
     datos.append("orden", pksDe(lista).join(","));
+    var nota = tarjeta && tarjeta.querySelector(".kanban-nota");
+    if (nota) datos.append("motivo", nota.value);
     return enviar(url, datos);
   }
 
   function empezar(evento) {
     if (!escribir || evento.button > 0) return;
+    if (evento.target.closest(".kanban-nota")) return;
     arrastrada = evento.currentTarget;
     origen = arrastrada.parentNode;
     inicio = { x: evento.clientX, y: evento.clientY };
@@ -182,7 +185,7 @@
     animar(antes);
 
     var volverAlOrigen = origen;
-    enviarMovimiento(tarjeta.dataset.mover, lista)
+    enviarMovimiento(tarjeta.dataset.mover, lista, tarjeta)
       .then(function (resultado) {
         if (!resultado.ok) {
           volverAlOrigen.insertBefore(tarjeta, volverAlOrigen.firstChild);
@@ -215,7 +218,7 @@
     lista.appendChild(tarjeta);
     actualizarContadores();
     animar(antes);
-    enviarMovimiento(boton.dataset.mover, lista)
+    enviarMovimiento(boton.dataset.mover, lista, tarjeta)
       .then(function (resultado) {
         if (!resultado.ok) {
           boton.disabled = false;

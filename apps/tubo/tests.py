@@ -1,5 +1,6 @@
 """Pruebas del Tubo de trabajo: alta, kanban, cambio de estado e historial."""
 
+import json
 from datetime import timedelta
 
 import pytest
@@ -58,6 +59,42 @@ def test_mover_cambia_el_estado_de_la_tarea(cliente, crear_usuario, centro):
     tarea.refresh_from_db()
     assert tarea.estado == "en_proceso"
     assert tarea.historial.count() == 1
+
+
+def test_mover_guarda_la_nota_en_el_historial(cliente, crear_usuario, centro):
+    tarea = TareaTubo.objects.create(titulo="Tarea con nota", delegacion=centro)
+    delegado = crear_usuario("del@test.cl", codigo="delegado", delegacion=centro)
+    cliente.force_login(delegado)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_mover", args=[tarea.pk]),
+        {"estado": "en_proceso", "motivo": "Llamé a los vecinos"},
+        HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+    )
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["motivo"] == "Llamé a los vecinos"
+    tarea.refresh_from_db()
+    assert tarea.ultima_nota == "Llamé a los vecinos"
+    assert tarea.historial.get().motivo == "Llamé a los vecinos"
+
+
+def test_la_api_mueve_y_expone_la_nota(cliente, crear_usuario, centro):
+    tarea = TareaTubo.objects.create(titulo="Tarea API", delegacion=centro)
+    admin = crear_usuario("admin@test.cl", codigo="admin")
+    cliente.force_login(admin)
+
+    respuesta = cliente.post(
+        f"/api/v1/tasks/{tarea.pk}/move/",
+        data=json.dumps({"status": "en_proceso", "note": "Nota desde la app"}),
+        content_type="application/json",
+    )
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["last_note"] == "Nota desde la app"
+    tarea.refresh_from_db()
+    assert tarea.estado == "en_proceso"
+    assert tarea.ultima_nota == "Nota desde la app"
 
 
 def test_mover_rechaza_una_transicion_no_permitida(cliente, crear_usuario, centro):

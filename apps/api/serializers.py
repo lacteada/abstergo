@@ -186,6 +186,8 @@ class PerfilSerializer(UsuarioSerializer):
     write_modules = serializers.SerializerMethodField()
     resident_department = serializers.SerializerMethodField()
     is_department_admin = serializers.SerializerMethodField()
+    active_period = serializers.SerializerMethodField()
+    active_delegation = serializers.SerializerMethodField()
 
     class Meta(UsuarioSerializer.Meta):
         fields = UsuarioSerializer.Meta.fields + [
@@ -195,6 +197,8 @@ class PerfilSerializer(UsuarioSerializer):
             "write_modules",
             "resident_department",
             "is_department_admin",
+            "active_period",
+            "active_delegation",
         ]
 
     def get_role_code(self, obj) -> str | None:
@@ -216,6 +220,20 @@ class PerfilSerializer(UsuarioSerializer):
     def get_is_department_admin(self, obj) -> bool:
         residente = getattr(obj, "residente", None)
         return bool(residente and residente.activo and residente.es_administrador)
+
+    def get_active_period(self, obj) -> str:
+        from apps.common import periodo
+
+        request = self.context.get("request")
+        activo = periodo.activa(request) if request else None
+        return activo.nombre if activo else ""
+
+    def get_active_delegation(self, obj) -> str:
+        from apps.common.delegaciones import activa
+
+        request = self.context.get("request")
+        delegacion = activa(request) if request else None
+        return delegacion.nombre if delegacion else ""
 
 
 class DelegacionSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
@@ -896,6 +914,7 @@ class TareaTuboSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.Mod
         source="avance", min_value=0, max_value=100, required=False
     )
     overdue = serializers.BooleanField(source="vencida", read_only=True)
+    last_note = serializers.SerializerMethodField()
 
     class Meta:
         model = TareaTubo
@@ -916,7 +935,11 @@ class TareaTuboSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.Mod
             "overdue",
             "created_at",
             "due_date",
+            "last_note",
         ]
+
+    def get_last_note(self, obj) -> str:
+        return obj.ultima_nota
 
 
 class CierreCompromisoSerializer(serializers.Serializer):
@@ -925,6 +948,7 @@ class CierreCompromisoSerializer(serializers.Serializer):
     file = serializers.FileField(source="archivo", required=False)
     link = serializers.URLField(source="vinculo", allow_blank=True, required=False)
     kind = serializers.CharField(source="tipo", allow_blank=True, required=False)
+    note = serializers.CharField(allow_blank=True, required=False, max_length=200)
 
     def validate(self, datos):
         mensaje = falta_evidencia_cierre(

@@ -204,7 +204,9 @@ class AusenciaViewSet(BaseViewSet):
 
 
 class TareaTuboViewSet(BaseViewSet):
-    queryset = TareaTubo.objects.select_related("delegacion", "responsable", "vecino")
+    queryset = TareaTubo.objects.select_related(
+        "delegacion", "responsable", "vecino"
+    ).prefetch_related("historial")
     serializer_class = TareaTuboSerializer
     modulo = "tasks"
     # El kanban del móvil: cerrar un compromiso adjunta su evidencia; aprobar
@@ -232,7 +234,38 @@ class TareaTuboViewSet(BaseViewSet):
             tamano=archivo.size if archivo else None,
         )
         tarea.estado = "por_verificar"
+        tarea._usuario_cambio = request.user
+        tarea._motivo_cambio = serializer.validated_data.get("note") or ""
         tarea.save(update_fields=["estado"])
+        tarea.refresh_from_db()
+        return Response(TareaTuboSerializer(tarea).data)
+
+    @action(detail=True, methods=["post"], url_path="move")
+    def move(self, request, pk=None):
+        """Cambia el estado y guarda la nota del cambio, como un commit."""
+        tarea = self.get_object()
+        nuevo = request.data.get("status")
+        if nuevo not in dict(TareaTubo._meta.get_field("estado").choices):
+            return Response({"detail": "Estado inválido."}, status=400)
+        if not tarea.puede_pasar_a(nuevo):
+            return Response({"detail": "Transición no permitida."}, status=400)
+        if nuevo == "realizada" and not puede(
+            request.user, "validation", escritura=True
+        ):
+            return Response(
+                {"detail": "Solo el verificador da por realizada una tarea."},
+                status=403,
+            )
+        if nuevo == "por_verificar" and not tarea.evidencias.exists():
+            return Response(
+                {"detail": "Para cerrar el compromiso debes adjuntar evidencia."},
+                status=400,
+            )
+        tarea.estado = nuevo
+        tarea._usuario_cambio = request.user
+        tarea._motivo_cambio = (request.data.get("note") or "").strip()[:200]
+        tarea.save(update_fields=["estado"])
+        tarea.refresh_from_db()
         return Response(TareaTuboSerializer(tarea).data)
 
     @action(detail=True, methods=["post"], url_path="review")
@@ -300,7 +333,9 @@ class MeView(APIView):
 
     @extend_schema(responses=PerfilSerializer)
     def get(self, request):
-        return Response(PerfilSerializer(request.user).data)
+        return Response(
+            PerfilSerializer(request.user, context={"request": request}).data
+        )
 
 
 class LogoutView(APIView):
