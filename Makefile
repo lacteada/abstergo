@@ -2,7 +2,7 @@ PY ?= venv/bin/python
 DJANGO_SETTINGS_MODULE ?= config.settings_test
 export DJANGO_SETTINGS_MODULE
 
-.PHONY: help setup run migrate seed test lint check verify
+.PHONY: help setup run migrate seed test lint check verify preflight
 
 help:
 	@printf '%s\n' \
@@ -13,7 +13,8 @@ help:
 	  'make test     Correr pytest' \
 	  'make lint     Ruff check + format check' \
 	  'make check    Django check + migraciones pendientes' \
-	  'make verify   Puerta completa (scripts/verificar.sh)'
+	  'make verify   Puerta completa (scripts/verificar.sh)' \
+	  'make preflight  Comprobar usuarios, datos y pantallas de la demo'
 
 setup:
 	python3 -m venv venv
@@ -41,3 +42,6 @@ check:
 
 verify:
 	bash scripts/verificar.sh
+
+preflight:
+	$(PY) scripts/preflight_demo.py
