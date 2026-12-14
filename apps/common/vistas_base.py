@@ -8,6 +8,7 @@ búsqueda, paginación, exportación a Excel y bitácora de auditoría.
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -231,6 +232,14 @@ class AltaBase(_FormularioBase, CreateView):
     # manda un correo y quiere informar el resultado).
     mensaje_alta = "Registro creado."
 
+    def dispatch(self, request, *args, **kwargs):
+        # Un alta exige escritura incluso en GET: un perfil de solo lectura no
+        # debe abrir la pantalla de crear.
+        modulo = modulo_de(getattr(self, "model", None))
+        if modulo and not puede(request.user, modulo, escritura=True):
+            raise PermissionDenied("Tu rol no tiene permiso para crear en este módulo.")
+        return super().dispatch(request, *args, **kwargs)
+
     def referencia_del_alta(self):
         """El código visible del objeto recién creado, si lo tiene."""
         return getattr(self.object, "referencia", "") if self.object else ""
@@ -242,8 +251,18 @@ class AltaBase(_FormularioBase, CreateView):
         return f"{url}?q={referencia}" if referencia else url
 
     def form_valid(self, form):
-        respuesta = super().form_valid(form)
-        registrar(self.request, "crear", self.object)
+        try:
+            with transaction.atomic():
+                respuesta = super().form_valid(form)
+        except IntegrityError:
+            # Dos altas simultáneas con los mismos datos: una gana y la otra
+            # recibe un aviso, nunca un 500 ni una sobrescritura silenciosa.
+            form.add_error(
+                None,
+                "Otro usuario guardó un registro con los mismos datos. "
+                "Actualiza la pantalla y vuelve a intentar.",
+            )
+            return self.form_invalid(form)
         if self.mensaje_alta:
             referencia = self.referencia_del_alta()
             aviso = self.mensaje_alta
@@ -254,9 +273,26 @@ class AltaBase(_FormularioBase, CreateView):
 
 
 class EdicionBase(_FormularioBase, UpdateView):
+    def get_object(self, queryset=None):
+        # Primero se busca en el queryset acotado (un registro ajeno da 404,
+        # sin revelar que existe); después se exige escritura.
+        objeto = super().get_object(queryset)
+        modulo = modulo_de(getattr(self, "model", None))
+        if modulo and not puede(self.request.user, modulo, escritura=True):
+            raise PermissionDenied("Tu rol no tiene permiso para editar este módulo.")
+        return objeto
+
     def form_valid(self, form):
-        respuesta = super().form_valid(form)
-        registrar(self.request, "editar", self.object)
+        try:
+            with transaction.atomic():
+                respuesta = super().form_valid(form)
+        except IntegrityError:
+            form.add_error(
+                None,
+                "Otro usuario guardó el mismo cambio antes que tú. "
+                "Vuelve a abrir el registro para ver la versión actual.",
+            )
+            return self.form_invalid(form)
         messages.success(self.request, "Cambios guardados.")
         return respuesta
 
@@ -314,7 +350,6 @@ class BorradoBase(AcotadoMixin, Comun, LoginRequiredMixin, PermisoRequeridoMixin
             )
             return redirect(self.url_listado)
 
-        registrar(self.request, "eliminar", objeto, "Eliminación definitiva.")
         messages.success(self.request, "Registro eliminado.")
         return redirect(self.url_listado)
 
@@ -333,7 +368,6 @@ class _AccionBase(AcotadoMixin, Comun, LoginRequiredMixin, PermisoRequeridoMixin
         objeto = self.get_objeto(pk)
         self.aplicar(objeto)
         objeto.save()
-        registrar(request, "editar", objeto, self.detalle)
         messages.success(request, f"{self.titulo or 'Registro'} {self.mensaje}.")
         return redirect(self.url_listado)
 

@@ -1,21 +1,27 @@
 """Bitácora de auditoría.
 
-Escribe en RegistroAuditoria desde las vistas, donde sí se conoce el usuario y
-la IP de la petición.
+Las escrituras las registra la auditoría central (`apps.cumplimiento.senales`);
+acá quedan los eventos que no son un `save()` del modelo: lecturas y
+exportaciones. Si no se pasa petición, se usa la que está en curso.
 """
 
+from apps.common import actual
 from apps.cumplimiento.models import RegistroAuditoria
 
 
-def _ip(request):
+def ip_de(request):
+    """La IP del cliente, mirando primero la cabecera del proxy."""
+    if request is None:
+        return None
     reenviada = request.META.get("HTTP_X_FORWARDED_FOR")
     if reenviada:
         return reenviada.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR") or None
 
 
-def registrar(request, accion, objeto=None, detalle=""):
-    usuario = getattr(request, "user", None)
+def registrar(request=None, accion="crear", objeto=None, detalle=""):
+    request = request or actual.peticion()
+    usuario = getattr(request, "user", None) if request is not None else None
     if usuario is not None and not getattr(usuario, "is_authenticated", False):
         usuario = None
     RegistroAuditoria.objects.create(
@@ -23,6 +29,6 @@ def registrar(request, accion, objeto=None, detalle=""):
         accion=accion,
         tabla=objeto._meta.label if objeto is not None else "",
         objeto_id=str(getattr(objeto, "pk", "") or ""),
-        ip=_ip(request),
+        ip=ip_de(request),
         detalle=detalle or "",
     )

@@ -43,6 +43,7 @@ vista del tablero y el dashboard, que pasan `resumen` en el contexto.
               </span>
               {% if fila.alerta_reclamos %}<span class="estado rojo" title="{{ fila.reclamos }} reclamos">RR.HH.</span>{% endif %}
               {% if fila.suma_incompleta %}<span class="estado naranja" title="Ponderadores ≠ 100%">ponderadores</span>{% endif %}
+              {% if fila.bajo_umbral_colectivo %}<span class="estado rojo" title="Cumplimiento colectivo {{ fila.colectivo }}">colectivo</span>{% endif %}
             </td>
             <td><a href="{% url 'sgr:personal' fila.area.pk %}">Ficha</a></td>
           </tr>
@@ -70,6 +71,11 @@ vista del tablero y el dashboard, que pasan `resumen` en el contexto.
               {% if resumen.totales.semaforo == 'verde' %}al día{% elif resumen.totales.semaforo == 'naranja' %}atrasada{% else %}crítica{% endif %}
             </span>
             · promedio {{ resumen.totales.promedio|floatformat:3 }}
+            {% if resumen.totales.bajo_umbral %}
+              · <span class="estado rojo" title="Cumplimiento colectivo {{ resumen.totales.colectivo }}">
+                colectivo bajo el umbral ({{ resumen.totales.areas_bajo_umbral }} áreas)
+              </span>
+            {% endif %}
           </th>
         </tr>
       </tfoot>

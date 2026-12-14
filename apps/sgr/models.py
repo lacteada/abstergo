@@ -137,6 +137,8 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
         "tope de ajuste", max_digits=4, decimal_places=2, default=Decimal("0.30")
     )
     version = models.PositiveIntegerField("versión", default=1)
+    # Foto de reglas y metas al cerrar (RF-038/HU-22). La escribe `save()`.
+    snapshot_reglas = models.JSONField("reglas congeladas", null=True, blank=True, editable=False)
     reabierto_por = models.ForeignKey(
         "cuentas.Usuario",
         on_delete=models.PROTECT,
@@ -181,6 +183,22 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
     def esta_cerrado(self):
         """Un período cerrado no admite cambios sin reapertura (RN-013)."""
         return self.situacion == "cerrado"
+
+    @property
+    def reglas_vigentes(self):
+        """Las reglas con que se calcula: la foto congelada o el período abierto."""
+        from apps.sgr import vigencia
+
+        return vigencia.reglas(self)
+
+    def save(self, *args, **kwargs):
+        # Al cerrar se congela la foto una sola vez: reabrir y volver a cerrar
+        # no reescribe la historia (RF-038).
+        if self.situacion == "cerrado" and self.snapshot_reglas is None and self.pk:
+            from apps.sgr import vigencia
+
+            self.snapshot_reglas = vigencia.congelar(self)
+        super().save(*args, **kwargs)
 
     def clean(self):
         if self.inicio and self.termino and self.termino < self.inicio:
@@ -329,6 +347,12 @@ class MetaIndicador(ConReferencia, BorradoLogico):
         return f"{self.area} · {self.indicador}"
 
     def clean(self):
+        # RN-013/RF-038: un período cerrado conserva sus metas y reglas. Para
+        # cambiarlas hay que reabrirlo, que deja rastro en la auditoría.
+        if self.periodo_id and self.periodo.esta_cerrado():
+            raise ValidationError(
+                {"periodo": "El período está cerrado: reábrelo para cambiar sus metas."}
+            )
         # RN-002: un ítem cuantitativo exige meta mayor que cero.
         if (
             self.indicador_id
@@ -508,9 +532,16 @@ class AjusteConducta(ConReferencia, BorradoLogico):
     def save(self, *args, **kwargs):
         from apps.sgr.validaciones import valor_conducta
 
+        # La conducta siempre queda en su período: si no vino, se deduce de la
+        # fecha. Así el tablero la cuenta y el valor sale de la configuración
+        # del período, no de una constante (RN-011).
+        if self.periodo_id is None and self.fecha:
+            self.periodo = Periodo.objects.filter(
+                inicio__lte=self.fecha, termino__gte=self.fecha
+            ).first()
         if self.valor is None:
-            cargo = self.area.cargo.codigo if self.area_id and self.area.cargo_id else None
-            self.valor = valor_conducta(self.tipo, cargo, self.periodo)
+            cargo = self.area.cargo if self.area_id and self.area.cargo_id else None
+            self.valor = valor_conducta(self.tipo, cargo, self.periodo, self.fecha)
         super().save(*args, **kwargs)
 
     def clean(self):
@@ -672,6 +703,14 @@ class Evidencia(ConReferencia, BorradoLogico):
         if tamano > self.TAMANO_MAX:
             raise ValidationError({"archivo": "El archivo supera el máximo de 25 MB."})
 
+    def delete(self, *args, **kwargs):
+        # Eliminación segura (RNF-017): el archivo no queda huérfano en disco.
+        archivo = self.archivo if self.archivo else None
+        resultado = super().delete(*args, **kwargs)
+        if archivo:
+            archivo.delete(save=False)
+        return resultado
+
 
 class Validacion(ConReferencia, BorradoLogico):
     """Revisión de una evidencia por un verificador (quien registra no valida)."""
@@ -754,6 +793,12 @@ class Validacion(ConReferencia, BorradoLogico):
             compromiso.estado = destino
             compromiso._usuario_cambio = self.verificador
             compromiso.save(update_fields=["estado"])
+        # RF-020: si el compromiso declara su meta, la aprobación alimenta el
+        # indicador con una gestión. Una sola vez por compromiso.
+        if self.decision == "aprobada" and compromiso.meta_indicador_id:
+            from apps.sgr.servicios import alimentar_indicador
+
+            alimentar_indicador(compromiso)
 
 
 class Comentario(ConReferencia, BorradoLogico):

@@ -1,6 +1,6 @@
 # Informe final — Abstergo SGR
 
-- Versión: borrador consolidado 2026-12-13.
+- Versión: borrador consolidado 2026-12-14.
 - Producto: Sistema de Gestión de Resultados (SGR) para las Delegaciones Municipales.
 - Equipo: proyecto académico Abstergo.
 - Estado: backend y web operativos; app Android del tubo del funcionario; entrega documental en cierre.
@@ -12,10 +12,11 @@ Abstergo es un sistema web y móvil para que las Delegaciones Municipales regist
 
 El backend está construido en Django, con una matriz de autorización por rol y cargo, una API v1 y una app Android para el tubo del funcionario. La web cubre la operación completa: atenciones, vecinos, casos sociales, matriz SGR, tubo, cartas, evidencias, validación, metas por cargo y reportes.
 
-Estado medido al 2026-12-13:
+Estado medido al 2026-12-14:
 
-- **216 pruebas automatizadas** en verde, `ruff` limpio y smoke; interfaz y trazabilidad son herramientas opcionales.
-- **81 de 110 requisitos verificados** (73,6 %); 23 parciales y 6 declarados; sin ítems sin prueba, ausentes o divergentes.
+- **230 pruebas automatizadas** en verde, `ruff` limpio, `check --deploy` sin errores y smoke; la auditoría de accesibilidad corre en la puerta.
+- **100 de 110 requisitos verificados** (90,9 %); 10 declarados con decisión escrita y **0 parciales**; sin ítems sin prueba, ausentes o divergentes.
+- Evidencia del cierre: `docs/verification/cierre-requisitos-2026-12-14.md`.
 - **18 usuarios sintéticos** de demostración, con roles y cargos; sin identidades institucionales.
 - **App Android** compila en debug (`assembleDebug`) y cubre el tubo del funcionario con dashboard.
 - **Sin gate de tope de líneas:** los paquetes nuevos se mantienen por claridad, no por una regla que bloquee.

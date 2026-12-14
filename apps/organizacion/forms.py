@@ -12,12 +12,12 @@ class DelegacionForm(FormularioCRUD):
 
 
 class CargoForm(FormularioCRUD):
-    filas = (("nombre", "descripcion"), ("funciones",))
+    filas = (("nombre", "descripcion"), ("funciones",), ("valor_reclamo",))
 
     class Meta:
         # El `codigo` no se pide: se deriva del nombre (apps/common/codigo.py).
         model = Cargo
-        fields = ("nombre", "descripcion", "funciones")
+        fields = ("nombre", "descripcion", "funciones", "valor_reclamo")
 
 
 class TerritorioForm(FormularioCRUD):

@@ -46,4 +46,5 @@ urlpatterns = [
     path("", include("apps.sgr.urls")),
     path("", include("apps.tubo.urls")),
     path("", include("apps.casos.urls")),
+    path("", include("apps.cumplimiento.urls")),
 ]

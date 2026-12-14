@@ -7,6 +7,7 @@ El tablero lista cada tarea en la columna de su estado. Mover una tarjeta
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -26,7 +27,6 @@ from apps.common.vistas_base import (
     ReactivarBase,
 )
 from apps.cuentas.models import Usuario
-from apps.cumplimiento.auditoria import registrar
 from apps.sgr.models import Evidencia, RegistroGestion, Validacion
 from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo import servicios
@@ -260,14 +260,17 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
 
     model = TareaTubo
 
-    def _tarea(self, request, pk):
-        return get_object_or_404(
-            acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
+    def _tarea(self, request, pk, bloquear=False):
+        consulta = acotar(
+            request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)
         )
+        if bloquear:
+            consulta = consulta.select_for_update()
+        return get_object_or_404(consulta, pk=pk)
 
     def get(self, request, pk):
         tarea = self._tarea(request, pk)
-        if not tarea.puede_pasar_a("por_verificar"):
+        if not tarea.puede_cerrarse:
             messages.error(
                 request,
                 f"{tarea.referencia} no se puede cerrar desde su estado actual. "
@@ -285,33 +288,43 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         )
 
     def post(self, request, pk):
-        tarea = self._tarea(request, pk)
-        formulario = CierreForm(request.POST, request.FILES, compromiso=tarea)
+        formulario = CierreForm(request.POST, request.FILES, compromiso=self._tarea(request, pk))
         if not formulario.is_valid():
             return render(
                 request,
                 "tubo/cierre.html",
                 {
-                    "tarea": tarea,
+                    "tarea": self._tarea(request, pk),
                     "formulario": formulario,
                     "titulo": "Cerrar compromiso",
                 },
                 status=400,
             )
         archivo = formulario.cleaned_data.get("archivo")
-        Evidencia.objects.create(
-            compromiso=tarea,
-            autor=request.user,
-            archivo=archivo,
-            vinculo=formulario.cleaned_data.get("vinculo") or "",
-            tipo=formulario.cleaned_data.get("tipo") or "",
-            tamano=archivo.size if archivo else None,
-        )
-        tarea.estado = "por_verificar"
-        tarea._usuario_cambio = request.user
-        tarea._motivo_cambio = formulario.cleaned_data.get("observacion") or ""
-        tarea.save(update_fields=["estado"])
-        registrar(request, "editar", tarea, "Compromiso cerrado con evidencia.")
+        # El bloqueo se toma dentro de la transacción: si otra persona ya cerró
+        # el compromiso, esta operación no lo pisa (RF-034/CA-08).
+        with transaction.atomic():
+            tarea = self._tarea(request, pk, bloquear=True)
+            if not tarea.puede_cerrarse:
+                messages.error(
+                    request,
+                    f"{tarea.referencia} ya cambió de estado: otro usuario lo movió "
+                    "mientras cerrabas. Revisa el tablero.",
+                )
+                return redirect("tubo:tablero")
+            Evidencia.objects.create(
+                compromiso=tarea,
+                autor=request.user,
+                archivo=archivo,
+                vinculo=formulario.cleaned_data.get("vinculo") or "",
+                tipo=formulario.cleaned_data.get("tipo") or "",
+                tamano=archivo.size if archivo else None,
+            )
+            tarea.estado = "por_verificar"
+            tarea._usuario_cambio = request.user
+            tarea._motivo_cambio = formulario.cleaned_data.get("observacion") or ""
+            tarea._auditoria_detalle = "Compromiso cerrado con evidencia."
+            tarea.save(update_fields=["estado"])
         messages.success(
             request,
             f"Compromiso {tarea.referencia} cerrado. Queda a la espera de la verificación.",
@@ -328,10 +341,13 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
 
     model = Validacion
 
-    def _tarea(self, request, pk):
-        return get_object_or_404(
-            acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
+    def _tarea(self, request, pk, bloquear=False):
+        consulta = acotar(
+            request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)
         )
+        if bloquear:
+            consulta = consulta.select_for_update()
+        return get_object_or_404(consulta, pk=pk)
 
     def get(self, request, pk):
         tarea = self._tarea(request, pk)
@@ -349,17 +365,11 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         )
 
     def post(self, request, pk):
-        tarea = self._tarea(request, pk)
         if not puede(request.user, "validation", escritura=True):
             raise Http404("Tu rol no verifica evidencias.")
-        if tarea.estado != "por_verificar":
-            messages.error(
-                request,
-                "El compromiso no está pendiente de verificación.",
-            )
-            return redirect("tubo:por_verificar")
         formulario = VerificacionForm(request.POST)
         if not formulario.is_valid():
+            tarea = self._tarea(request, pk)
             return render(
                 request,
                 "tubo/verificar.html",
@@ -373,24 +383,35 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
             )
         decision = formulario.cleaned_data["decision"]
         observacion = formulario.cleaned_data.get("observacion") or ""
-        evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
-        if not evidencias.exists():
-            evidencias = tarea.evidencias.all()
-        for evidencia in evidencias:
-            validacion = Validacion(
-                evidencia=evidencia,
-                verificador=request.user,
-                decision=decision,
-                observacion=observacion,
-            )
-            try:
-                validacion.full_clean()
-            except ValidationError as error:
-                raise PermissionDenied(
-                    "Quien registra no puede validar su propia evidencia."
-                ) from error
-            validacion.save()
-        registrar(request, "editar", tarea, f"Verificación: {decision}.")
+        # La decisión se toma con el compromiso bloqueado: dos verificadores a
+        # la vez no pueden aprobar dos veces el mismo cierre.
+        with transaction.atomic():
+            tarea = self._tarea(request, pk, bloquear=True)
+            if tarea.estado != "por_verificar":
+                messages.error(
+                    request,
+                    "El compromiso ya no está pendiente de verificación: "
+                    "otro usuario lo resolvió primero.",
+                )
+                return redirect("tubo:por_verificar")
+            evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
+            if not evidencias.exists():
+                evidencias = tarea.evidencias.all()
+            for evidencia in evidencias:
+                validacion = Validacion(
+                    evidencia=evidencia,
+                    verificador=request.user,
+                    decision=decision,
+                    observacion=observacion,
+                )
+                try:
+                    validacion.full_clean()
+                except ValidationError as error:
+                    raise PermissionDenied(
+                        "Quien registra no puede validar su propia evidencia."
+                    ) from error
+                validacion.save()
+            tarea._auditoria_detalle = f"Verificación: {decision}."
         if decision == "aprobada":
             messages.success(request, f"Compromiso {tarea.referencia} dado por realizado.")
         else:
@@ -512,7 +533,6 @@ class EnviarAlTubo(LoginRequiredMixin, PermisoRequeridoMixin, View):
             acotar(request, gestor.all(), campo_delegacion_de(modelo)), pk=pk
         )
         tarea, creado = fabrica(objeto, request.user)
-        registrar(request, "crear", tarea, f"Compromiso creado desde {origen}.")
         if creado:
             messages.success(request, f"Compromiso {tarea.referencia} creado en el tubo.")
         else:
@@ -667,8 +687,8 @@ class CartaMover(LoginRequiredMixin, PermisoRequeridoMixin, View):
         if nuevo not in dict(Carta.ESTADOS):
             return JsonResponse({"error": "estado inválido"}, status=400)
         carta.estado = nuevo
+        carta._auditoria_detalle = "Cambio de estado (kanban de cartas)."
         carta.save(update_fields=["estado"])
-        registrar(request, "editar", carta, "Cambio de estado (kanban de cartas)")
         return JsonResponse({"pk": carta.pk, "estado": carta.estado})
 
 

@@ -35,7 +35,9 @@ class ConReferencia(models.Model):
         if not self.referencia:
             self.referencia = f"{self.PREFIJO}-{self.pk:02d}"
             # La segunda pasada es una actualización de un solo campo: conserva
-            # `using` del llamador y no vuelve a insertar.
+            # `using` del llamador y no vuelve a insertar. No es un cambio de
+            # negocio, así que la auditoría central la omite.
             kwargs["update_fields"] = ["referencia"]
             kwargs.pop("force_insert", None)
+            self._auditoria_omitir = True
             super().save(*args, **kwargs)

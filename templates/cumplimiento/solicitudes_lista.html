@@ -1,0 +1,28 @@
+{% extends "listado.html" %}
+
+{% block encabezado %}
+  <th>Vecino</th>
+  <th>Tipo</th>
+  <th>Estado</th>
+  <th>Solicitud</th>
+  <th>Límite</th>
+  <th>Respuesta</th>
+  <th>Acciones</th>
+{% endblock %}
+
+{% block fila %}
+  <td>{{ fila.vecino.nombre }}</td>
+  <td>{{ fila.get_tipo_display }}</td>
+  <td><span class="estado">{{ fila.get_estado_display }}</span></td>
+  <td>{{ fila.fecha_solicitud|date:"d-m-Y" }}</td>
+  <td>{{ fila.fecha_limite|date:"d-m-Y" }}</td>
+  <td>{{ fila.fecha_respuesta|date:"d-m-Y"|default:"—" }}</td>
+  <td class="acciones">
+    <ul class="acciones-lista">
+      <li><a class="accion" href="{% url 'cumplimiento:solicitudes_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>
+      {% if puede_escribir %}
+      <li><a class="accion" href="{% url 'cumplimiento:solicitudes_editar' fila.pk %}" data-modal title="Editar" aria-label="Editar">{% include 'iconos/editar.html' %}<span>Editar</span></a></li>
+      {% endif %}
+    </ul>
+  </td>
+{% endblock %}

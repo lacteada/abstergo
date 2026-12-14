@@ -55,8 +55,8 @@
 
 ### 9:00–10:00 · Cierre y límites (Sebastián)
 
-- Lo completo: roles, permisos, SGR, tubo, atenciones, casos, API, app del funcionario, 216 pruebas.
-- Lo parcial: TLS público, capturas, PDF final, evidencia colaborativa y 23 requisitos parciales.
+- Lo completo: roles, permisos, SGR, tubo, atenciones, casos, API, app del funcionario, 230 pruebas.
+- Lo parcial: TLS público, capturas, PDF final y evidencia colaborativa; los requisitos quedaron en 100 verificados y 10 declarados.
 - No afirmar que hay pentest ni alta disponibilidad; hay controles y un plan.
 - Cerrar con la pregunta: ¿qué evidencia falta y dónde está?
 
@@ -84,7 +84,7 @@
 4. **¿Cómo se calcula el cumplimiento?** Avance/meta por ítem, ponderado, con topes y semáforo; el detalle está en `reglas-calculo.md`.
 5. **¿Qué pasa si los ponderadores no suman 100 %?** El formulario bloquea superar 100 % y el período no se cierra si un área activa no suma 100 %.
 6. **¿Dónde está la trazabilidad?** RTM, confirmación y cierre de requisitos; no se declara verificado sin prueba.
-7. **¿Qué falta?** TLS público, capturas/PDF, colaboración y 23 parciales.
+7. **¿Qué falta?** TLS público, capturas/PDF y colaboración; los requisitos están en 100/110 verificados y 10 declarados.
 8. **¿La app móvil hace todo?** No: cubre el tubo del funcionario; verificación y tableros están en web.
 9. **¿Cómo se protegen los datos?** MFA, RBAC, alcance por delegación, validadores, CSRF, archivos y semilla sintética.
 10. **¿Cómo se despliega?** AWS, Gunicorn, Apache, MariaDB y systemd; el manual está en `docs/manuals/`.
@@ -92,7 +92,7 @@
 12. **¿Qué es lo más débil?** TLS, capturas y evidencia colaborativa; están declarados, no ocultos.
 13. **¿Qué decisión dejaron fuera?** Multirrol: un rol principal por usuario; el cargo explica la diferencia funcional.
 14. **¿Qué pasa si se cae AWS?** Hay respaldo local, video y capturas; el respaldo de base está scriptado, la copia externa queda pendiente.
-15. **¿Qué harían después?** Certificado, PDF final, capturas, colaboración y cierre de los 23 parciales.
+15. **¿Qué harían después?** Certificado, PDF final, capturas y colaboración; no quedan parciales de requisitos.
 
 ## Materiales
 

@@ -94,6 +94,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.common.ratelimit.LimiteIntentos",
     "apps.cuentas.acceso.ExigirSegundoFactor",
+    "apps.cumplimiento.middleware.PeticionActual",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -170,6 +171,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Evidencias (RNF-009): fuera del estático y servidas por permiso.
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# RNF-017: días que se conserva una evidencia antes de purgarla.
+RETENCION_EVIDENCIA_DIAS = int(env("RETENCION_EVIDENCIA_DIAS", "365"))
 
 
 # MAILERS reemplaza a EMAIL_BACKEND desde Django 6.0. Las OPTIONS se pasan

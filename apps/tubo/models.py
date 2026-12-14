@@ -129,6 +129,17 @@ class TareaTubo(ConReferencia, BorradoLogico):
     fecha_ingreso = models.DateTimeField("fecha de ingreso", default=timezone.now)
     fecha_compromiso = models.DateField("fecha de compromiso", null=True, blank=True)
     orden = models.PositiveIntegerField("orden", default=0)
+    # RF-020: si el compromiso tiene meta, aprobarlo alimenta ese indicador.
+    meta_indicador = models.ForeignKey(
+        "sgr.MetaIndicador",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="compromisos",
+        verbose_name="meta de indicador",
+    )
+    # Concurrencia optimista (RF-034/RNF-003/CA-08). Cambia en cada guardado.
+    version = models.PositiveIntegerField("versión", default=1)
 
     class Meta:
         verbose_name = "compromiso"
@@ -156,7 +167,7 @@ class TareaTubo(ConReferencia, BorradoLogico):
     @property
     def puede_cerrarse(self):
         """Si la tabla puede ofrecer la acción de cierre con evidencia."""
-        return self.puede_pasar_a("por_verificar")
+        return self.estado == "en_proceso"
 
     @property
     def accion_destino(self):
@@ -211,6 +222,11 @@ class TareaTubo(ConReferencia, BorradoLogico):
                 .values_list("estado", flat=True)
                 .first()
             )
+        # La versión sube incluso cuando el cambio viene por `update_fields`
+        # (estado, responsable): así dos operaciones simultáneas no se pisan.
+        self.version = (self.version or 0) + 1
+        if kwargs.get("update_fields"):
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"version"}
         super().save(*args, **kwargs)
         if anterior is not None and anterior != self.estado:
             HistorialEstado.objects.create(

@@ -90,6 +90,18 @@
               </span>
             </th>
           </tr>
+          <tr>
+            <th colspan="5">Cumplimiento colectivo</th>
+            <th>
+              <span class="cumplido {% if resumen.bajo_umbral_colectivo %}rojo{% else %}verde{% endif %}"
+                    title="Ponderado alcanzado sobre el peso total del área">
+                {% widthratio resumen.colectivo 1 100 %} %
+              </span>
+              {% if resumen.bajo_umbral_colectivo %}
+                <span class="estado rojo">bajo el umbral</span>
+              {% endif %}
+            </th>
+          </tr>
         </tfoot>
       </table>
     </div>

@@ -17,9 +17,13 @@ class TareaTuboForm(FormularioCRUD):
         ("responsable", "apoyo"),
         ("solicitante", "vecino"),
         ("atencion",),
+        ("meta_indicador",),
         ("fecha_compromiso", "avance"),
         ("estado",),
     )
+
+    # Concurrencia optimista (RF-034/RNF-003).
+    version = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
     class Meta:
         model = TareaTubo
@@ -35,18 +39,31 @@ class TareaTuboForm(FormularioCRUD):
             "apoyo",
             "vecino",
             "atencion",
+            "meta_indicador",
             "avance",
             "fecha_compromiso",
             "orden",
+            "version",
         )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # El orden lo administra el tablero (kanban), no la persona.
         self.fields["orden"].widget = forms.HiddenInput()
+        if self.instance.pk:
+            self.fields["version"].initial = self.instance.version
         for campo, etiqueta in ETIQUETAS_TUBO_CAMPOS.items():
             if campo in self.fields:
                 self.fields[campo].label = etiqueta
+
+    def clean(self):
+        datos = super().clean()
+        if self.instance.pk and datos.get("version") is not None:
+            if datos["version"] != self.instance.version:
+                raise ValidationError(
+                    "Otro usuario modificó este compromiso; vuelve a abrirlo."
+                )
+        return datos
 
 
 class CierreForm(forms.Form):

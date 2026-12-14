@@ -119,7 +119,7 @@ El cargo `delegado` no existe: `delegado` es un rol. La migración `sgr/0013` el
 
 ## Limitaciones conocidas
 
-- Para el conjunto de requisitos de los PDF: **81 verificados, 23 parciales y 6 declarados** al 2026-12-13 (detalle en la confirmación y en el cierre de requisitos).
+- Para el conjunto de requisitos de los PDF: **100 verificados, 0 parciales y 10 declarados** al 2026-12-14 (detalle en `docs/verification/cierre-requisitos-2026-12-14.md`).
 - Disponibilidad, respaldo y monitoreo tienen healthcheck, script y runbook; falta ejecutarlos en AWS y registrar historial.
 - Compatibilidad Chrome/Edge y móvil tiene matriz declarada; falta la captura manual.
 - Parámetros de reglas extra siguen en código (ver RNF-015).
@@ -146,7 +146,7 @@ El cargo `delegado` no existe: `delegado` es un rol. La migración `sgr/0013` el
 - La semilla crea casos con hitos de visita, informe y beneficio, y compromisos en `por_verificar` con evidencia.
 - **Semilla sintética:** 18 usuarios `@demo.cl` por rol y cargo; la semilla carga 74 objetos y no usa identidades institucionales.
 - **Android:** dashboard del tubo del funcionario con conteos por estado y próximos compromisos; `assembleDebug` compila. La verificación y los tableros quedan en web por alcance.
-- **Cierre de requisitos:** 81/110 verificados, 23 parciales y 6 declarados; evidencia en `docs/verification/cierre-requisitos-2026-12-13.md`.
+- **Cierre de requisitos:** 100/110 verificados y 10 declarados, sin parciales; evidencia en `docs/verification/cierre-requisitos-2026-12-14.md`.
 - **Parciales sociales:** evidencia adjunta a la actividad, historial de llamadas del caso y resumen del tubo por colaborador/estado.
 - **TLS:** `docs/manuals/tls.md` y `scripts/verificar_tls.sh`; configuración lista, certificado público pendiente.
 - **Refactor:** `sgr/forms/` y `sgr/views_metas.py`; sin gate de tope de líneas.

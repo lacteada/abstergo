@@ -23,7 +23,6 @@ from apps.common.vistas_base import (
     PermisoRequeridoMixin,
     ReactivarBase,
 )
-from apps.cumplimiento.auditoria import registrar
 
 
 class _Casos:
@@ -165,6 +164,5 @@ class LlamadasCerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         llamada.fecha_realizada = timezone.now()
         llamada.realizada_por = request.user
         llamada.save(update_fields=["estado", "fecha_realizada", "realizada_por"])
-        registrar(request, "editar", llamada, "Cierre de llamada preventiva")
         messages.success(request, f"Llamada {llamada.referencia} cerrada.")
         return redirect(self.url_listado)

@@ -93,6 +93,11 @@ class Cargo(ConReferencia, ConCodigoDerivado, BorradoLogico):
         "descripción", max_length=200, blank=True, validators=[validar_catalogo]
     )
     funciones = models.TextField("funciones", blank=True)
+    # RN-011: si el período no fija el valor del reclamo, el cargo puede
+    # declararlo. Vacío = se usa el histórico −0,20.
+    valor_reclamo = models.DecimalField(
+        "valor del reclamo", max_digits=4, decimal_places=2, null=True, blank=True
+    )
 
     class Meta:
         verbose_name = "cargo"

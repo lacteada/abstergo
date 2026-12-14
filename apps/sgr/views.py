@@ -535,6 +535,7 @@ class TableroGlobal(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
             filas=servicios.resumen_por_cargo(periodo),
             periodo=periodo,
             periodos=Periodo.objects.all(),
+            comparacion=servicios.comparar_periodos(periodo),
         )
         return contexto
 

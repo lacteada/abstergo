@@ -25,6 +25,13 @@ paso() { printf '\n== %s ==\n' "$1"; }
 
 paso "check"
 "$PY" manage.py check
+paso "check --deploy (errores)"
+LLAVE_MFA="$("$PY" -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+PRODUCCION_SEGURA=1 \
+  MFA_ENCRYPTION_KEY="$LLAVE_MFA" \
+  MAILER_BACKEND="django.core.mail.backends.smtp.EmailBackend" \
+  EMAIL_HOST="localhost" \
+  "$PY" manage.py check --deploy --fail-level ERROR
 
 paso "migraciones sin cambios pendientes"
 "$PY" manage.py makemigrations --check --dry-run
@@ -41,6 +48,9 @@ if "$PY" -m ruff --version >/dev/null 2>&1; then
 else
   paso "ruff (no instalado, se omite)"
 fi
+
+paso "accesibilidad de plantillas"
+"$PY" scripts/verificar_accesibilidad.py
 
 if "$PY" -c "import pytest" 2>/dev/null; then
   paso "pytest"
@@ -76,6 +86,7 @@ for ruta in ["/", "/delegaciones/", "/cargos/", "/territorios/", "/usuarios/", "
              "/sgr/comentarios/", "/sgr/alertas/",
              "/tubo/", "/tubo/tareas/", "/tubo/agenda/", "/tubo/cartas/", "/tubo/cartas/kanban/",
              "/tubo/por-verificar/", "/tablero/", "/periodo/", "/mi-ficha/",
+             "/cumplimiento/solicitudes/", "/cumplimiento/consentimientos/",
              "/casos/", "/casos/llamadas/", "/ui/", "/admin/"]:
     assert c.get(ruta).status_code == 200, ruta
 

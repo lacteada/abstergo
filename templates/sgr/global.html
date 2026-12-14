@@ -62,6 +62,40 @@
         </tbody>
       </table>
     </div>
+
+    {% if comparacion.anterior %}
+      <h2 class="titulo">Brecha con {{ comparacion.anterior.nombre }}</h2>
+      <p class="subtitulo">
+        Cumplido {{ comparacion.anterior.nombre }}: {% widthratio comparacion.resumen_anterior.relativo 1 100 %} % ·
+        {{ comparacion.actual.nombre }}: {% widthratio comparacion.resumen_actual.relativo 1 100 %} %.
+      </p>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead>
+            <tr><th>Qué cambió</th><th>Antes</th><th>Ahora</th></tr>
+          </thead>
+          <tbody>
+            {% for cambio in comparacion.cambios.reglas %}
+              <tr>
+                <td>Regla: {{ cambio.campo }}</td>
+                <td>{{ cambio.antes }}</td>
+                <td>{{ cambio.ahora }}</td>
+              </tr>
+            {% endfor %}
+            {% for cambio in comparacion.cambios.metas %}
+              <tr>
+                <td>{{ cambio.area }} · {{ cambio.indicador }}</td>
+                <td>Ponderador {{ cambio.antes.ponderador }} · Meta {{ cambio.antes.meta }}</td>
+                <td>Ponderador {{ cambio.ahora.ponderador }} · Meta {{ cambio.ahora.meta }}</td>
+              </tr>
+            {% endfor %}
+            {% if not comparacion.cambios.reglas and not comparacion.cambios.metas %}
+              <tr><td colspan="3" class="vacio">Sin cambios de reglas ni de metas entre ambos períodos.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
   {% else %}
     <p class="vacio">Aún no hay períodos cargados.</p>
   {% endif %}

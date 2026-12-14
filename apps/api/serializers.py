@@ -115,6 +115,13 @@ class CargoSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
     functions = serializers.CharField(
         source="funciones", allow_blank=True, required=False
     )
+    claim_value = serializers.DecimalField(
+        source="valor_reclamo",
+        max_digits=4,
+        decimal_places=2,
+        allow_null=True,
+        required=False,
+    )
 
     def validate_code(self, value):
         if value == "delegado":
@@ -125,7 +132,15 @@ class CargoSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Cargo
-        fields = ["id", "reference_code", "code", "name", "description", "functions"]
+        fields = [
+            "id",
+            "reference_code",
+            "code",
+            "name",
+            "description",
+            "functions",
+            "claim_value",
+        ]
 
 
 class UsuarioSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
@@ -920,6 +935,13 @@ class TareaTuboSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.Mod
     progress = serializers.IntegerField(
         source="avance", min_value=0, max_value=100, required=False
     )
+    indicator_target = serializers.PrimaryKeyRelatedField(
+        source="meta_indicador",
+        queryset=MetaIndicador.objects.all(),
+        allow_null=True,
+        required=False,
+    )
+    version = serializers.IntegerField(read_only=True)
     overdue = serializers.BooleanField(source="vencida", read_only=True)
     last_note = serializers.SerializerMethodField()
 
@@ -938,7 +960,9 @@ class TareaTuboSerializer(CodigoVisibleMixin, LimpiaModeloMixin, serializers.Mod
             "assignee",
             "support",
             "neighbor",
+            "indicator_target",
             "progress",
+            "version",
             "overdue",
             "created_at",
             "due_date",

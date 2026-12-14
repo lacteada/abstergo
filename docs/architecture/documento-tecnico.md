@@ -1478,3 +1478,49 @@ app y desde un NodeMCU.
 - `data/IotRepositorio.kt` centraliza las llamadas y devuelve `Resultado`; `ui/EstadoUi.kt` y `ui/AutoRefresco.kt` evitan repetir carga y polling.
 - Se retiraron `Sensors` (lecturas de `pnk.cl`), el CRUD municipal de usuarios y su SQLite: la app quedó dedicada al condominio.
 - `data/Dtos.kt` y `data/ApiService.kt` incorporan el contrato IoT.
+
+## 27. Cierre de requisitos parciales (2026-12-14)
+
+**Vigencia y snapshot (RF-007, RF-038, HU-22, HU-25)**
+
+- `apps/sgr/vigencia.py` resuelve la meta aplicable con `vigente_desde` y la fecha de corte del período.
+- Al cerrar, `Periodo.save()` congela `snapshot_reglas` con versión, reglas y metas. El tablero de un período cerrado lee esa foto.
+- `MetaIndicador.clean()` rechaza cambios en un período cerrado; `servicios.comparar_periodos()` muestra la brecha de reglas y metas en `/sgr/global/`.
+
+**Concurrencia (RF-034, RNF-003, CA-08, HU-23)**
+
+- `TareaTubo.version` sube en cada guardado, incluso con `update_fields`.
+- `Cerrar` y `Verificar` toman el compromiso con `select_for_update` dentro de una transacción; la segunda operación recibe un aviso.
+- `AltaBase`, `EdicionBase` y la API traducen `IntegrityError` a un error de formulario o 400, sin 500.
+
+**Auditoría central (RF-036, RNF-008, CA-09, HU-30)**
+
+- `apps/cumplimiento/senales.py` escucha `pre_save`, `post_save` y `post_delete` de las entidades de negocio.
+- Guarda usuario, IP, acción, tabla y el cambio `campo: anterior → nuevo`; las lecturas y exportaciones siguen usando `auditoria.registrar`.
+- La petición en curso viaja por `apps/common/actual.py` y el middleware `PeticionActual`.
+
+**Compromiso → indicador (RF-020)**
+
+- `TareaTubo.meta_indicador` declara qué meta alimenta el compromiso.
+- Al aprobar la evidencia, `servicios.alimentar_indicador()` crea una sola vez el `RegistroGestion` aprobado.
+
+**Ajustes y umbral colectivo (RF-025, RN-006, RN-011)**
+
+- `Cargo.valor_reclamo` declara el valor del reclamo; la constante −0,30 deja de estar en código.
+- `AjusteConducta.save()` deduce el período de la fecha y guarda el valor configurado.
+- `resumen_area` calcula el cumplimiento colectivo (ponderado logrado ÷ peso total) y lo compara con el umbral del período; el tablero y la ficha lo muestran.
+
+**Cumplimiento y evidencia (RNF-009, RNF-012, RNF-017)**
+
+- CRUD web de `SolicitudTitular` y `Consentimiento` en `/cumplimiento/`, con permiso `compliance` (admin escribe, coordinador lee) y lectura auditada.
+- `retener_evidencias` purga por `RETENCION_EVIDENCIA_DIAS` y `Evidencia.delete()` borra el archivo.
+- `scripts/verificar_accesibilidad.py` corre dentro de `scripts/verificar.sh`.
+
+**Migraciones**
+
+- `organizacion/0008_cargo_valor_reclamo`, `organizacion/0009_datos_valor_reclamo`, `sgr/0014_periodo_snapshot_reglas`, `tubo/0009_tareatubo_meta_indicador_tareatubo_version`.
+
+**Verificación**
+
+- `bash scripts/verificar.sh`: `check`, `check --deploy`, migraciones, carga, Ruff, accesibilidad, 230 pruebas y smoke.
+- Evidencia del cierre: `docs/verification/cierre-requisitos-2026-12-14.md`.

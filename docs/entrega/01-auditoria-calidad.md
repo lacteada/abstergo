@@ -107,7 +107,7 @@
 **P0-06 · Requisitos abiertos, cerrados o declarados**
 - Estado: **revisión 2026-12-13.** Se cerraron con prueba RF-006/RN-001, RF-023, RF-030, RF-035/HU-24, RNF-002, RF-012/HU-09, RF-021/HU-19 y HU-03. Se declararon operativos RNF-001, RNF-010, RNF-013 y RNF-018; RNF-015 quedó parcial declarado y RF-002 fuera de alcance.
 - Evidencia: `docs/verification/cierre-requisitos-2026-12-13.md`.
-- Pendiente: 23 parciales de alto impacto; actualizar los conteos de la RTM.
+- Pendiente: emitir el certificado TLS y ejecutar las verificaciones operativas en AWS; la RTM ya está en 100/110 verificados y 10 declarados.
 - Impacto: la presentación debe decir "cerrado/declarado", no "todo funciona".
 - Cierre: RTM actualizada y pruebas nuevas en verde.
 

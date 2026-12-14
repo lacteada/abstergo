@@ -123,4 +123,10 @@ MATRIZ = {
         "read": {ADMIN, COORDINADOR},
         "write": {ADMIN},
     },
+    # Ley 21.719: solicitudes del titular (ARCOP), consentimientos e incidentes.
+    # El coordinador las lee; el admin las gestiona y responde.
+    "compliance": {
+        "read": {ADMIN, COORDINADOR},
+        "write": {ADMIN},
+    },
 }

@@ -10,7 +10,7 @@
 
 **No es correcto afirmar que todos los requisitos están completos.** El estado verificado es:
 
-Diagnóstico previo al cierre (se conserva como evidencia); después del 2026-12-13 el total es **81/110 verificados, 23 parciales y 6 declarados**.
+Diagnóstico previo al cierre (se conserva como evidencia); después del 2026-12-14 el total es **100/110 verificados y 10 declarados, sin parciales**.
 
 | Bloque | Ítems | VERIFIED | IMPLEMENTED-UNTESTED | PARTIAL | MISSING | DIVERGENT |
 |---|---|---|---|---|---|---|
@@ -202,3 +202,12 @@ Además existen **12 EXTRA** documentados y marcados **no obligatorios** (fuera 
 - **Declarado fuera de alcance:** RF-002; un rol principal por usuario y cargo operativo.
 - Evidencia consolidada: `docs/verification/cierre-requisitos-2026-12-13.md`.
 - Los 23 parciales de alto impacto siguen abiertos y no se ocultan.
+
+## Cierre definitivo 2026-12-14
+
+- **Verificados: 100/110.** Se cerraron con prueba los 18 parciales de código: RF-007, RF-020, RF-025, RF-034, RF-036, RF-038, RNF-003, RNF-008, RNF-009, RNF-012, RN-006, RN-011, CA-08, CA-09, HU-22, HU-23, HU-25 y HU-30.
+- **Declarados: 10.** RF-002 (fuera de alcance), RNF-001/010/013/018 (operación), RNF-006 (certificado TLS pendiente), RNF-011 (sesión formal de usabilidad), RNF-015 (reglas fijas documentadas), RNF-017 (antivirus en infraestructura) y RN-007 (conteo de borde por decidir).
+- **Parciales: 0.**
+- Evidencia y mapa por rol: `docs/verification/cierre-requisitos-2026-12-14.md`.
+- Verificación: `scripts/verificar.sh` en verde con 230 pruebas; `scripts/verificar_accesibilidad.py` OK.
+- La RTM (`docs/traceability/rtm.md` y `rtm.csv`) ya refleja estos estados.

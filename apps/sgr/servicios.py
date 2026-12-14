@@ -5,12 +5,13 @@ y su ponderador, y le aplica el cálculo puro de `calculos.py`. La vista solo
 renderiza lo que esta capa devuelve.
 """
 
+from datetime import date
 from decimal import Decimal
 
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.sgr import calculos
+from apps.sgr import calculos, vigencia
 from apps.sgr.models import (
     ESTADOS_VALIDOS,
     AjusteConducta,
@@ -60,9 +61,9 @@ def _conductas(periodo, area):
     return list(conductas)
 
 
-def _ajuste_conductas(periodo, area):
+def _ajuste_conductas(periodo, area, reglas):
     """La suma de reclamos y felicitaciones del área, con sus topes (doc 3)."""
-    return ajuste_conductas(_conductas(periodo, area), periodo)
+    return ajuste_conductas(_conductas(periodo, area), periodo, reglas)
 
 
 def _dias_ausencia(periodo, area):
@@ -96,9 +97,33 @@ def _preferencia_meta(meta, area):
     return 2
 
 
+def _meta_elegida(metas, area, fecha):
+    """La meta que rige a la fecha, respetando la preferencia por responsable.
+
+    Primero se descartan las metas que aún no empezaron a regir (RF-007); si
+    ninguna queda, se usan todas para no dejar el área vacía. Entre las
+    vigentes manda la del responsable del área y, en empate, la más reciente.
+    """
+    vigentes = [
+        meta
+        for meta in metas
+        if meta.vigente_desde is None or fecha is None or meta.vigente_desde <= fecha
+    ] or metas
+    return min(
+        vigentes,
+        key=lambda meta: (
+            _preferencia_meta(meta, area),
+            -(meta.vigente_desde or date.min).toordinal(),
+            meta.pk,
+        ),
+    )
+
+
 def resumen_area(periodo, area):
     """El detalle de un área: indicadores, ponderado, semáforo y alertas."""
     fraccion = _fraccion(periodo, area)
+    reglas = vigencia.reglas(periodo)
+    corte = vigencia.corte(periodo)
     metas = list(
         MetaIndicador.objects.filter(periodo=periodo, area=area).select_related(
             "indicador", "funcionario"
@@ -108,13 +133,12 @@ def resumen_area(periodo, area):
     for meta in metas:
         por_indicador.setdefault(meta.indicador_id, []).append(meta)
     elegidas = [
-        min(grupo, key=lambda meta: (_preferencia_meta(meta, area), meta.pk))
-        for grupo in por_indicador.values()
+        _meta_elegida(grupo, area, corte) for grupo in por_indicador.values()
     ]
     filas = []
     for meta in elegidas:
         avance = _avance(periodo, area, meta.indicador, meta.funcionario)
-        porcentaje = calculos.porcentaje(avance, meta.meta, periodo.tope_item)
+        porcentaje = calculos.porcentaje(avance, meta.meta, reglas["tope_item"])
         filas.append(
             {
                 "indicador": meta.indicador,
@@ -125,15 +149,15 @@ def resumen_area(periodo, area):
                 "avance": avance,
                 "porcentaje": porcentaje,
                 "ponderado": calculos.ponderado(
-                    meta.ponderador, avance, meta.meta, periodo.tope_item
+                    meta.ponderador, avance, meta.meta, reglas["tope_item"]
                 ),
-                "bajo_umbral": porcentaje < periodo.umbral_minimo,
-                "en_tope": porcentaje >= periodo.tope_item,
+                "bajo_umbral": porcentaje < reglas["umbral_minimo"],
+                "en_tope": porcentaje >= reglas["tope_item"],
             }
         )
-    logrado = sum((fila["ponderado"] for fila in filas), Decimal("0"))
-    ajuste = _ajuste_conductas(periodo, area)
-    logrado += ajuste
+    logrado_items = sum((fila["ponderado"] for fila in filas), Decimal("0"))
+    ajuste = _ajuste_conductas(periodo, area, reglas)
+    logrado = logrado_items + ajuste
     suma_ponderadores = sum((fila["ponderador"] for fila in filas), Decimal("0"))
     esperado = suma_ponderadores * Decimal(str(fraccion))
     reclamos = len([c for c in _conductas(periodo, area) if c.tipo == "reclamo"])
@@ -143,19 +167,30 @@ def resumen_area(periodo, area):
     ultimo = registros.order_by("-fecha").values_list("fecha", flat=True).first()
     ingresos = registros.count()
     dias = periodo.dias_transcurridos() or 1
-    logrado_total = calculos.total_ponderado([logrado], periodo.tope_total)
+    logrado_total = calculos.total_ponderado([logrado], reglas["tope_total"])
     esperado_total = calculos.meta_al_dia(esperado, 1)
+    # RN-006: además de la bandera por ítem, el cumplimiento colectivo del área
+    # es el ponderado alcanzado sobre el peso total (sin el ajuste de conductas).
+    colectivo = (
+        (logrado_items / suma_ponderadores).quantize(Decimal("0.001"))
+        if suma_ponderadores
+        else Decimal("0")
+    )
     return {
         "area": area,
         "filas": filas,
         "logrado": logrado_total,
         "esperado": esperado_total,
         "relativo": calculos.relativo(logrado_total, esperado_total),
-        "semaforo": calculos.semaforo(logrado, esperado, periodo.umbral_ambar),
+        "semaforo": calculos.semaforo(
+            logrado, esperado, reglas["umbral_ambar"]
+        ),
+        "colectivo": colectivo,
+        "bajo_umbral_colectivo": colectivo < reglas["umbral_minimo"],
         "reclamos": reclamos,
         "felicitaciones": len([c for c in _conductas(periodo, area) if c.tipo == "felicitacion"]),
         "ajuste": ajuste,
-        "alerta_reclamos": reclamos > periodo.tope_reclamos,
+        "alerta_reclamos": reclamos > reglas["tope_reclamos"],
         # RN-001: la suma de ponderadores del área debe dar 100 %, salvo la
         # excepción configurada. No bloquea: advierte.
         "suma_ponderadores": suma_ponderadores,
@@ -172,12 +207,14 @@ def resumen_periodo(periodo, delegacion=None):
     """Todas las áreas del período (opcionalmente de una delegación) y totales."""
     if not periodo:
         return {"periodo": None, "areas": [], "totales": {}}
+    reglas = vigencia.reglas(periodo)
     areas = Area.objects.select_related("cargo", "responsable", "delegacion")
     if delegacion is not None:
         areas = areas.filter(delegacion=delegacion)
     resumen = [resumen_area(periodo, area) for area in areas.order_by("grupo", "nombre")]
     logrado = sum((fila["logrado"] for fila in resumen), Decimal("0"))
     esperado = sum((fila["esperado"] for fila in resumen), Decimal("0"))
+    relativo = calculos.relativo(logrado, esperado)
     promedio = logrado / len(resumen) if resumen else Decimal("0")
     promedio_esperado = esperado / len(resumen) if resumen else Decimal("0")
     return {
@@ -187,11 +224,44 @@ def resumen_periodo(periodo, delegacion=None):
         "totales": {
             "logrado": logrado,
             "esperado": esperado,
-            "relativo": calculos.relativo(logrado, esperado),
+            "relativo": relativo,
+            # RN-006: el umbral mínimo también se evalúa sobre el agregado.
+            "colectivo": relativo,
+            "bajo_umbral": relativo < reglas["umbral_minimo"],
+            "areas_bajo_umbral": len(
+                [fila for fila in resumen if fila["bajo_umbral_colectivo"]]
+            ),
             "promedio": promedio,
             "promedio_esperado": promedio_esperado,
-            "semaforo": calculos.semaforo(logrado, esperado, periodo.umbral_ambar),
+            "semaforo": calculos.semaforo(logrado, esperado, reglas["umbral_ambar"]),
         },
+    }
+
+
+def comparar_periodos(periodo, anterior=None):
+    """La brecha entre dos períodos cerrados (HU-22).
+
+    Sin `anterior` toma el período inmediatamente previo por fecha de inicio.
+    Devuelve las fotos de reglas y metas cambiadas, más el avance de cada uno.
+    """
+    if not periodo:
+        return None
+    if anterior is None:
+        anterior = (
+            Periodo.objects.filter(inicio__lt=periodo.inicio)
+            .order_by("-inicio")
+            .first()
+        )
+    if anterior is None:
+        return {"actual": periodo, "anterior": None, "cambios": {"reglas": [], "metas": []}}
+    actual_foto = periodo.snapshot_reglas or vigencia.congelar(periodo)
+    anterior_foto = anterior.snapshot_reglas or vigencia.congelar(anterior)
+    return {
+        "actual": periodo,
+        "anterior": anterior,
+        "cambios": vigencia.comparar(anterior_foto, actual_foto),
+        "resumen_actual": resumen_periodo(periodo)["totales"],
+        "resumen_anterior": resumen_periodo(anterior)["totales"],
     }
 
 
@@ -220,3 +290,36 @@ def resumen_por_cargo(periodo):
             fila["logrado"], fila["esperado"], periodo.umbral_ambar
         )
     return sorted(grupos.values(), key=lambda fila: fila["cargo"])
+
+
+def alimentar_indicador(compromiso):
+    """RF-020: aprobar un compromiso suma su gestión al indicador configurado.
+
+    El compromiso declara qué meta alimenta (`meta_indicador`). Al aprobarse la
+    evidencia se crea, una sola vez, el registro de gestión que el tablero
+    cuenta. El registro nace aprobado para que el `save()` no lo reevalúe.
+    """
+    meta = compromiso.meta_indicador
+    if meta is None or compromiso.responsable_id is None:
+        return None
+    # Un período cerrado conserva su foto: no se alimenta hasta reabrirlo.
+    if meta.periodo.esta_cerrado():
+        return None
+    existente = RegistroGestion.todos.filter(
+        compromiso=compromiso, indicador=meta.indicador
+    ).first()
+    if existente is not None:
+        return existente
+    hoy = timezone.localdate()
+    fecha = min(max(hoy, meta.periodo.inicio), meta.periodo.termino)
+    return RegistroGestion.objects.create(
+        fecha=fecha,
+        area=meta.area,
+        indicador=meta.indicador,
+        funcionario_id=compromiso.responsable_id,
+        cantidad=1,
+        detalle=f"Compromiso {compromiso.referencia}: {compromiso.titulo}",
+        estado="aprobada",
+        puntua=True,
+        compromiso=compromiso,
+    )

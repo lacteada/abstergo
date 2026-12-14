@@ -91,7 +91,6 @@ class CrearAtencion(LoginRequiredMixin, PermisoRequeridoMixin, View):
             # perfil no tiene una activa, cae al territorio del vecino.
             atencion.delegacion = activa(request) or request.user.delegacion or vecino.territorio
             atencion.save()
-            registrar(request, "crear", atencion, "Alta desde Crear Atención")
             messages.success(
                 request,
                 f"Atención {atencion.referencia} registrada para {vecino.nombre}.",

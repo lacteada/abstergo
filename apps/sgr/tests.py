@@ -234,7 +234,9 @@ def test_la_ausencia_descuenta_la_meta_al_dia():
 def test_el_reclamo_toma_el_valor_del_cargo():
     from apps.organizacion.models import Cargo
 
-    cargo = Cargo.objects.create(nombre="Apoyo Administrativo")
+    cargo = Cargo.objects.create(
+        nombre="Apoyo Administrativo", valor_reclamo=Decimal("-0.30")
+    )
     area = Area.objects.create(nombre="AP 1", grupo="apoyo-administrativo", cargo=cargo)
     reclamo = AjusteConducta.objects.create(area=area, tipo="reclamo")
     assert reclamo.valor == Decimal("-0.30")

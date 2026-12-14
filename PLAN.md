@@ -7,7 +7,7 @@ este documento no la repite, la enlaza.
 ## Big picture
 - Sistema de gestión para una organización chilena que hoy trabaja en Excel: atención ciudadana municipal.
 - Objetivo: reemplazar el Excel por una app web + Android, legible y amigable.
-- La app **no está hecha**: es un esqueleto parcial que cumple una fracción de los requisitos del usuario.
+- La web está construida y verificada; el cliente Android sigue pendiente.
 - Todo proyecto de este tipo tiene la misma forma: **esqueleto** (invariante) → **módulos** (variable) → **front** (presentación).
 - El esqueleto se cierra una vez con un agente; los módulos se paralelizan; el front consume el contrato.
 - Principio rector del código: **simplicidad primero** — la menor complejidad, POO con responsabilidad única, DRY (una sola fuente por regla) y documentación corta y fácil de dibujar. El detalle está en `AGENTS.md` §11.
@@ -21,12 +21,12 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - **RBAC centralizado**: roles como dato (`Rol.codigo`) + una matriz rol × permiso + un mixin o clase que la aplica. — **hecho** (`apps/common/permisos.py`; web y API la consultan). Desde 2026 suma una segunda matriz **cargo × módulo** (`Cargo`, `MATRIZ_CARGO`): el rol es el acceso y el cargo el puesto funcional, y el permiso se resuelve por unión. Cada rol se refleja además como `auth.Group` espejo (`apps/cuentas/grupos.py`).
 - **Validación en el borde**: validadores de campo + cruce en serializer/form + restricciones en la base. — **parcial** (serializers en la API; faltan restricciones en la base).
 - **Errores uniformes** 400/401/403/404/500. — **parcial** (páginas 403/404/500 propias; la API responde 400/401/403).
-- **Auditoría central** por señal o middleware. — **parcial y mal ubicada** (se llama desde las vistas).
+- **Auditoría central** por señal o middleware. — **hecho** (`apps/cumplimiento/senales.py`: usuario, IP, acción y valor anterior/nuevo; las lecturas y exportaciones siguen explícitas).
 - **Borrado lógico** con un solo significado. — **parcial** (front lógico, admin `DELETE`).
 - **Migraciones** versionadas + `makemigrations --check` en CI. — **hecho** (chequeo en `scripts/verificar.sh` y en CI).
 - **Seeding idempotente y no destructivo**. — **parcial** (`cargar_datos` resucita borrados).
 - **Listados**: paginación, filtro y búsqueda como base. — **hecho**.
-- **Verificación**: lint + tests + `check --deploy` en un script y en CI. — **parcial** (script y CI en verde con `ruff` y 131 pruebas; falta `check --deploy` en CI).
+- **Verificación**: lint + tests + `check --deploy` en un script y en CI. — **hecho** (`scripts/verificar.sh` corre `ruff`, `pytest`, accesibilidad y `check --deploy --fail-level ERROR`; CI ejecuta el mismo script).
 
 ## 2. Requisitos del usuario → estado
 - El hueco de raíz: no existe una lista de requisitos con estado. Eso es "no hay puntos claros de qué cubrir".
@@ -36,7 +36,7 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - R3 · Gestión de usuarios, roles, cargos, delegaciones, catálogos y vecinos — **hecho** (CRUD web y de API; los cargos salen del descriptor de funciones de las Delegaciones, versión 2026).
 - R4 · Flujo "crear atención" con historial del vecino — **parcial**.
 - R5 · Reemplazar el Excel: importación única, export y UX del funcionario — **parcial**.
-- R6 · Cumplimiento Ley 21.719 (ARCOP, consentimiento, retención, incidentes, auditoría) — **parcial** (modelos implementados; gestión solo por Admin).
+- R6 · Cumplimiento Ley 21.719 (ARCOP, consentimiento, retención, incidentes, auditoría) — **hecho** (gestión web de solicitudes y consentimientos, retención programada, incidentes por Admin y auditoría central; antivirus queda en infraestructura).
 - R7 · API para el cliente Android — **parcial** (API v1 con token, CRUD y recuperación; falta HTTPS).
 - R8 · Dashboard por rol — **hecho** (tableros dedicados: delegación, consola de período, ficha de funcionario; cola de verificación del verificador).
 - R9 · Seguridad de producción (HTTPS, rate limiting) — **parcial** (HSTS/cookies/rate limit opt-in con `PRODUCCION_SEGURA=1`; falta TLS efectivo).
@@ -274,6 +274,8 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
   mensaje lo incluye, así la fila creada queda a la vista. El tablero ofrece
   crear el primer compromiso desde la columna vacía. Verificado: alta de
   delegación termina en `/delegaciones/?q=DEL-01`.
+
+- **2026-12-14 · Cierre de parciales**: vigencia por fecha y snapshot de reglas (`apps/sgr/vigencia.py`), concurrencia con versión y bloqueo en el tubo, auditoría central por señales con valor anterior/nuevo, vínculo meta→compromiso que alimenta el indicador, ajustes configurables por cargo, cumplimiento colectivo del 80 %, CRUD web de ARCOP y consentimientos, retención de evidencias y auditoría de accesibilidad en `verificar.sh`. Resultado: **100/110 requisitos verificados y 10 declarados, sin parciales**; 230 pruebas y `scripts/verificar.sh` en verde. Evidencia: `docs/verification/cierre-requisitos-2026-12-14.md`.
 
 ## 11. Verificación
 - Cada ítem del esqueleto tiene estado (hecho / parcial / ausente).

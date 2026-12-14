@@ -2,9 +2,11 @@
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError as ErrorDeValidacion
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -101,6 +103,32 @@ class BaseViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         instance.eliminar()
+
+    def perform_create(self, serializer):
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError as error:
+            raise ErrorDeValidacion(
+                {"detail": "Otro usuario guardó un registro con los mismos datos."}
+            ) from error
+
+    def perform_update(self, serializer):
+        # Concurrencia optimista (RF-034): si el cliente manda la versión que
+        # leyó y ya cambió, se rechaza en vez de sobrescribir.
+        esperada = self.request.data.get("version")
+        actual = getattr(serializer.instance, "version", None)
+        if esperada is not None and actual is not None and str(esperada) != str(actual):
+            raise ErrorDeValidacion(
+                {"version": "Otro usuario modificó el registro; vuelve a consultarlo."}
+            )
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError as error:
+            raise ErrorDeValidacion(
+                {"detail": "Otro usuario guardó el mismo cambio antes que tú."}
+            ) from error
 
 
 class RolViewSet(BaseViewSet):
@@ -282,34 +310,39 @@ class TareaTuboViewSet(BaseViewSet):
     def review(self, request, pk=None):
         if not puede(request.user, "validation", escritura=True):
             return Response({"detail": "Solo el verificador revisa evidencias."}, status=403)
-        tarea = self.get_object()
-        if tarea.estado != "por_verificar":
-            return Response(
-                {"detail": "El compromiso no está pendiente de verificación."},
-                status=400,
-            )
         serializer = VerificacionCompromisoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         decision = serializer.validated_data["decision"]
         observacion = serializer.validated_data.get("observation") or ""
-        evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
-        if not evidencias.exists():
-            evidencias = tarea.evidencias.all()
-        for evidencia in evidencias:
-            validacion = Validacion(
-                evidencia=evidencia,
-                verificador=request.user,
-                decision=decision,
-                observacion=observacion,
-            )
-            try:
-                validacion.full_clean()
-            except ValidationError:
+        # Bloqueo del compromiso: dos verificadores simultáneos no aprueban dos
+        # veces el mismo cierre (RF-034/CA-08).
+        with transaction.atomic():
+            tarea = self.get_queryset().select_for_update().filter(pk=pk).first()
+            if tarea is None:
+                return Response({"detail": "No encontrado."}, status=404)
+            if tarea.estado != "por_verificar":
                 return Response(
-                    {"detail": ("Quien registra no puede validar su propia evidencia.")},
-                    status=403,
+                    {"detail": "El compromiso no está pendiente de verificación."},
+                    status=400,
                 )
-            validacion.save()
+            evidencias = tarea.evidencias.exclude(estado_revision="aprobada")
+            if not evidencias.exists():
+                evidencias = tarea.evidencias.all()
+            for evidencia in evidencias:
+                validacion = Validacion(
+                    evidencia=evidencia,
+                    verificador=request.user,
+                    decision=decision,
+                    observacion=observacion,
+                )
+                try:
+                    validacion.full_clean()
+                except ValidationError:
+                    return Response(
+                        {"detail": ("Quien registra no puede validar su propia evidencia.")},
+                        status=403,
+                    )
+                validacion.save()
         tarea.refresh_from_db()
         return Response(TareaTuboSerializer(tarea).data)
 

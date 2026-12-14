@@ -48,6 +48,18 @@ MANTENEDORES = [
     ("Indicadores", "sgr:indicadores", "sgr", "sgr_indicadores"),
     ("Metas SGR", "sgr:metas", "sgr", "sgr_metas"),
     ("Metas de delegación", "catalogos:metas", "goals", "metas"),
+    (
+        "Solicitudes del titular",
+        "cumplimiento:solicitudes",
+        "compliance",
+        "cumplimiento_solicitudes",
+    ),
+    (
+        "Consentimientos",
+        "cumplimiento:consentimientos",
+        "compliance",
+        "cumplimiento_consentimientos",
+    ),
 ]
 
 GRUPOS = [

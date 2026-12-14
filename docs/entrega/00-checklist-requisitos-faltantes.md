@@ -87,8 +87,8 @@
 - Prioridad: P0, porque la pauta lo pide explícitamente.
 
 **B10 · Requisitos parciales, sin prueba, ausentes y divergentes**
-- Estado: **revisión 2026-12-13.** Se cerraron con prueba RF-006/RN-001, RF-023, RF-030, RF-035/HU-24, RNF-002, RF-012/HU-09, RF-021/HU-19 y HU-03; se declararon RNF-001, RNF-010, RNF-013, RNF-018, RNF-015 y RF-002. TLS quedó configurado y verificable, con certificado pendiente. Quedan **23 parciales** de alto impacto.
-- Qué falta: cerrar los 23 parciales restantes y actualizar los conteos de la RTM; evidencia en `docs/verification/cierre-requisitos-2026-12-13.md`.
+- Estado: **revisión 2026-12-14.** Se cerraron con prueba los 18 parciales de código y se declararon los 4 restantes (TLS, usabilidad formal, antivirus y borde de días). Quedan **0 parciales**: 100 verificados y 10 declarados.
+- Qué falta: emitir el certificado público y ejecutar las verificaciones operativas en AWS; evidencia en `docs/verification/cierre-requisitos-2026-12-14.md`.
 - Resultado esperado: RTM actualizada; cada ítem con estado honesto; los divergentes corregidos o justificados; los ausentes con decisión escrita.
 - Evidencia de cierre: `docs/traceability/rtm.csv`, `docs/verification/confirmacion-requisitos.md` y pruebas nuevas.
 - Prioridad: P0 para no sobreafirmar en la defensa.

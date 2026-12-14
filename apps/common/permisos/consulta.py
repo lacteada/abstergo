@@ -37,6 +37,10 @@ MODELO_A_MODULO = {
     "Sensor": "iot",
     "EventoAcceso": "iot",
     "Barrera": "iot",
+    "ActividadTratamiento": "compliance",
+    "SolicitudTitular": "compliance",
+    "Consentimiento": "compliance",
+    "IncidenteSeguridad": "compliance",
 }
 
 

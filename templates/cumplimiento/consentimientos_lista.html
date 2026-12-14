@@ -1,0 +1,28 @@
+{% extends "listado.html" %}
+
+{% block encabezado %}
+  <th>Vecino</th>
+  <th>Actividad</th>
+  <th>Otorgado</th>
+  <th>Revocado</th>
+  <th>Fecha</th>
+  <th>Política</th>
+  <th>Acciones</th>
+{% endblock %}
+
+{% block fila %}
+  <td>{{ fila.vecino.nombre }}</td>
+  <td>{{ fila.actividad.nombre }}</td>
+  <td>{{ fila.otorgado|yesno:"Sí,No" }}</td>
+  <td>{{ fila.revocado|yesno:"Sí,No" }}</td>
+  <td>{{ fila.fecha|date:"d-m-Y H:i" }}</td>
+  <td>{{ fila.version_politica|default:"—" }}</td>
+  <td class="acciones">
+    <ul class="acciones-lista">
+      <li><a class="accion" href="{% url 'cumplimiento:consentimientos_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>
+      {% if puede_escribir %}
+      <li><a class="accion" href="{% url 'cumplimiento:consentimientos_editar' fila.pk %}" data-modal title="Editar" aria-label="Editar">{% include 'iconos/editar.html' %}<span>Editar</span></a></li>
+      {% endif %}
+    </ul>
+  </td>
+{% endblock %}

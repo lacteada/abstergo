@@ -11,15 +11,13 @@ from decimal import Decimal
 MAX_REGISTROS_DIA = 7
 
 # Doc 1, reglas 7 y 8: valor de cada reclamo y de cada felicitación. El período
-# puede sobrescribir estos valores y sus topes.
+# manda; sin período, el cargo puede declarar su propio valor (RN-011). Ya no
+# hay un −0,30 fijo para Apoyo Administrativo: vive en `Cargo.valor_reclamo`.
 VALOR_RECLAMO = Decimal("-0.2")
 VALOR_FELICITACION = Decimal("0.1")
 MAX_FELICITACIONES = 3
 MAX_RECLAMOS = 2
 TOPE_AJUSTE = Decimal("0.30")
-
-# Algunos cargos rebajan más el reclamo (doc 3: −0.3 en Apoyo Administrativo).
-VALORES_RECLAMO_POR_CARGO = {"apoyo-administrativo": Decimal("-0.3")}
 
 # RN-017: plazos objetivo del caso social, en días entre hitos (inferidos de la
 # planilla; parámetros, no valores fijos).
@@ -54,30 +52,49 @@ def excede_tope_diario(ingresados, extra=1, tope=MAX_REGISTROS_DIA):
     return ingresados + extra > tope
 
 
-def valor_conducta(tipo, cargo=None, periodo=None):
+def valor_conducta(tipo, cargo=None, periodo=None, fecha=None):
     """El valor por defecto de un reclamo o una felicitación.
 
-    El período manda si lo trae: así los topes y valores se configuran por
-    trimestre y no quedan fijos en el código. Sin período se usan los valores
-    históricos (el reclamo varía por cargo).
+    El período manda si lo trae o si la fecha cae dentro de uno; así topes y
+    valores se configuran por trimestre. Si no hay período, el cargo puede
+    declarar su propio valor de reclamo (RN-011) y, si tampoco, se usa el
+    histórico −0,20.
     """
+    if periodo is None and fecha is not None:
+        from apps.sgr.models import Periodo
+
+        periodo = Periodo.objects.filter(
+            inicio__lte=fecha, termino__gte=fecha
+        ).first()
     if periodo is not None:
         return periodo.valor_reclamo if tipo == "reclamo" else periodo.valor_felicitacion
-    if tipo == "reclamo":
-        return VALORES_RECLAMO_POR_CARGO.get(cargo, VALOR_RECLAMO)
-    return VALOR_FELICITACION
+    if tipo == "reclamo" and cargo is not None:
+        declarado = getattr(cargo, "valor_reclamo", None)
+        if declarado is not None:
+            return declarado
+    return VALOR_RECLAMO if tipo == "reclamo" else VALOR_FELICITACION
 
 
-def ajuste_conductas(conductas, periodo=None):
+def _regla(reglas, campo, periodo, defecto):
+    """Lee una regla de la foto congelada, del período o del histórico."""
+    if reglas is not None and campo in reglas:
+        return reglas[campo]
+    return getattr(periodo, campo, defecto)
+
+
+def ajuste_conductas(conductas, periodo=None, reglas=None):
     """La suma neta de reclamos y felicitaciones de un área en el período.
 
     Cada tipo se corta en su tope (cuántos cuentan) y el total se recorta en el
     tope de ajuste del período, en valor absoluto. Una sola fuente para el
-    tablero y la ficha.
+    tablero y la ficha. `reglas` permite usar la foto congelada de un período
+    cerrado (RF-038).
     """
-    tope_felicitaciones = getattr(periodo, "tope_felicitaciones", MAX_FELICITACIONES)
-    tope_reclamos = getattr(periodo, "tope_reclamos", MAX_RECLAMOS)
-    tope = getattr(periodo, "tope_ajuste", TOPE_AJUSTE)
+    tope_felicitaciones = _regla(
+        reglas, "tope_felicitaciones", periodo, MAX_FELICITACIONES
+    )
+    tope_reclamos = _regla(reglas, "tope_reclamos", periodo, MAX_RECLAMOS)
+    tope = _regla(reglas, "tope_ajuste", periodo, TOPE_AJUSTE)
 
     felicitaciones = sorted(
         (c.valor for c in conductas if c.tipo == "felicitacion"), reverse=True
