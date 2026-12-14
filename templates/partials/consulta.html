@@ -6,7 +6,7 @@ Campos de la ficha de consulta. Los arma `ConsultaBase` a partir de
   {% for etiqueta, valor in campos %}
     <div class="detalle-item">
       <dt>{{ etiqueta }}</dt>
-      <dd>{{ valor|default:"—" }}</dd>
+      <dd>{{ valor|default:"" }}</dd>
     </div>
   {% endfor %}
 </dl>

@@ -32,8 +32,8 @@
     {% endif %}
 
     <p class="subtitulo">
-      Actividad reciente: último ingreso {{ resumen.ultimo_ingreso|default:"—" }},
-      días sin ingreso {{ resumen.dias_sin_ingreso|default:"—" }},
+      Actividad reciente: último ingreso {{ resumen.ultimo_ingreso|default:"" }},
+      días sin ingreso {{ resumen.dias_sin_ingreso|default:"" }},
       registros {{ resumen.ingresos }}, promedio diario {{ resumen.promedio_diario }}.
     </p>
 

@@ -41,8 +41,8 @@
           <tr>
             <td>{{ tarea.referencia }}</td>
             <td>{{ tarea.titulo }}</td>
-            <td>{{ tarea.delegacion|default:"—" }}</td>
-            <td>{{ tarea.responsable.get_full_name|default:"—" }}</td>
+            <td>{{ tarea.delegacion|default:"" }}</td>
+            <td>{{ tarea.responsable.get_full_name|default:"" }}</td>
             <td>{{ tarea.evidencias.all|length }}</td>
             <td class="acciones">
               <ul class="acciones-lista">

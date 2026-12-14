@@ -17,7 +17,7 @@
   <td>{{ fila.fecha|date:"d-m-Y" }}</td>
   <td>{{ fila.area }}</td>
   <td>{{ fila.indicador }}</td>
-  <td>{{ fila.vecino|default:"—" }}</td>
+  <td>{{ fila.vecino|default:"" }}</td>
   <td>{{ fila.cantidad }}</td>
   <td>{% if fila.puntua %}Sí{% else %}<span title="{{ fila.motivo_no_puntua }}">No</span>{% endif %}</td>
   <td>{{ fila.get_estado_display }}</td>

@@ -12,7 +12,7 @@
 {% block fila %}
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.evidencia.referencia }}</td>
-  <td>{{ fila.verificador|default:"—" }}</td>
+  <td>{{ fila.verificador|default:"" }}</td>
   <td>{{ fila.get_decision_display }}</td>
   <td>{{ fila.fecha|date:"d-m-Y H:i" }}</td>
   <td class="acciones">

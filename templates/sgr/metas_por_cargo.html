@@ -142,7 +142,7 @@
             <tbody>
               <tr>
                 <td>{{ area_actual.nombre }}</td>
-                <td>{{ area_actual.responsable|default:"—" }}</td>
+                <td>{{ area_actual.responsable|default:"" }}</td>
                 <td>{{ matriz.objetivo_cliente|floatformat:3 }}</td>
                 <td>{{ periodo.umbral_ambar }}</td>
                 <td>{{ matriz.total_cliente|floatformat:3 }}</td>
@@ -151,8 +151,8 @@
                     {{ matriz.semaforo_cliente }}
                   </span>
                 </td>
-                <td>{{ matriz.ultimo_ingreso|default:"—" }}</td>
-                <td>{{ matriz.dias_sin_ingreso|default:"—" }}</td>
+                <td>{{ matriz.ultimo_ingreso|default:"" }}</td>
+                <td>{{ matriz.dias_sin_ingreso|default:"" }}</td>
                 <td>{{ matriz.ingresos }}</td>
                 <td>{{ matriz.promedio_diario }}</td>
                 <td>{{ matriz.ausencias.licencia }}</td>
@@ -184,9 +184,9 @@
                   <td>{{ registro.fecha }}</td>
                   <td>{{ registro.indicador.nombre }}</td>
                   <td>
-                    {% if registro.detalle %}{{ registro.detalle }}{% elif registro.accion %}{{ registro.accion }}{% else %}—{% endif %}
+                    {% if registro.detalle %}{{ registro.detalle }}{% elif registro.accion %}{{ registro.accion }}{% endif %}
                   </td>
-                  <td>{{ registro.contacto_nombre|default:"—" }}</td>
+                  <td>{{ registro.contacto_nombre|default:"" }}</td>
                   <td>{{ registro.get_estado_display }}</td>
                 </tr>
               {% empty %}
@@ -219,7 +219,7 @@
               {% for fila in resumen_delegacion %}
                 <tr>
                   <td>{{ fila.area.nombre }}</td>
-                  <td>{{ fila.area.responsable|default:"—" }}</td>
+                  <td>{{ fila.area.responsable|default:"" }}</td>
                   <td>{{ fila.matriz.objetivo_cliente|floatformat:3 }}</td>
                   <td>{{ periodo.umbral_ambar }}</td>
                   <td>{{ fila.matriz.total_cliente|floatformat:3 }}</td>
@@ -228,8 +228,8 @@
                       {{ fila.matriz.semaforo_cliente }}
                     </span>
                   </td>
-                  <td>{{ fila.matriz.ultimo_ingreso|default:"—" }}</td>
-                  <td>{{ fila.matriz.dias_sin_ingreso|default:"—" }}</td>
+                  <td>{{ fila.matriz.ultimo_ingreso|default:"" }}</td>
+                  <td>{{ fila.matriz.dias_sin_ingreso|default:"" }}</td>
                   <td>{{ fila.matriz.ingresos }}</td>
                   <td>{{ fila.matriz.promedio_diario }}</td>
                 </tr>

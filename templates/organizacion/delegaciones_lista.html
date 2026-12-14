@@ -15,7 +15,7 @@
   <td>{{ fila.nombre }}</td>
   <td>{{ fila.direccion }}</td>
   <td>{{ fila.comuna }}</td>
-  <td>{{ fila.responsable|default:"—" }}</td>
+  <td>{{ fila.responsable|default:"" }}</td>
   <td><span class="estado {{ fila.estado }}">{{ fila.get_estado_display }}</span></td>
   <td class="acciones">
     <ul class="acciones-lista">

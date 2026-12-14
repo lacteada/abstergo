@@ -44,7 +44,7 @@
             <tr>
               <td>{{ atencion.fecha|date:"d-m-Y H:i" }}</td>
               <td>{{ atencion.tipo_atencion }}</td>
-              <td>{{ atencion.sub_atencion|default:"—" }}</td>
+              <td>{{ atencion.sub_atencion|default:"" }}</td>
               <td>{{ atencion.detalle|default:atencion.motivo }}</td>
               <td>{{ atencion.funcionario }}</td>
               <td><span class="estado">{{ atencion.get_estado_display }}</span></td>
@@ -86,7 +86,7 @@
             <tr>
               <td>{{ llamada.referencia }}</td>
               <td>{{ llamada.motivo }}</td>
-              <td>{{ llamada.fecha_programada|default:"—" }}</td>
+              <td>{{ llamada.fecha_programada|default:"" }}</td>
               <td><span class="estado">{{ llamada.get_estado_display }}</span></td>
               <td>{{ llamada.atencion.referencia }}</td>
             </tr>

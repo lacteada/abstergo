@@ -11,8 +11,8 @@
 
 {% block fila %}
   <td>{{ fila.referencia }}</td>
-  <td>{{ fila.compromiso.referencia|default:"—" }}</td>
-  <td>{{ fila.autor|default:"—" }}</td>
+  <td>{{ fila.compromiso.referencia|default:"" }}</td>
+  <td>{{ fila.autor|default:"" }}</td>
   <td><span class="estado {{ fila.estado_revision }}">{{ fila.get_estado_revision_display }}</span></td>
   <td>{{ fila.fecha|date:"d-m-Y H:i" }}</td>
   <td class="acciones">

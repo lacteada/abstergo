@@ -14,8 +14,8 @@
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.nombre }}</td>
   <td>{{ fila.get_grupo_display }}</td>
-  <td>{{ fila.cargo|default:"—" }}</td>
-  <td>{{ fila.responsable|default:"—" }}</td>
+  <td>{{ fila.cargo|default:"" }}</td>
+  <td>{{ fila.responsable|default:"" }}</td>
   <td><span class="estado {{ fila.estado }}">{{ fila.get_estado_display }}</span></td>
   <td class="acciones">
     <ul class="acciones-lista">

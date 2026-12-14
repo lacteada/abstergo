@@ -14,7 +14,7 @@
 {% block fila %}
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.area }}</td>
-  <td>{{ fila.periodo|default:"—" }}</td>
+  <td>{{ fila.periodo|default:"" }}</td>
   <td>{{ fila.get_tipo_display }}</td>
   <td>{{ fila.desde|date:"d-m-Y" }}</td>
   <td>{{ fila.hasta|date:"d-m-Y" }}</td>

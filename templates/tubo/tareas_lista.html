@@ -19,10 +19,10 @@
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.titulo }}</td>
   <td><span class="estado {{ fila.estado }}">{{ fila.get_estado_display }}</span></td>
-  <td>{{ fila.delegacion|default:"—" }}</td>
-  <td>{{ fila.responsable|default:"—" }}</td>
-  <td>{{ fila.fecha_compromiso|date:"d-m-Y"|default:"—" }}</td>
-  <td>{{ fila.ultima_nota|default:"—" }}</td>
+  <td>{{ fila.delegacion|default:"" }}</td>
+  <td>{{ fila.responsable|default:"" }}</td>
+  <td>{{ fila.fecha_compromiso|date:"d-m-Y"|default:"" }}</td>
+  <td>{{ fila.ultima_nota|default:"" }}</td>
   <td class="acciones">
     <ul class="acciones-lista">
       <li><a class="accion" href="{% url 'tubo:tareas_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>

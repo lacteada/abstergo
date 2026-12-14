@@ -11,7 +11,7 @@
 {% block fila %}
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.nombre }}</td>
-  <td>{{ fila.delegacion|default:"—" }}</td>
+  <td>{{ fila.delegacion|default:"" }}</td>
   <td><span class="estado {{ fila.estado }}">{{ fila.get_estado_display }}</span></td>
   <td class="acciones">
     <ul class="acciones-lista">

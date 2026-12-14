@@ -41,9 +41,9 @@
     <h2>Ficha de empleado</h2>
     <ul class="panel-lista">
       <li><span>Correo</span><span>{{ ficha.usuario.email }}</span></li>
-      <li><span>Rol</span><span>{{ ficha.usuario.rol|default:"—" }}</span></li>
-      <li><span>Cargo</span><span>{{ ficha.usuario.cargo|default:"—" }}</span></li>
-      <li><span>Delegación</span><span>{{ ficha.usuario.delegacion|default:"—" }}</span></li>
+      <li><span>Rol</span><span>{{ ficha.usuario.rol|default:"" }}</span></li>
+      <li><span>Cargo</span><span>{{ ficha.usuario.cargo|default:"" }}</span></li>
+      <li><span>Delegación</span><span>{{ ficha.usuario.delegacion|default:"" }}</span></li>
     </ul>
     {% if ficha.areas %}
       <p class="subtitulo">Áreas a cargo:</p>

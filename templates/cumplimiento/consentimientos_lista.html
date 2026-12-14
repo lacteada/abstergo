@@ -16,7 +16,7 @@
   <td>{{ fila.otorgado|yesno:"Sí,No" }}</td>
   <td>{{ fila.revocado|yesno:"Sí,No" }}</td>
   <td>{{ fila.fecha|date:"d-m-Y H:i" }}</td>
-  <td>{{ fila.version_politica|default:"—" }}</td>
+  <td>{{ fila.version_politica|default:"" }}</td>
   <td class="acciones">
     <ul class="acciones-lista">
       <li><a class="accion" href="{% url 'cumplimiento:consentimientos_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>

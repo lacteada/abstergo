@@ -14,10 +14,10 @@
 {% block fila %}
   <td>{{ fila.referencia }}</td>
   <td>{{ fila.nombre }}</td>
-  <td>{{ fila.territorio|default:"—" }}</td>
-  <td>{{ fila.get_tipo_display|default:"—" }}</td>
+  <td>{{ fila.territorio|default:"" }}</td>
+  <td>{{ fila.get_tipo_display|default:"" }}</td>
   <td>{{ fila.get_situacion_display }}</td>
-  <td>{{ fila.socios_activos|default:"—" }}</td>
+  <td>{{ fila.socios_activos|default:"" }}</td>
   <td><span class="estado {{ fila.estado }}">{{ fila.get_estado_display }}</span></td>
   <td class="acciones">
     <ul class="acciones-lista">
