@@ -12,7 +12,7 @@
 
   <div class="cabecera">
     <h1 class="titulo">{{ titulo }}</h1>
-    {% if tareas %}
+    {% if tareas and puede_verificar %}
       <a class="btn-muni" href="{% url 'tubo:tareas_verificar' tareas.0.pk %}">
         Revisar la siguiente
       </a>
@@ -23,6 +23,13 @@
     Compromisos cerrados que esperan tu revisión. Al aprobar, quedan realizados;
     al pedir corrección, vuelven a «En proceso» con el responsable.
   </p>
+
+  {% if not puede_verificar %}
+    <p class="aviso">
+      Tu rol puede revisar la cola, pero la decisión de verificación la registra
+      el rol verificador.
+    </p>
+  {% endif %}
 
   <div class="tabla-envoltura">
     <table class="tabla">
@@ -46,12 +53,14 @@
             <td>{{ tarea.evidencias.all|length }}</td>
             <td class="acciones">
               <ul class="acciones-lista">
-                <li>
-                  <a class="accion" href="{% url 'tubo:tareas_verificar' tarea.pk %}"
-                     title="Verificar" aria-label="Verificar">
-                    {% include 'iconos/ver.html' %}<span>Verificar</span>
-                  </a>
-                </li>
+                {% if puede_verificar %}
+                  <li>
+                    <a class="accion" href="{% url 'tubo:tareas_verificar' tarea.pk %}"
+                       title="Verificar" aria-label="Verificar">
+                      {% include 'iconos/ver.html' %}<span>Verificar</span>
+                    </a>
+                  </li>
+                {% endif %}
                 <li>
                   <a class="accion" href="{% url 'tubo:tareas_consultar' tarea.pk %}"
                      data-modal title="Consultar" aria-label="Consultar">

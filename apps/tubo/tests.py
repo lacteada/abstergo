@@ -312,6 +312,41 @@ def test_el_verificador_no_verifica_una_tarea_fuera_de_cola(cliente, crear_usuar
     assert Validacion.objects.count() == 0
 
 
+def test_la_cola_no_ofrece_verificar_a_quien_solo_lee(cliente, crear_usuario, centro):
+    """Coordinador ve la cola, pero la decisión es del verificador."""
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    coordinador = crear_usuario("coor@test.cl", codigo="coordinador", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Cierre por revisar",
+        delegacion=centro,
+        estado="por_verificar",
+        responsable=funcionario,
+    )
+    cliente.force_login(coordinador)
+
+    contenido = cliente.get(reverse("tubo:por_verificar")).content.decode()
+
+    assert tarea.referencia in contenido
+    assert "Revisar la siguiente" not in contenido
+    assert reverse("tubo:tareas_verificar", args=[tarea.pk]) not in contenido
+
+
+def test_el_verificador_ve_la_accion_verificar_en_la_cola(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Cierre por revisar",
+        delegacion=centro,
+        estado="por_verificar",
+        responsable=funcionario,
+    )
+    cliente.force_login(verificador)
+
+    contenido = cliente.get(reverse("tubo:por_verificar")).content.decode()
+
+    assert reverse("tubo:tareas_verificar", args=[tarea.pk]) in contenido
+
+
 def test_el_tablero_usa_el_lenguaje_del_cliente(cliente, crear_usuario, centro):
     usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
     cliente.force_login(usuario)
