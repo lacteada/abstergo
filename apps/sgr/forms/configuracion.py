@@ -2,10 +2,28 @@
 
 from decimal import Decimal
 
+from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.common.forms import FormularioCRUD
 from apps.sgr.models import Area, Indicador, MetaIndicador, Periodo
+
+
+class PonderadorPorcentaje(forms.DecimalField):
+    """Se escribe 25 para 25 % y en la base queda 0,25."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("max_digits", 6)
+        kwargs.setdefault("decimal_places", 3)
+        super().__init__(*args, **kwargs)
+
+    def to_python(self, value):
+        valor = super().to_python(value)
+        if valor is None:
+            return valor
+        if valor < 0 or valor > 100:
+            raise ValidationError("El ponderador debe estar entre 0 y 100 %.")
+        return (valor / 100).quantize(Decimal("0.001"))
 
 
 class PeriodoForm(FormularioCRUD):
@@ -39,6 +57,20 @@ class PeriodoForm(FormularioCRUD):
             "estado",
         )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["dias"].disabled = True
+        self.fields["dias"].required = False
+        self.fields["dias"].help_text = "Se calcula con la fecha de inicio y de término."
+
+    def clean(self):
+        datos = super().clean()
+        inicio = datos.get("inicio")
+        termino = datos.get("termino")
+        if inicio and termino:
+            datos["dias"] = (termino - inicio).days + 1
+        return datos
+
 
 class AreaForm(FormularioCRUD):
     campo_delegacion = "delegacion"
@@ -71,6 +103,11 @@ class IndicadorForm(FormularioCRUD):
 
 
 class MetaIndicadorForm(FormularioCRUD):
+    ponderador = PonderadorPorcentaje(
+        label="Ponderador (%)",
+        help_text="Escribe 25 para 25 %. La suma del área debe dar 100 %.",
+    )
+
     filas = (
         ("periodo", "area"),
         ("indicador", "funcionario"),
@@ -89,6 +126,11 @@ class MetaIndicadorForm(FormularioCRUD):
             "funcionario",
             "vigente_desde",
         )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["ponderador"] = (self.instance.ponderador * 100).normalize()
 
     def clean(self):
         datos = super().clean()
@@ -114,7 +156,7 @@ class MetaIndicadorForm(FormularioCRUD):
                     {
                         "ponderador": (
                             "La suma de ponderadores del área no puede superar "
-                            f"100 % (quedaría {total:.3f})."
+                            f"100 % (quedaría {total * 100:.1f} %)."
                         )
                     }
                 )

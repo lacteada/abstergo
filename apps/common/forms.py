@@ -91,12 +91,12 @@ class FormularioCRUD(forms.ModelForm):
             if isinstance(campo, forms.ModelChoiceField):
                 buscable = isinstance(campo.widget, (SelectBuscable, SelectorPersona))
                 if hasattr(campo, "empty_label"):
-                    campo.empty_label = "—" if buscable else "— Selecciona —"
+                    campo.empty_label = "" if buscable else "Selecciona…"
                 continue
             if isinstance(campo, forms.ChoiceField):
                 opciones = list(campo.choices)
                 if opciones and opciones[0][0] in ("", None):
-                    opciones[0] = ("", "— Selecciona —")
+                    opciones[0] = ("", "Selecciona…")
                     campo.choices = opciones
 
     def add_error(self, field, error):

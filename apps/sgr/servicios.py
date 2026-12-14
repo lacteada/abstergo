@@ -145,6 +145,9 @@ def resumen_area(periodo, area):
                 "meta_registro": meta,
                 "funcionario": meta.funcionario,
                 "ponderador": meta.ponderador,
+                "ponderador_porcentaje": (
+                    meta.ponderador * 100
+                ).quantize(Decimal("0.001")).normalize(),
                 "meta": meta.meta,
                 "avance": avance,
                 "porcentaje": porcentaje,

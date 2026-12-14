@@ -245,8 +245,8 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
 }
 .auth-logo {
-  display: inline-block; width: 52px; height: 52px; border-radius: 10px;
-  background: var(--muni-base); margin-bottom: 14px;
+  display: block; width: 72px; height: 72px; margin: 0 auto 14px;
+  object-fit: contain;
 }
 .auth-titulo { margin: 0; font-size: 20px; }
 .auth-subtitulo { margin: 4px 0 22px; color: #5f6672; font-size: 13px; }

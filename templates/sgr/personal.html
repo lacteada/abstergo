@@ -57,7 +57,7 @@
                 {% if fila.bajo_umbral %}<span class="estado rojo">bajo umbral</span>{% endif %}
                 {% if fila.en_tope %}<span class="estado naranja">en tope</span>{% endif %}
               </td>
-              <td>{{ fila.ponderador }}</td>
+              <td>{{ fila.ponderador_porcentaje }} %</td>
               <td>{{ fila.meta }}</td>
               <td>{{ fila.avance }}</td>
               <td>{{ fila.porcentaje|floatformat:3 }}</td>

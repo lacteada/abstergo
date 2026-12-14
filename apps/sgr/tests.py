@@ -601,7 +601,7 @@ def test_la_ponderacion_no_supera_el_100():
             "periodo": periodo.pk,
             "area": area.pk,
             "indicador": dos.pk,
-            "ponderador": "0.600",
+            "ponderador": "60",
             "meta": "10",
         }
     )

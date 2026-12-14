@@ -22,7 +22,7 @@
   function aplicar(sub, patron) {
     const previo = sub.value;
     sub.innerHTML = "";
-    sub.appendChild(nuevaOpcion("", "---------"));
+    sub.appendChild(nuevaOpcion("", "Selecciona…"));
     (sub._todas || []).forEach(function (opcion) {
       if (!opcion.value) return;
       if (patron && opcion.tipo !== patron) return;

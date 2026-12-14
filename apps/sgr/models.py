@@ -346,6 +346,11 @@ class MetaIndicador(ConReferencia, BorradoLogico):
     def __str__(self):
         return f"{self.area} · {self.indicador}"
 
+    @property
+    def ponderador_porcentaje(self):
+        """El ponderador como porcentaje: 0,25 se muestra 25."""
+        return (self.ponderador * 100).quantize(Decimal("0.001")).normalize()
+
     def clean(self):
         # RN-013/RF-038: un período cerrado conserva sus metas y reglas. Para
         # cambiarlas hay que reabrirlo, que deja rastro en la auditoría.
