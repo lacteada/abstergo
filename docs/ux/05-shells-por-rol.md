@@ -3,6 +3,7 @@
 - Fecha: 2026-12-13.
 - Fuente: `docs/source/material/Copia INACAP 3ER COMPAÑIAS MATRIZ SGR TRIMESTRE 2026 REV.xlsx`.
 - Regla: la interfaz usa los nombres de las hojas y columnas del Excel; no se inventa un vocabulario paralelo.
+- **Retirado el 2026-12-14.** El paquete `apps/common/shells/` se eliminó: repetía el mismo diccionario cinco veces y solo renombraba ocho textos. El vocabulario del Excel se conserva en `apps/common/lenguaje.py`, `apps/common/menu.py` y las vistas, en caja normal. Este documento queda como referencia histórica.
 
 ## 1. Hoja por rol y cargo
 

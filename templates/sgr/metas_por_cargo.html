@@ -15,8 +15,8 @@
         {% endfor %}
       </select>
     </form>
-    <a class="boton" href="{% url 'tubo:tablero' %}">Tubo de trabajo</a>
-    <a class="boton" href="{% url 'sgr:tablero' %}">Resumen SGR</a>
+    <a class="btn-muni-v2" href="{% url 'tubo:tablero' %}">Tubo de trabajo</a>
+    <a class="btn-muni-v2" href="{% url 'sgr:tablero' %}">Resumen SGR</a>
   </div>
 
   {% if periodo %}
@@ -58,14 +58,14 @@
       {% endif %}
 
       <p>
-        <a class="boton"
+        <a class="btn-muni-v2"
            href="?periodo={{ periodo.pk }}&cargo={{ cargo_actual.cargo|urlencode }}&area={{ area_actual.pk }}&exportar=1">
           Exportar Excel
         </a>
       </p>
 
       <section class="panel-caja">
-        <h2>PONDERACION Y COMISIONES</h2>
+        <h2>Ponderación y comisiones</h2>
         <p class="subtitulo">
           Vista cliente: sin tope por ítem ni tope total. El tablero interno aplica los topes del período.
         </p>
@@ -73,12 +73,12 @@
           <table class="tabla">
             <thead>
               <tr>
-                <th>ITEM</th>
-                <th>PONDERADOR</th>
-                <th>META TRIMESTRE</th>
-                <th>AVANCE ACTUAL META</th>
-                <th>% DE CUMPLIMIENTO MAX 150%</th>
-                <th>CUMPLIMIENTO PONDERADO</th>
+                <th>Ítem</th>
+                <th>Ponderador</th>
+                <th>Meta trimestre</th>
+                <th>Avance actual meta</th>
+                <th>% de cumplimiento máx. 150%</th>
+                <th>Cumplimiento ponderado</th>
               </tr>
             </thead>
             <tbody>
@@ -101,15 +101,15 @@
             </tbody>
             <tfoot>
               <tr>
-                <th colspan="5">CUMPLIMIENTO TOTAL PONDERADO</th>
+                <th colspan="5">Cumplimiento total ponderado</th>
                 <th>{{ matriz.total_cliente|floatformat:3 }}</th>
               </tr>
               <tr>
-                <th colspan="5">FELICITACIONES (MAX 3)</th>
+                <th colspan="5">Felicitaciones (máx. 3)</th>
                 <th>{{ matriz.felicitaciones }}</th>
               </tr>
               <tr>
-                <th colspan="5">RECLAMOS</th>
+                <th colspan="5">Reclamos</th>
                 <th>{{ matriz.reclamos }}</th>
               </tr>
             </tfoot>
@@ -118,25 +118,25 @@
       </section>
 
       <section class="panel-caja">
-        <h2>SEMAFORO</h2>
+        <h2>Semáforo</h2>
         <div class="tabla-envoltura">
           <table class="tabla">
             <thead>
               <tr>
-                <th>AREA</th>
-                <th>RESPONSABLE</th>
-                <th>OBJETIVO AL DIA DE HOY</th>
+                <th>Área</th>
+                <th>Responsable</th>
+                <th>Objetivo al día de hoy</th>
                 <th>0.6</th>
-                <th>AVANCE</th>
+                <th>Avance</th>
                 <th>🚥</th>
-                <th>ultimo ingreso</th>
-                <th>dias pasados ala fecha de hoy</th>
-                <th>N° INGRESOS</th>
-                <th>INGRESOS DIARIOS</th>
-                <th>LICENCIAS</th>
-                <th>VACACIONES</th>
-                <th>EMERGENCIAS</th>
-                <th>COMPENSATORIOS</th>
+                <th>Último ingreso</th>
+                <th>Días pasados a la fecha de hoy</th>
+                <th>N.º ingresos</th>
+                <th>Ingresos diarios</th>
+                <th>Licencias</th>
+                <th>Vacaciones</th>
+                <th>Emergencias</th>
+                <th>Compensatorios</th>
               </tr>
             </thead>
             <tbody>
@@ -166,16 +166,16 @@
       </section>
 
       <section class="panel-caja">
-        <h2>ULTIMOS INGRESOS</h2>
+        <h2>Últimos ingresos</h2>
         <div class="tabla-envoltura">
           <table class="tabla">
             <thead>
               <tr>
-                <th>FECHA</th>
-                <th>ITEM</th>
-                <th>DETALLE</th>
-                <th>CONTACTO</th>
-                <th>ESTADO</th>
+                <th>Fecha</th>
+                <th>Ítem</th>
+                <th>Detalle</th>
+                <th>Contacto</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -198,21 +198,21 @@
       </section>
 
       <section class="panel-caja">
-        <h2>RESUMEN</h2>
+        <h2>Resumen</h2>
         <div class="tabla-envoltura">
           <table class="tabla">
             <thead>
               <tr>
-                <th>AREA</th>
-                <th>RESPONSABLE</th>
-                <th>OBJETIVO AL DIA DE HOY</th>
+                <th>Área</th>
+                <th>Responsable</th>
+                <th>Objetivo al día de hoy</th>
                 <th>0.6</th>
-                <th>AVANCE</th>
+                <th>Avance</th>
                 <th>🚥</th>
-                <th>ultimo ingreso</th>
-                <th>dias pasados ala fecha de hoy</th>
-                <th>N° INGRESOS</th>
-                <th>INGRESOS DIARIOS</th>
+                <th>Último ingreso</th>
+                <th>Días pasados a la fecha de hoy</th>
+                <th>N.º ingresos</th>
+                <th>Ingresos diarios</th>
               </tr>
             </thead>
             <tbody>
@@ -242,7 +242,7 @@
       </section>
 
       <section class="panel-caja">
-        <h2>TUBO</h2>
+        <h2>Tubo</h2>
         <p class="subtitulo">
           Cuatro etapas del cliente. El estado interno “por verificar” se suma a “en proceso”.
         </p>
@@ -251,11 +251,11 @@
             <thead>
               <tr>
                 <th>Colaborador</th>
-                <th>INGRESADO</th>
-                <th>PENDIENTE</th>
-                <th>EN PROCESO</th>
-                <th>REALIZADO</th>
-                <th>% REALIZADO</th>
+                <th>Ingresado</th>
+                <th>Pendiente</th>
+                <th>En proceso</th>
+                <th>Realizado</th>
+                <th>% realizado</th>
               </tr>
             </thead>
             <tbody>

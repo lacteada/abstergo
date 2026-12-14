@@ -7,7 +7,7 @@
 <section class="seguridad-panel">
   <h2>Verificación en dos pasos</h2>
   {% if factor.activo %}
-    <p class="seguridad-estado">ACTIVADA</p>
+    <p class="seguridad-estado">Activada</p>
     <p>Necesitas tu contraseña y un código para iniciar sesión en la web o en la API.</p>
     <p>Activada el {{ factor.activado|date:"d/m/Y H:i" }} · Códigos de recuperación disponibles: {{ factor.recuperaciones|length }}</p>
     {% if codigos %}
@@ -40,7 +40,7 @@
       <button class="btn-muni" type="submit">Confirmar y activar</button>
     </form>
   {% else %}
-    <p class="seguridad-estado">SIN ACTIVAR</p>
+    <p class="seguridad-estado">Sin activar</p>
     <p>Primero confirma tu contraseña. Después vincularás tu autenticador y recibirás ocho códigos de recuperación.</p>
     {% if disponible %}
     <form method="post" class="formulario">

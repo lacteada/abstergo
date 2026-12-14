@@ -60,7 +60,7 @@ class _Tubo:
 
 class Listado(_Tubo, ListadoBase):
     template_name = "tubo/tareas_lista.html"
-    titulo = "TUBO DE TRABAJO"
+    titulo = "Tubo de trabajo"
     etiqueta_nueva = "Nuevo ingreso"
     busqueda = ("referencia", "titulo", "descripcion", "responsable__first_name")
     relacionadas = ("delegacion", "responsable", "vecino")
@@ -104,20 +104,20 @@ class Consulta(_Tubo, ConsultaBase):
     titulo = "Consultar ingreso"
     consulta_campos = (
         ("N°", "referencia"),
-        ("ACTIVIDAD/ SOLICITUD/ PROBLEMA", "titulo"),
-        ("AVANCE, OBSERVACIONES", "descripcion"),
-        ("ESTATUS", "get_estado_display"),
-        ("INT EXT", "get_tipo_display"),
-        ("DELEGACION", "delegacion.nombre"),
-        ("TERRITORIO", "territorio.nombre"),
-        ("SOLICITANTE", "solicitante"),
-        ("RESPONSABLE", "responsable.get_full_name"),
-        ("AREA/PERSONA APOYO", "apoyo.get_full_name"),
-        ("ATENCION DE ORIGEN", "atencion.referencia"),
-        ("UNIDAD", "avance"),
-        ("VECINO", "vecino.nombre"),
-        ("FECHA SOLICITUD", "fecha_ingreso"),
-        ("FECHA DE COMPROMISO", "fecha_compromiso"),
+        ("Actividad / solicitud / problema", "titulo"),
+        ("Avance, observaciones", "descripcion"),
+        ("Estatus", "get_estado_display"),
+        ("Int./Ext.", "get_tipo_display"),
+        ("Delegación", "delegacion.nombre"),
+        ("Territorio", "territorio.nombre"),
+        ("Solicitante", "solicitante"),
+        ("Responsable", "responsable.get_full_name"),
+        ("Área / persona de apoyo", "apoyo.get_full_name"),
+        ("Atención de origen", "atencion.referencia"),
+        ("Unidad", "avance"),
+        ("Vecino", "vecino.nombre"),
+        ("Fecha de solicitud", "fecha_ingreso"),
+        ("Fecha de compromiso", "fecha_compromiso"),
     )
 
 
@@ -126,17 +126,17 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "tubo/tablero.html"
     model = TareaTubo
-    titulo = "TUBO DE TRABAJO"
+    titulo = "Tubo de trabajo"
     seccion = "tubo"
     url_listado = "tubo:tablero"
 
     # El tablero rotula y colorea las columnas; el modelo usa singular.
     ETIQUETAS = {
-        "ingresada": "INGRESADO",
-        "pendiente": "PENDIENTE",
-        "en_proceso": "EN PROCESO",
-        "por_verificar": "POR VERIFICAR",
-        "realizada": "REALIZADO",
+        "ingresada": "Ingresado",
+        "pendiente": "Pendiente",
+        "en_proceso": "En proceso",
+        "por_verificar": "Por verificar",
+        "realizada": "Realizado",
     }
     COLORES = {
         "ingresada": "gris",
@@ -179,7 +179,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         tasa = (realizadas * 100 / total) if total else 0
         por_verificar = len([t for t in tareas if t.estado == "por_verificar"])
         contexto.update(
-            titulo="TUBO DE TRABAJO · SOLO MÍOS" if solo_mios else self.titulo,
+            titulo="Tubo de trabajo · solo míos" if solo_mios else self.titulo,
             seccion=self.seccion,
             url_listado="tubo:tablero",
             url_nueva="tubo:tareas_nueva",
@@ -192,31 +192,31 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
             vencidas=len([tarea for tarea in tareas if tarea.vencida]),
             kpis=[
                 {
-                    "titulo": "GESTIONES EN TUBO",
+                    "titulo": "Gestiones en tubo",
                     "numero": total,
                     "subtitulo": "Derivadas para seguimiento",
                     "color": "rojo",
                 },
                 {
-                    "titulo": "REALIZADAS / CONCLUIDAS",
+                    "titulo": "Realizadas / concluidas",
                     "numero": realizadas,
                     "subtitulo": f"Tasa de resolución: {tasa:.1f}%".replace(".", ","),
                     "color": "verde",
                 },
                 {
-                    "titulo": "POR VERIFICAR",
+                    "titulo": "Por verificar",
                     "numero": por_verificar,
                     "subtitulo": "Evidencias esperando al verificador",
                     "color": "azul",
                 },
                 {
-                    "titulo": "EN PROCESO ACTIVO",
+                    "titulo": "En proceso activo",
                     "numero": len([t for t in tareas if t.estado == "en_proceso"]),
                     "subtitulo": "Con cuadrilla o área de apoyo",
                     "color": "ambar",
                 },
                 {
-                    "titulo": "PENDIENTES / ALERTA",
+                    "titulo": "Pendientes / alerta",
                     "numero": len([t for t in tareas if t.estado == "pendiente"]),
                     "subtitulo": "Esperando gestión técnica",
                     "color": "rojo",

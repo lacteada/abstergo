@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 
-{% block titulo %}RESUMEN · Sistema Municipal{% endblock %}
+{% block titulo %}Resumen · Sistema Municipal{% endblock %}
 
 {% block contenido %}
 
   <nav class="migas" aria-label="Ruta de navegación">
     <a href="{% url 'panel:inicio' %}">Inicio</a>
     <span aria-hidden="true">/</span>
-    <span aria-current="page">RESUMEN</span>
+    <span aria-current="page">Resumen</span>
   </nav>
 
   <div class="cabecera">
     <h1 class="titulo">{{ titulo }}</h1>
-    <a class="boton" href="{% url 'tubo:tablero' %}">Ver kanban</a>
   </div>
 
   <p class="subtitulo">
@@ -59,7 +58,7 @@
       <a class="chip" href="{% url 'tubo:tablero' %}">Kanban de compromisos</a>
       <a class="chip" href="{% url 'tubo:por_verificar' %}">Evidencias por verificar</a>
       <a class="chip" href="{% url 'tubo:agenda' %}">Mi agenda</a>
-      <a class="chip" href="{% url 'sgr:tablero' %}">SEMAFORO</a>
+      <a class="chip" href="{% url 'sgr:tablero' %}">Semáforo</a>
       <a class="chip" href="{% url 'sgr:registros' %}">Actividades</a>
     </div>
   </section>

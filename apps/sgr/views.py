@@ -463,7 +463,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "sgr/tablero.html"
     model = Periodo
-    titulo = "SEMAFORO"
+    titulo = "Semáforo"
     seccion = "sgr_tablero"
     url_listado = "sgr:tablero"
 
@@ -487,7 +487,7 @@ class FichaPersonal(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "sgr/personal.html"
     model = Area
-    titulo = "RESUMEN PERSONAL"
+    titulo = "Resumen personal"
     seccion = "sgr_tablero"
     url_listado = "sgr:tablero"
 

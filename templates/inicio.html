@@ -7,19 +7,8 @@
 
   <h1 class="titulo">{{ titulo_panel }}</h1>
   <p class="subtitulo">
-    {{ shell.subtitulo|default:"SISTEMA MUNICIPAL" }} ·
     {{ user.get_full_name|default:user.email }} · {{ user.rol|default:"sin rol" }}
   </p>
-
-  {% if shell.items %}
-    <section class="panel-caja">
-      <h2>{{ shell.hoja }}</h2>
-      <p class="subtitulo">Ítems de la matriz del cliente</p>
-      <div class="acciones-chips">
-        {% for item in shell.items %}<span class="chip">{{ item }}</span>{% endfor %}
-      </div>
-    </section>
-  {% endif %}
 
   {% if principal %}
     <p class="boton-principal-caja" data-guia-id="principal">
@@ -44,13 +33,6 @@
     {% endfor %}
   </div>
 
-  {% if resumen_sgr.periodo %}
-    <section class="panel-caja dashboard-sgr">
-      <h2>Tablero SGR · {{ resumen_sgr.periodo.nombre }}</h2>
-      {% include "sgr/partials/tablero_tabla.html" with resumen=resumen_sgr %}
-    </section>
-  {% endif %}
-
   {% if ultimas %}
     <section class="panel-caja">
       <h2>Últimas atenciones</h2>
@@ -65,28 +47,16 @@
     </section>
   {% endif %}
 
-  {% if mantenedores %}
-    <details class="plegable">
-      <summary class="titulo" data-guia-id="mantenedores">Mantenedores</summary>
-      <div class="acciones-chips">
-        {% for accion in mantenedores %}
-          <a class="chip" href="{{ accion.url }}">{{ accion.titulo }}</a>
-        {% endfor %}
-      </div>
-    </details>
-  {% endif %}
-
   {% if mostrar_guia %}
     <script type="application/json" id="guia-pasos">
     [
       {"selector": "[data-guia-id='marca']", "titulo": "Bienvenido a abstergo", "texto": "Este es el sistema de gestión de las delegaciones municipales. Te muestro lo esencial en unos pasos."},
-      {"selector": "[data-grupo='trabajo']", "titulo": "Trabajo", "texto": "Aquí está tu día a día: atenciones, compromisos, actividades, evidencias y el tablero de la matriz SGR."},
-      {"selector": "[data-grupo='mantenedores']", "titulo": "Mantenedores", "texto": "Los datos base del sistema. Los grupos del menú se pueden plegar cuando quieras orden."},
+      {"selector": "[data-grupo='trabajo']", "titulo": "Trabajo diario", "texto": "Tu día a día: resumen, tubo de trabajo, por verificar, actividades, evidencias y semáforo."},
+      {"selector": "[data-grupo='datos']", "titulo": "Datos base", "texto": "Delegaciones, territorios, cargos, vecinos, usuarios y roles. Los grupos se pliegan cuando quieras orden."},
       {"selector": "[data-guia-id='contexto']", "titulo": "Delegación activa", "texto": "Muestra el territorio en el que trabajas. Si tienes más de uno autorizado, cámbialo desde aquí."},
       {"selector": "[data-guia-id='usuario']", "titulo": "Tu cuenta", "texto": "En tu menú entras a tu perfil (datos y cambio de contraseña) o cierras la sesión."},
       {"selector": "[data-guia-id='tarjetas']", "titulo": "Tus números", "texto": "Un resumen de lo que te importa según tu rol."},
-      {"selector": "[data-guia-id='principal']", "titulo": "Acción principal", "texto": "El acceso rápido a tu tarea más frecuente."},
-      {"selector": "[data-guia-id='mantenedores']", "titulo": "Atajos de administración", "texto": "Si administras el sistema, aquí tienes todos los mantenedores a mano."}
+      {"selector": "[data-guia-id='principal']", "titulo": "Acción principal", "texto": "El acceso rápido a tu tarea más frecuente."}
     ]
     </script>
     <div data-guia data-url="{% url 'cuentas:guia_vista' %}"></div>

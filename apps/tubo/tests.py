@@ -319,8 +319,8 @@ def test_el_tablero_usa_el_lenguaje_del_cliente(cliente, crear_usuario, centro):
     respuesta = cliente.get(reverse("tubo:tablero"))
 
     contenido = respuesta.content.decode()
-    assert "TUBO DE TRABAJO" in contenido
-    assert "INGRESADO" in contenido
+    assert "Tubo de trabajo" in contenido
+    assert "Ingresado" in contenido
 
 
 def test_el_funcionario_ve_solo_sus_compromisos_en_el_tablero(cliente, crear_usuario, centro):

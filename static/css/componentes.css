@@ -130,7 +130,36 @@
   background: var(--success-bg);
 }
 
-/* ---------- Botón destructivo ---------- */
+/* ---------- Botones: tres estilos canónicos ----------
+   Primario, secundario y destructivo. El icono es un modificador, no un estilo.
+   `:not(.btn-icono)` deja intacto el botón cuadrado de las tablas. */
+.btn-muni:not(.btn-icono),
+.btn-muni-v2,
+.btn-peligro {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base); font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.btn-muni:not(.btn-icono) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+.btn-muni:not(.btn-icono):hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: var(--surface);
+}
+.btn-muni-v2 {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-muni-v2:hover { background: var(--surface-alt); color: var(--text); }
 .btn-peligro {
   background: var(--danger);
   border-color: var(--danger);

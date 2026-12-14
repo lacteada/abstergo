@@ -12,6 +12,11 @@
 
   <div class="cabecera">
     <h1 class="titulo">{{ titulo }}</h1>
+    {% if tareas %}
+      <a class="btn-muni" href="{% url 'tubo:tareas_verificar' tareas.0.pk %}">
+        Revisar la siguiente
+      </a>
+    {% endif %}
   </div>
 
   <p class="subtitulo">

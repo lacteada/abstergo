@@ -72,7 +72,7 @@
 - Cinco secciones como máximo: Inicio, Mi trabajo, Resultados, Administración y Ayuda.
 - “Mi trabajo” cambia por rol; “Administración” solo aparece si el rol administra.
 - Lo que no se usa en la demo o no tiene permiso no se muestra.
-- El menú actual de 12 ítems de trabajo y 13 mantenedores se reduce; el resto va a “Más”.
+- Implementado el 2026-12-14: cuatro grupos — Trabajo diario, Atención al vecino, Datos base y Más — sobre los 28 ítems existentes, con Inicio fuera de los grupos. Ningún destino se pierde y ningún rol ve más de cuatro secciones.
 
 **Funcionario**
 - Inicio.

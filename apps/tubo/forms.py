@@ -123,7 +123,7 @@ class VerificacionForm(forms.Form):
     """Decisión del verificador sobre la evidencia del cierre."""
 
     decision = forms.ChoiceField(
-        label="DECISION",
+        label="Decisión",
         choices=(
             ("aprobada", "Aprobar y dar por realizado"),
             ("correccion", "Pedir corrección"),
@@ -131,7 +131,7 @@ class VerificacionForm(forms.Form):
         ),
     )
     observacion = forms.CharField(
-        label="OBSERVACION",
+        label="Observación",
         required=False,
         widget=forms.Textarea(attrs={"rows": 2}),
     )

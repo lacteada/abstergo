@@ -306,7 +306,8 @@ body::-webkit-scrollbar-thumb {
 
 /*-----------------------------------------------------------TABLAS*/
 
-table {
+/* Solo las tablas que no usan el componente .tabla: ese trae su propia regla. */
+table:not(.tabla) {
 	border-bottom: 2px solid var(--gris-30);
 	width: 100%;
 	margin: 0;
@@ -316,23 +317,23 @@ table {
   background-color: var(--gris-0);
 }
 
-table tr {
+table:not(.tabla) tr {
 	border: 1px solid var(--gris-50)
 
 }
 
-table th{
+table:not(.tabla) th{
   border: 1px solid var(--gris-50);
   padding: 5px;
   text-align: center;
 }
 
-table td {
+table:not(.tabla) td {
 	text-align: center;
   font-size: var(--tx-2);
 }
 
-tbody tr:hover {
+table:not(.tabla) tbody tr:hover {
   background-color:var(--gris-20) !important;
 }
 
@@ -341,7 +342,7 @@ tbody tr:hover {
   color: var(--gris-0);
 }*/
 
-table thead {
+table:not(.tabla) thead {
 		background-color: var(--gris-90);
     color: var(--gris-0);
     font-size: var(--tx-2);

@@ -2,9 +2,7 @@
 
 import pytest
 
-from apps.common.menu import menu_de
 from apps.common.permisos import CARGOS, MATRIZ, modulos_de, puede
-from apps.common.shells import shell_de
 
 
 class UsuarioFalso:
@@ -58,24 +56,6 @@ def test_el_verificador_lee_el_contexto_de_la_actividad():
     assert puede(usuario, "sgr_records") is True
     assert puede(usuario, "validation", escritura=True) is True
     assert puede(usuario, "tasks", escritura=True) is False
-
-
-def test_la_shell_del_funcionario_cambia_con_el_cargo():
-    social = UsuarioFalso("funcionario", cargo="gestor-social")
-    apoyo = UsuarioFalso("funcionario", cargo="apoyo-administrativo")
-    assert shell_de(social).hoja == "G. SOCIAL"
-    assert shell_de(apoyo).hoja == "AP ADM."
-    assert shell_de(UsuarioFalso("delegado")).hoja == "RESUMEN"
-    assert shell_de(UsuarioFalso("verificador")).hoja == "TUBO DE TRABAJO"
-
-
-def test_el_menu_del_funcionario_usa_la_hoja_del_cargo():
-    usuario = UsuarioFalso("funcionario", cargo="gestor-social")
-    grupos = menu_de(usuario)
-    trabajo = next(grupo for grupo in grupos if grupo["clave"] == "trabajo")
-    metas = next(item for item in trabajo["items"] if item["seccion"] == "sgr_metas_cargo")
-    assert trabajo["titulo"] == "G. SOCIAL"
-    assert metas["titulo"] == "G. SOCIAL"
 
 
 def test_anonimo_no_puede_nada():

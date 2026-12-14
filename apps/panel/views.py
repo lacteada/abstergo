@@ -11,7 +11,6 @@ from apps.common.permisos import ADMIN, COORDINADOR, FUNCIONARIO, codigo_de, pue
 from apps.panel import dashboards
 from apps.panel.servicios import (
     acciones_del_rol,
-    mantenedores_del_rol,
     resumen_visual,
     tarjetas,
     titulo_panel,
@@ -35,7 +34,6 @@ class Inicio(LoginRequiredMixin, TemplateView):
             accion for accion in acciones if not accion["destacada"]
         ]
         contexto["tarjetas"] = tarjetas(self.request)
-        contexto["mantenedores"] = mantenedores_del_rol(usuario)
         contexto.update(resumen_visual(self.request))
         # La guía se abre sola la primera vez; también se puede volver a pedir
         # con ?guia=1 (por ejemplo, desde el perfil).
@@ -106,7 +104,7 @@ class DelegacionDashboard(LoginRequiredMixin, TemplateView):
         ):
             raise Http404("Tu perfil no tiene tablero de delegación.")
         contexto.update(
-            titulo="RESUMEN",
+            titulo="Resumen",
             seccion="delegacion_dashboard",
             panel=dashboards.panel_delegacion(self.request),
             periodo=periodo.activa(self.request),

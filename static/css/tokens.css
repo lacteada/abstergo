@@ -16,6 +16,18 @@
   --primary: #c41230;
   --primary-dark: #8b1d19;
 
+  /* Acento: el nombre canónico de la interfaz */
+  --accent: var(--primary);
+  --accent-dark: var(--primary-dark);
+
+  /* Neutros: escala explícita, alias de los valores de arriba */
+  --neutral-0: #ffffff;
+  --neutral-50: #f4f5f7;
+  --neutral-100: #eef0f2;
+  --neutral-200: #dcdfe4;
+  --neutral-700: #5f6672;
+  --neutral-900: #22262b;
+
   /* Semántica de estado */
   --danger: #9b1c1c;
   --danger-bg: #fbe6e6;
@@ -26,7 +38,8 @@
   --info: #1f6fa8;
   --info-bg: #e3eef7;
 
-  /* Espaciado: escala de 4 y 8 */
+  /* Espaciado canónico: 8/16/24/32 = --space-2/4/5/6.
+     4 y 12 son medios pasos, ya usados por los componentes. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

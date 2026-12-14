@@ -15,39 +15,44 @@ from apps.common.permisos import (
     codigo_de,
     puede,
 )
-from apps.common.shells import shell_de
 
 # (título, ruta de la url, módulo, clave de sección)
 TRABAJO = [
-    ("Tablero de la delegación", "panel:delegacion", "tasks", "delegacion_dashboard"),
-    ("Mi ficha", "panel:funcionario", "sgr_records", "funcionario_dashboard"),
-    ("Metas por cargo", "sgr:metas_por_cargo", "sgr_records", "sgr_metas_cargo"),
-    ("Atenciones", "atenciones:listado", "cases", "atenciones"),
-    ("Compromisos", "tubo:tablero", "tasks", "tubo"),
-    ("Cartas", "tubo:cartas", "tasks", "tubo_cartas"),
+    ("Resumen", "panel:delegacion", "tasks", "delegacion_dashboard"),
+    ("Tubo de trabajo", "tubo:tablero", "tasks", "tubo"),
     ("Por verificar", "tubo:por_verificar", "validation", "tubo_verificar"),
     ("Actividades", "sgr:registros", "sgr_records", "sgr_registros"),
     ("Evidencias", "sgr:evidencias", "evidence", "sgr_evidencias"),
-    ("Tablero SGR", "sgr:tablero", "sgr", "sgr_tablero"),
-    ("Casos sociales", "casos:casos", "social_cases", "casos"),
-    ("Organizaciones", "comunidad:organizaciones", "community", "organizaciones"),
+    ("Semáforo", "sgr:tablero", "sgr", "sgr_tablero"),
+    ("Metas por cargo", "sgr:metas_por_cargo", "sgr_records", "sgr_metas_cargo"),
     ("Alertas", "sgr:alertas", "alerts", "sgr_alertas"),
+    ("Mi ficha", "panel:funcionario", "sgr_records", "funcionario_dashboard"),
 ]
 
-MANTENEDORES = [
-    ("Configuración del período", "panel:periodo", "sgr", "periodo_dashboard"),
-    ("Evidencia de calidad", "calidad", "quality", "calidad"),
+ATENCION = [
+    ("Atenciones", "atenciones:listado", "cases", "atenciones"),
+    ("Casos sociales", "casos:casos", "social_cases", "casos"),
+    ("Organizaciones", "comunidad:organizaciones", "community", "organizaciones"),
+    ("Cartas", "tubo:cartas", "tasks", "tubo_cartas"),
+]
+
+DATOS = [
     ("Delegaciones", "organizacion:delegaciones", "delegations", "delegaciones"),
     ("Territorios", "organizacion:territorios", "territories", "territorios"),
     ("Cargos", "organizacion:cargos", "positions", "cargos"),
     ("Vecinos", "ciudadanos:vecinos", "neighbors", "vecinos"),
     ("Usuarios", "cuentas:usuarios", "users", "usuarios"),
     ("Roles", "cuentas:roles", "roles", "roles"),
+]
+
+MAS = [
+    ("Configuración del período", "panel:periodo", "sgr", "periodo_dashboard"),
     ("Períodos", "sgr:periodos", "sgr", "sgr_periodos"),
     ("Áreas", "sgr:areas", "sgr", "sgr_areas"),
     ("Indicadores", "sgr:indicadores", "sgr", "sgr_indicadores"),
     ("Metas SGR", "sgr:metas", "sgr", "sgr_metas"),
     ("Metas de delegación", "catalogos:metas", "goals", "metas"),
+    ("Evidencia de calidad", "calidad", "quality", "calidad"),
     (
         "Solicitudes del titular",
         "cumplimiento:solicitudes",
@@ -62,9 +67,13 @@ MANTENEDORES = [
     ),
 ]
 
+# Cuatro secciones como máximo, en el orden en que trabaja la delegación:
+# primero el día a día, después la atención al vecino, los datos base y el resto.
 GRUPOS = [
-    ("trabajo", "Trabajo", TRABAJO),
-    ("mantenedores", "Mantenedores", MANTENEDORES),
+    ("trabajo", "Trabajo diario", TRABAJO),
+    ("atencion", "Atención al vecino", ATENCION),
+    ("datos", "Datos base", DATOS),
+    ("mas", "Más", MAS),
 ]
 
 
@@ -77,7 +86,6 @@ def _items(usuario, definicion):
     salida ni pantallas vacías.
     """
     items = []
-    shell = shell_de(usuario)
     for titulo, ruta, modulo, seccion in definicion:
         if not puede(usuario, modulo):
             continue
@@ -96,7 +104,7 @@ def _items(usuario, definicion):
             continue
         items.append(
             {
-                "titulo": shell.etiqueta(seccion, titulo),
+                "titulo": titulo,
                 "url": reverse(ruta),
                 "seccion": seccion,
             }
@@ -107,14 +115,13 @@ def _items(usuario, definicion):
 def menu_de(usuario):
     """Los grupos del menú con los ítems que el usuario puede leer."""
     grupos = []
-    shell = shell_de(usuario)
     for clave, titulo, definicion in GRUPOS:
         items = _items(usuario, definicion)
         if items:
             grupos.append(
                 {
                     "clave": clave,
-                    "titulo": shell.grupo(clave, titulo),
+                    "titulo": titulo,
                     "items": items,
                 }
             )
