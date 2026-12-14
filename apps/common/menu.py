@@ -7,12 +7,21 @@ no lo lee no lo ve. La clave de sección marca el ítem activo.
 
 from django.urls import reverse
 
-from apps.common.permisos import puede
+from apps.common.permisos import (
+    ADMIN,
+    COORDINADOR,
+    DELEGADO,
+    FUNCIONARIO,
+    codigo_de,
+    puede,
+)
+from apps.common.shells import shell_de
 
 # (título, ruta de la url, módulo, clave de sección)
 TRABAJO = [
-    ("Mi tablero", "panel:delegacion", "tasks", "delegacion_dashboard"),
+    ("Tablero de la delegación", "panel:delegacion", "tasks", "delegacion_dashboard"),
     ("Mi ficha", "panel:funcionario", "sgr_records", "funcionario_dashboard"),
+    ("Metas por cargo", "sgr:metas_por_cargo", "sgr_records", "sgr_metas_cargo"),
     ("Atenciones", "atenciones:listado", "cases", "atenciones"),
     ("Compromisos", "tubo:tablero", "tasks", "tubo"),
     ("Cartas", "tubo:cartas", "tasks", "tubo_cartas"),
@@ -48,19 +57,53 @@ GRUPOS = [
 
 
 def _items(usuario, definicion):
-    """Los ítems que el usuario puede leer, ya resueltos a su URL."""
-    return [
-        {"titulo": titulo, "url": reverse(ruta), "seccion": seccion}
-        for titulo, ruta, modulo, seccion in definicion
-        if puede(usuario, modulo)
-    ]
+    """Los ítems que el usuario puede leer, ya resueltos a su URL.
+
+    Además del módulo de lectura, cada ítem puede exigir una condición de rol:
+    “Por verificar” solo aparece a quien puede decidir, y las fichas personales
+    no se muestran a quien no tiene una. Así el menú no ofrece callejones sin
+    salida ni pantallas vacías.
+    """
+    items = []
+    shell = shell_de(usuario)
+    for titulo, ruta, modulo, seccion in definicion:
+        if not puede(usuario, modulo):
+            continue
+        if seccion == "tubo_verificar" and not puede(usuario, "validation", escritura=True):
+            continue
+        if seccion == "funcionario_dashboard" and codigo_de(usuario) == DELEGADO:
+            continue
+        if seccion == "delegacion_dashboard" and codigo_de(usuario) == FUNCIONARIO:
+            continue
+        if seccion == "sgr_metas_cargo" and codigo_de(usuario) not in {
+            ADMIN,
+            COORDINADOR,
+            DELEGADO,
+            FUNCIONARIO,
+        }:
+            continue
+        items.append(
+            {
+                "titulo": shell.etiqueta(seccion, titulo),
+                "url": reverse(ruta),
+                "seccion": seccion,
+            }
+        )
+    return items
 
 
 def menu_de(usuario):
     """Los grupos del menú con los ítems que el usuario puede leer."""
     grupos = []
+    shell = shell_de(usuario)
     for clave, titulo, definicion in GRUPOS:
         items = _items(usuario, definicion)
         if items:
-            grupos.append({"clave": clave, "titulo": titulo, "items": items})
+            grupos.append(
+                {
+                    "clave": clave,
+                    "titulo": shell.grupo(clave, titulo),
+                    "items": items,
+                }
+            )
     return grupos

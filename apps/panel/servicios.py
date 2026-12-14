@@ -22,6 +22,7 @@ from apps.common.permisos import (
     codigo_de,
     puede,
 )
+from apps.common.shells import shell_de
 from apps.comunidad.models import Organizacion
 from apps.sgr.models import Evidencia, RegistroGestion, Validacion
 from apps.tubo.models import TareaTubo
@@ -77,7 +78,7 @@ ACCIONES = {
 
 
 def titulo_panel(usuario):
-    return TITULOS.get(codigo_de(usuario), "Panel")
+    return shell_de(usuario).hoja or TITULOS.get(codigo_de(usuario), "Panel")
 
 
 def acciones_del_rol(usuario):
@@ -87,8 +88,13 @@ def acciones_del_rol(usuario):
     no quedan enlaces que terminen en 403.
     """
     filas = ACCIONES.get(codigo_de(usuario), ACCIONES[CONSULTA])
+    shell = shell_de(usuario)
     return [
-        {"titulo": titulo, "url": reverse(ruta), "destacada": destacada}
+        {
+            "titulo": shell.accion(titulo),
+            "url": reverse(ruta),
+            "destacada": destacada,
+        }
         for destacada, titulo, ruta, modulo in filas
         if puede(usuario, modulo)
     ]
@@ -111,9 +117,7 @@ def _rango_dia(dia):
     Se evita el lookup `__date`: en MySQL depende de las tablas de zona horaria
     y devuelve vacío si no están cargadas.
     """
-    inicio = timezone.make_aware(
-        timezone.datetime.combine(dia, timezone.datetime.min.time())
-    )
+    inicio = timezone.make_aware(timezone.datetime.combine(dia, timezone.datetime.min.time()))
     return inicio, inicio + timedelta(days=1)
 
 
@@ -140,28 +144,26 @@ def tarjetas(request):
             ),
             (
                 "Mis compromisos abiertos",
-                TareaTubo.objects.filter(responsable=usuario)
-                .exclude(estado="realizada")
-                .count(),
+                TareaTubo.objects.filter(responsable=usuario).exclude(estado="realizada").count(),
             ),
         ]
     if codigo == VERIFICADOR:
+        aprobadas = acotar(
+            request,
+            Validacion.objects.filter(
+                decision="aprobada", fecha__gte=inicio_dia, fecha__lt=fin_dia
+            ),
+            "evidencia__registro__area__delegacion",
+        )
         return [
             ("Evidencias por validar", pendientes),
-            (
-                "Aprobadas hoy",
-                Validacion.objects.filter(
-                    decision="aprobada", fecha__gte=inicio_dia, fecha__lt=fin_dia
-                ).count(),
-            ),
+            ("Aprobadas hoy", aprobadas.count()),
         ]
     if codigo == DELEGADO:
         return [
             (
                 "Atenciones de hoy",
-                atenciones.filter(
-                    fecha__gte=inicio_dia, fecha__lt=fin_dia
-                ).count(),
+                atenciones.filter(fecha__gte=inicio_dia, fecha__lt=fin_dia).count(),
             ),
             (
                 "Compromisos abiertos",
@@ -201,9 +203,7 @@ def resumen_visual(request):
 
     periodo = periodo_contexto.activa(request)
     resumen = (
-        sgr_servicios.resumen_periodo(periodo, delegacion=activa(request))
-        if periodo
-        else None
+        sgr_servicios.resumen_periodo(periodo, delegacion=activa(request)) if periodo else None
     )
     ultimas = acotar(request, Atencion.objects.select_related("vecino"), "delegacion")[:6]
     return {"resumen_sgr": resumen, "ultimas": ultimas}

@@ -78,9 +78,7 @@ class Atencion(ConReferencia, BorradoLogico):
     fecha = models.DateTimeField("fecha", default=timezone.now)
     motivo = models.CharField("motivo", max_length=200)
     detalle = models.TextField("detalle", blank=True)
-    estado = models.CharField(
-        "estado", max_length=20, choices=ESTADOS, default=INGRESADA
-    )
+    estado = models.CharField("estado", max_length=20, choices=ESTADOS, default=INGRESADA)
     canal = models.CharField("canal", max_length=20, choices=CANALES, blank=True)
 
     class Meta:
@@ -94,7 +92,7 @@ class Atencion(ConReferencia, BorradoLogico):
     def clean(self):
         from apps.casos.models import MAX_GESTIONES
 
+        if self.caso_id and self.vecino_id and self.caso.vecino_id != self.vecino_id:
+            raise ValidationError({"caso": "El caso pertenece a otro vecino."})
         if self.caso_id and self.pk is None and self.caso.atenciones.count() >= MAX_GESTIONES:
-            raise ValidationError(
-                {"caso": f"Un caso admite hasta {MAX_GESTIONES} atenciones."}
-            )
+            raise ValidationError({"caso": f"Un caso admite hasta {MAX_GESTIONES} atenciones."})

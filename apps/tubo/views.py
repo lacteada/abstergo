@@ -6,6 +6,7 @@ El tablero lista cada tarea en la columna de su estado. Mover una tarjeta
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,7 +14,7 @@ from django.views.generic import TemplateView, View
 
 from apps.atenciones.models import Atencion
 from apps.common.delegaciones import acotar, campo_delegacion_de
-from apps.common.permisos import puede
+from apps.common.permisos import FUNCIONARIO, codigo_de, puede
 from apps.common.vistas_base import (
     AltaBase,
     BorradoBase,
@@ -59,19 +60,19 @@ class _Tubo:
 
 class Listado(_Tubo, ListadoBase):
     template_name = "tubo/tareas_lista.html"
-    titulo = "Compromisos"
-    etiqueta_nueva = "Nuevo compromiso"
+    titulo = "TUBO DE TRABAJO"
+    etiqueta_nueva = "Nuevo ingreso"
     busqueda = ("referencia", "titulo", "descripcion", "responsable__first_name")
     relacionadas = ("delegacion", "responsable", "vecino")
     exportar_nombre = "tubo_tareas"
     exportar_columnas = (
-        ("Código", "referencia"),
-        ("Título", "titulo"),
-        ("Estado", "get_estado_display"),
-        ("Delegación", "delegacion.nombre"),
-        ("Responsable", "responsable.get_full_name"),
-        ("Ingreso", "fecha_ingreso"),
-        ("Compromiso", "fecha_compromiso"),
+        ("N°", "referencia"),
+        ("ACTIVIDAD/ SOLICITUD/ PROBLEMA", "titulo"),
+        ("ESTATUS", "get_estado_display"),
+        ("DELEGACION", "delegacion.nombre"),
+        ("RESPONSABLE", "responsable.get_full_name"),
+        ("FECHA SOLICITUD", "fecha_ingreso"),
+        ("FECHA DE COMPROMISO", "fecha_compromiso"),
     )
     url_nueva = "tubo:tareas_nueva"
 
@@ -80,15 +81,15 @@ class Listado(_Tubo, ListadoBase):
 
 
 class Alta(_Tubo, AltaBase):
-    titulo = "Nuevo compromiso"
+    titulo = "Nuevo ingreso"
 
 
 class Edicion(_Tubo, EdicionBase):
-    titulo = "Editar compromiso"
+    titulo = "Editar ingreso"
 
 
 class Borrado(_Tubo, BorradoBase):
-    titulo = "Eliminar compromiso"
+    titulo = "Eliminar ingreso"
 
 
 class Desactivar(_Tubo, DesactivarBase):
@@ -100,23 +101,23 @@ class Reactivar(_Tubo, ReactivarBase):
 
 
 class Consulta(_Tubo, ConsultaBase):
-    titulo = "Consultar compromiso"
+    titulo = "Consultar ingreso"
     consulta_campos = (
-        ("Código", "referencia"),
-        ("Título", "titulo"),
-        ("Descripción", "descripcion"),
-        ("Estado", "get_estado_display"),
-        ("Tipo", "get_tipo_display"),
-        ("Delegación", "delegacion.nombre"),
-        ("Territorio", "territorio.nombre"),
-        ("Solicitante", "solicitante"),
-        ("Responsable", "responsable.get_full_name"),
-        ("Apoyo", "apoyo.get_full_name"),
-        ("Atención", "atencion.referencia"),
-        ("Avance", "avance"),
-        ("Vecino", "vecino.nombre"),
-        ("Fecha de ingreso", "fecha_ingreso"),
-        ("Fecha de compromiso", "fecha_compromiso"),
+        ("N°", "referencia"),
+        ("ACTIVIDAD/ SOLICITUD/ PROBLEMA", "titulo"),
+        ("AVANCE, OBSERVACIONES", "descripcion"),
+        ("ESTATUS", "get_estado_display"),
+        ("INT EXT", "get_tipo_display"),
+        ("DELEGACION", "delegacion.nombre"),
+        ("TERRITORIO", "territorio.nombre"),
+        ("SOLICITANTE", "solicitante"),
+        ("RESPONSABLE", "responsable.get_full_name"),
+        ("AREA/PERSONA APOYO", "apoyo.get_full_name"),
+        ("ATENCION DE ORIGEN", "atencion.referencia"),
+        ("UNIDAD", "avance"),
+        ("VECINO", "vecino.nombre"),
+        ("FECHA SOLICITUD", "fecha_ingreso"),
+        ("FECHA DE COMPROMISO", "fecha_compromiso"),
     )
 
 
@@ -125,17 +126,17 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "tubo/tablero.html"
     model = TareaTubo
-    titulo = "Compromisos"
+    titulo = "TUBO DE TRABAJO"
     seccion = "tubo"
     url_listado = "tubo:tablero"
 
     # El tablero rotula y colorea las columnas; el modelo usa singular.
     ETIQUETAS = {
-        "ingresada": "Ingresados",
-        "pendiente": "Pendientes",
-        "en_proceso": "En proceso",
-        "por_verificar": "Por verificar",
-        "realizada": "Realizados",
+        "ingresada": "INGRESADO",
+        "pendiente": "PENDIENTE",
+        "en_proceso": "EN PROCESO",
+        "por_verificar": "POR VERIFICAR",
+        "realizada": "REALIZADO",
     }
     COLORES = {
         "ingresada": "gris",
@@ -147,15 +148,18 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        tareas = list(
-            acotar(
-                self.request,
-                TareaTubo.objects.select_related(
-                    "responsable", "delegacion", "apoyo", "atencion"
-                ).prefetch_related("historial"),
-                "delegacion",
-            )
-        )
+        codigo_rol = codigo_de(self.request.user)
+        parametro = self.request.GET.get("mios")
+        if parametro is None:
+            solo_mios = codigo_rol == FUNCIONARIO
+        else:
+            solo_mios = parametro == "1"
+        base = TareaTubo.objects.select_related(
+            "responsable", "delegacion", "apoyo", "atencion"
+        ).prefetch_related("historial")
+        if solo_mios:
+            base = base.filter(responsable=self.request.user)
+        tareas = list(acotar(self.request, base, "delegacion"))
         columnas = []
         for numero, (codigo, etiqueta) in enumerate(ESTADOS, start=1):
             en_columna = [tarea for tarea in tareas if tarea.estado == codigo]
@@ -175,12 +179,14 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         tasa = (realizadas * 100 / total) if total else 0
         por_verificar = len([t for t in tareas if t.estado == "por_verificar"])
         contexto.update(
-            titulo=self.titulo,
+            titulo="TUBO DE TRABAJO · SOLO MÍOS" if solo_mios else self.titulo,
             seccion=self.seccion,
             url_listado="tubo:tablero",
             url_nueva="tubo:tareas_nueva",
             columnas=columnas,
             usuarios=Usuario.vigentes(),
+            solo_mios=solo_mios,
+            codigo_rol=codigo_rol,
             puede_escribir=puede(self.request.user, "tasks", escritura=True),
             puede_verificar=puede(self.request.user, "validation", escritura=True),
             vencidas=len([tarea for tarea in tareas if tarea.vencida]),
@@ -346,6 +352,12 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         tarea = self._tarea(request, pk)
         if not puede(request.user, "validation", escritura=True):
             raise Http404("Tu rol no verifica evidencias.")
+        if tarea.estado != "por_verificar":
+            messages.error(
+                request,
+                "El compromiso no está pendiente de verificación.",
+            )
+            return redirect("tubo:por_verificar")
         formulario = VerificacionForm(request.POST)
         if not formulario.is_valid():
             return render(
@@ -365,20 +377,26 @@ class Verificar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         if not evidencias.exists():
             evidencias = tarea.evidencias.all()
         for evidencia in evidencias:
-            Validacion.objects.create(
+            validacion = Validacion(
                 evidencia=evidencia,
                 verificador=request.user,
                 decision=decision,
                 observacion=observacion,
             )
+            try:
+                validacion.full_clean()
+            except ValidationError as error:
+                raise PermissionDenied(
+                    "Quien registra no puede validar su propia evidencia."
+                ) from error
+            validacion.save()
         registrar(request, "editar", tarea, f"Verificación: {decision}.")
         if decision == "aprobada":
             messages.success(request, f"Compromiso {tarea.referencia} dado por realizado.")
         else:
             messages.warning(
                 request,
-                f"{tarea.referencia} vuelve a «En proceso»: "
-                "se pidió rehacer el compromiso.",
+                f"{tarea.referencia} vuelve a «En proceso»: se pidió rehacer el compromiso.",
             )
         return redirect("tubo:por_verificar")
 
@@ -467,11 +485,7 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
     @staticmethod
     def _reordenar(request, estado):
         """Guarda el orden de la columna tal como llega del tablero."""
-        pks = [
-            int(valor)
-            for valor in request.POST.get("orden", "").split(",")
-            if valor.isdigit()
-        ]
+        pks = [int(valor) for valor in request.POST.get("orden", "").split(",") if valor.isdigit()]
         if not pks:
             return
         columna = acotar(
@@ -500,9 +514,7 @@ class EnviarAlTubo(LoginRequiredMixin, PermisoRequeridoMixin, View):
         tarea, creado = fabrica(objeto, request.user)
         registrar(request, "crear", tarea, f"Compromiso creado desde {origen}.")
         if creado:
-            messages.success(
-                request, f"Compromiso {tarea.referencia} creado en el tubo."
-            )
+            messages.success(request, f"Compromiso {tarea.referencia} creado en el tubo.")
         else:
             messages.info(request, f"{tarea.referencia} ya estaba en el tubo.")
         # La tabla filtrada por el código deja el compromiso a la vista, con su

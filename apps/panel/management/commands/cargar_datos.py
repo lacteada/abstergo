@@ -79,25 +79,41 @@ DETALLES = (
     "Se gestiona el beneficio y se informa al vecino el resultado.",
 )
 
-# (nombre, grupo, unidad) de los indicadores de la matriz demo.
+# (nombre, grupo, unidad) con los ítems de la planilla del cliente.
 INDICADORES_DEMO = (
-    ("Atenciones ciudadanas", "apoyo-administrativo", "gestiones"),
-    ("Registro de atenciones", "apoyo-administrativo", "gestiones"),
-    ("Visitas a organizaciones", "territorial-oocc", "gestiones"),
-    ("Organizaciones con vigencia al día", "territorial-oocc", "porcentaje"),
-    ("Operativos de limpieza", "coordinador-servicios", "gestiones"),
-    ("Denuncias canalizadas", "coordinador-servicios", "gestiones"),
-    ("Casos sociales en seguimiento", "gestor-social", "gestiones"),
-    ("Informes sociales emitidos", "gestor-social", "gestiones"),
-    ("Compras tramitadas", "planificacion-control", "gestiones"),
-    ("Plan anual de compras controlado", "planificacion-control", "porcentaje"),
-    ("Rondas comunitarias", "seguridad", "gestiones"),
-    ("Charlas de autocuidado", "seguridad", "gestiones"),
+    ("ATENCION DE USUARIO TELEFONO Y PRESENCIAL", "apoyo-administrativo", "gestiones"),
+    ("LLAMADAS PREVENTIVAS A USUARIOS", "apoyo-administrativo", "gestiones"),
+    ("INFORME DE INVENTARIOS", "apoyo-administrativo", "gestiones"),
+    ("INFORME A COMUNICACIONES", "apoyo-administrativo", "gestiones"),
+    ("ATENCIÓN SOCIAL A USUARIO PRESENCIAL", "gestor-social", "gestiones"),
+    ("VISITA TERRENO", "gestor-social", "gestiones"),
+    ("ENTREGA INFORME", "gestor-social", "gestiones"),
+    ("ENTREGA BENEFICIO", "gestor-social", "gestiones"),
+    ("EMERGENCIA", "gestor-social", "gestiones"),
+    ("ATENCION DE USUARIO TELEFONO Y PRESENCIAL", "territorial-oocc", "gestiones"),
+    ("VISITAS, REUNIONES CON ORGANIZACIONES", "territorial-oocc", "gestiones"),
+    ("CONFORMACION DE ORGANIZACIONES", "territorial-oocc", "gestiones"),
+    ("GESTION DE TALLERES Y ACTIVIDADES", "territorial-oocc", "gestiones"),
+    ("INFORMES PERSONAL", "coordinador-servicios", "gestiones"),
+    ("INFORME TRABAJO", "coordinador-servicios", "gestiones"),
+    ("OPERATIVO DELEGACION", "coordinador-servicios", "gestiones"),
+    ("OPERATIVO DISERCO", "coordinador-servicios", "gestiones"),
+    ("REUNION SEMANAL CON EL EQUIPO", "planificacion-control", "gestiones"),
+    (
+        "SOLUCION DE PROBLEMAS A USUARIOS PARTICULARES",
+        "planificacion-control",
+        "gestiones",
+    ),
+    ("EMERGENCIA", "planificacion-control", "gestiones"),
+    ("SOLUCIONES DE INGRESOS AL TUBO", "planificacion-control", "porcentaje"),
+    ("FORMACION DE COMITES DE SEGURIDAD", "seguridad", "gestiones"),
+    ("LEVANTAMIENTO DE INCIVILIDADES", "seguridad", "gestiones"),
+    ("GESTION DE MEDIACION", "seguridad", "gestiones"),
+    ("RECUPERACION DE ESPACIOS PUBLICOS", "seguridad", "gestiones"),
 )
 
 # cargo -> grupo de la matriz.
 GRUPO_POR_CARGO = {
-    "delegado": "territorial-oocc",
     "gestor-social": "gestor-social",
     "apoyo-administrativo": "apoyo-administrativo",
     "organizaciones-comunitarias": "territorial-oocc",
@@ -220,9 +236,7 @@ class Command(BaseCommand):
         )
         self.cargar_volumen()
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Listo: {self.creados} creados, {self.actualizados} actualizados."
-            )
+            self.style.SUCCESS(f"Listo: {self.creados} creados, {self.actualizados} actualizados.")
         )
 
     def cargar_usuarios(self):
@@ -240,9 +254,7 @@ class Command(BaseCommand):
             correo = fila.get("email") or None
             superusuario = bool(fila.get("superusuario", False))
             cargo = (
-                Cargo.objects.filter(codigo=fila["cargo"]).first()
-                if fila.get("cargo")
-                else None
+                Cargo.objects.filter(codigo=fila["cargo"]).first() if fila.get("cargo") else None
             )
             usuario, creado = Usuario.objects.update_or_create(
                 first_name=nombre,
@@ -259,9 +271,7 @@ class Command(BaseCommand):
                 },
             )
             if creado:
-                usuario.set_password(
-                    settings.USUARIOS_PASSWORD_INICIAL if correo else None
-                )
+                usuario.set_password(settings.USUARIOS_PASSWORD_INICIAL if correo else None)
                 usuario.save()
             # La semilla manda: se fija la lista completa de autorizadas, así
             # reejecutar deja el contexto igual y no arrastra una lista vieja.
@@ -353,9 +363,7 @@ class Command(BaseCommand):
         subs_por_tipo = {}
         for sub in SubAtencion.objects.all():
             subs_por_tipo.setdefault(sub.tipo_atencion_id, []).append(sub)
-        por_delegacion, todos = self._usuarios_por_delegacion(
-            ["funcionario", "delegado"]
-        )
+        por_delegacion, todos = self._usuarios_por_delegacion(["funcionario", "delegado"])
         estados = ["cerrada", "en_proceso", "ingresada", "derivada"]
         pesos = [55, 22, 13, 10]
         for indice in range(300):
@@ -379,26 +387,44 @@ class Command(BaseCommand):
             )
 
     def cargar_casos(self, rnd):
-        por_delegacion, todos = self._usuarios_por_delegacion(
-            ["funcionario", "delegado"]
-        )
+        por_delegacion, todos = self._usuarios_por_delegacion(["funcionario", "delegado"])
         vecinos = list(Vecino.objects.all())
         elegidos = rnd.sample(vecinos, min(20, len(vecinos)))
         for vecino in elegidos:
-            responsable = rnd.choice(
-                por_delegacion.get(vecino.territorio_id) or todos or [None]
+            responsable = rnd.choice(por_delegacion.get(vecino.territorio_id) or todos or [None])
+            apertura = timezone.localdate() - timedelta(days=rnd.randint(5, 90))
+            requiere_visita = rnd.random() < 0.5
+            fecha_visita = (
+                apertura + timedelta(days=rnd.randint(1, 10)) if requiere_visita else None
+            )
+            fecha_informe = (
+                fecha_visita + timedelta(days=rnd.randint(1, 5)) if fecha_visita else None
+            )
+            fecha_beneficio = (
+                fecha_informe + timedelta(days=rnd.randint(1, 10)) if fecha_informe else None
+            )
+            estado = rnd.choice(["abierto", "seguimiento", "cerrado"])
+            fecha_cierre = (
+                fecha_beneficio + timedelta(days=rnd.randint(1, 5))
+                if estado == "cerrado" and fecha_beneficio
+                else None
             )
             caso = CasoSocial.objects.create(
                 vecino=vecino,
                 responsable=responsable,
-                fecha_apertura=timezone.localdate() - timedelta(days=rnd.randint(5, 90)),
+                fecha_apertura=apertura,
                 motivo=rnd.choice(MOTIVOS),
-                estado=rnd.choice(["abierto", "seguimiento", "cerrado"]),
+                estado=estado,
+                requiere_visita=requiere_visita,
+                fecha_programada_visita=fecha_visita,
+                fecha_visita=fecha_visita,
+                fecha_entrega_informe=fecha_informe,
+                fecha_entrega_beneficio=fecha_beneficio,
+                fecha_cierre=fecha_cierre,
+                motivo_cierre="Cierre demo" if fecha_cierre else "",
                 observaciones=rnd.choice(DETALLES),
             )
-            atenciones = list(
-                Atencion.objects.filter(vecino=vecino).order_by("fecha")[:3]
-            )
+            atenciones = list(Atencion.objects.filter(vecino=vecino).order_by("fecha")[:3])
             for atencion in atenciones:
                 atencion.caso = caso
                 atencion.save(update_fields=["caso"])
@@ -406,9 +432,7 @@ class Command(BaseCommand):
     def cargar_llamadas(self, rnd):
         atenciones = list(Atencion.objects.order_by("?")[:40])
         for atencion in atenciones:
-            estado = rnd.choices(
-                ["pendiente", "realizada", "anulada"], weights=[50, 40, 10]
-            )[0]
+            estado = rnd.choices(["pendiente", "realizada", "anulada"], weights=[50, 40, 10])[0]
             Llamada.objects.create(
                 vecino=atencion.vecino,
                 atencion=atencion,
@@ -427,24 +451,27 @@ class Command(BaseCommand):
         delegaciones = list(Delegacion.objects.all())
         territorios_por_delegacion = {}
         for territorio in Territorio.objects.all():
-            territorios_por_delegacion.setdefault(territorio.delegacion_id, []).append(
-                territorio
-            )
-        por_delegacion, todos = self._usuarios_por_delegacion(
-            ["funcionario", "delegado"]
-        )
+            territorios_por_delegacion.setdefault(territorio.delegacion_id, []).append(territorio)
+        por_delegacion, todos = self._usuarios_por_delegacion(["funcionario", "delegado"])
         hoy = timezone.localdate()
         for indice in range(60):
             delegacion = rnd.choice(delegaciones)
             territorios = territorios_por_delegacion.get(delegacion.pk) or [None]
             responsable = rnd.choice(por_delegacion.get(delegacion.pk) or todos or [None])
-            TareaTubo.objects.create(
+            estado = rnd.choices(
+                [
+                    "ingresada",
+                    "pendiente",
+                    "en_proceso",
+                    "por_verificar",
+                    "realizada",
+                ],
+                weights=[18, 22, 27, 10, 23],
+            )[0]
+            tarea = TareaTubo.objects.create(
                 titulo=f"{rnd.choice(MOTIVOS)}",
                 descripcion=rnd.choice(DETALLES),
-                estado=rnd.choices(
-                    ["ingresada", "pendiente", "en_proceso", "realizada"],
-                    weights=[20, 25, 30, 25],
-                )[0],
+                estado=estado,
                 delegacion=delegacion,
                 territorio=rnd.choice(territorios),
                 tipo=rnd.choice(["externo", "interno"]),
@@ -455,12 +482,18 @@ class Command(BaseCommand):
                 fecha_compromiso=hoy + timedelta(days=rnd.randint(-35, 35)),
                 orden=indice,
             )
+            if estado == "por_verificar" and responsable:
+                Evidencia.objects.create(
+                    compromiso=tarea,
+                    autor=responsable,
+                    tipo="informe",
+                    vinculo="https://example.com/evidencia-demo.pdf",
+                    estado_revision="pendiente",
+                )
 
     def cargar_cartas(self, rnd):
         delegaciones = list(Delegacion.objects.all())
-        por_delegacion, todos = self._usuarios_por_delegacion(
-            ["funcionario", "delegado"]
-        )
+        por_delegacion, todos = self._usuarios_por_delegacion(["funcionario", "delegado"])
         for indice in range(1, 16):
             delegacion = rnd.choice(delegaciones)
             encargado = rnd.choice(por_delegacion.get(delegacion.pk) or todos or [None])
@@ -493,14 +526,12 @@ class Command(BaseCommand):
         por_cargo = {}
         for usuario in Usuario.vigentes().filter(is_active=True, cargo__isnull=False):
             por_cargo.setdefault(usuario.cargo_id, []).append(usuario)
-        _, funcionarios = self._usuarios_por_delegacion(["funcionario", "delegado"])
+        _, funcionarios = self._usuarios_por_delegacion(["funcionario"])
 
         areas = []
         for indice, cargo in enumerate(Cargo.objects.all(), start=1):
             delegacion = delegaciones[indice % len(delegaciones)]
-            responsable = rnd.choice(
-                por_cargo.get(cargo.pk) or funcionarios or [None]
-            )
+            responsable = rnd.choice(por_cargo.get(cargo.pk) or funcionarios or [None])
             area, _ = Area.todos.update_or_create(
                 codigo=f"area-{indice:02d}",
                 defaults={
@@ -531,7 +562,7 @@ class Command(BaseCommand):
         metas = []
         for area in areas:
             del_grupo = [i for i in indicadores if i.grupo == area.grupo]
-            elegidos = del_grupo[:3] or indicadores[:2]
+            elegidos = del_grupo or indicadores[:2]
             ponderador = round(1 / len(elegidos), 3)
             for indicador in elegidos:
                 meta, _ = MetaIndicador.todos.update_or_create(
@@ -557,11 +588,7 @@ class Command(BaseCommand):
             actividad = rnd.choice(["", "", "visita", "reunion", "taller"])
             organizacion = None
             if actividad == "visita":
-                candidatas = [
-                    o
-                    for o in organizaciones
-                    if o.territorio_id == area.delegacion_id
-                ]
+                candidatas = [o for o in organizaciones if o.territorio_id == area.delegacion_id]
                 organizacion = rnd.choice(candidatas) if candidatas else None
             registro = RegistroGestion.objects.create(
                 fecha=max(periodo.inicio, hoy - timedelta(days=dias)),
@@ -581,9 +608,7 @@ class Command(BaseCommand):
             )
             registros.append(registro)
 
-        verificador = (
-            Usuario.vigentes().filter(rol__codigo="verificador", is_active=True).first()
-        )
+        verificador = Usuario.vigentes().filter(rol__codigo="verificador", is_active=True).first()
         for indice, registro in enumerate(registros[:15]):
             evidencia = Evidencia.objects.create(
                 registro=registro,

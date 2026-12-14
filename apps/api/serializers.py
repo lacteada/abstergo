@@ -3,7 +3,7 @@
 El contrato público está en inglés y el dominio interno sigue en español: cada
 campo declara su `source` y conserva los validadores del modelo. Así el esquema
 OpenAPI —que es lo que consume el cliente— también queda en inglés.
-El glosario está en `documentacion/documento_tecnico.md`.
+El glosario está en `docs/architecture/documento-tecnico.md`.
 """
 
 from django.contrib.auth import get_user_model
@@ -115,6 +115,13 @@ class CargoSerializer(CodigoVisibleMixin, serializers.ModelSerializer):
     functions = serializers.CharField(
         source="funciones", allow_blank=True, required=False
     )
+
+    def validate_code(self, value):
+        if value == "delegado":
+            raise serializers.ValidationError(
+                "Delegado es un rol, no un cargo."
+            )
+        return value
 
     class Meta:
         model = Cargo

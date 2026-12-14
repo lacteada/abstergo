@@ -50,6 +50,11 @@ urlpatterns = [
         name="api-new-password",
     ),
     path(
+        "sgr/summary/",
+        views.ResumenSGRView.as_view(),
+        name="api-sgr-summary",
+    ),
+    path(
         "iot/barrier/<int:departamento_id>/",
         iot_views.BarreraView.as_view(),
         name="api-iot-barrier",

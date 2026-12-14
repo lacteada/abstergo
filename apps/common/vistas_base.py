@@ -231,11 +231,25 @@ class AltaBase(_FormularioBase, CreateView):
     # manda un correo y quiere informar el resultado).
     mensaje_alta = "Registro creado."
 
+    def referencia_del_alta(self):
+        """El código visible del objeto recién creado, si lo tiene."""
+        return getattr(self.object, "referencia", "") if self.object else ""
+
+    def get_success_url(self):
+        """Vuelve al listado filtrado por el código: la fila queda a la vista."""
+        url = super().get_success_url()
+        referencia = self.referencia_del_alta()
+        return f"{url}?q={referencia}" if referencia else url
+
     def form_valid(self, form):
         respuesta = super().form_valid(form)
         registrar(self.request, "crear", self.object)
         if self.mensaje_alta:
-            messages.success(self.request, self.mensaje_alta)
+            referencia = self.referencia_del_alta()
+            aviso = self.mensaje_alta
+            if referencia:
+                aviso = f"{aviso} Código {referencia}."
+            messages.success(self.request, aviso)
         return respuesta
 
 

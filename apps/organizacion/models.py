@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.common.codigo import ConCodigoDerivado
@@ -72,7 +73,7 @@ class Cargo(ConReferencia, ConCodigoDerivado, BorradoLogico):
     Es un catálogo global (tipos de puesto), distinto de `Rol`: el `rol` es la
     categoría de acceso al sistema y el `cargo` describe la función que cumple
     la persona en su delegación. Sus funciones detalladas viven en
-    `documentacion/descriptor_cargos_delegaciones.md`.
+    `docs/requirements/descriptor-cargos.md`. `delegado` es un rol, no un cargo.
     """
 
     PREFIJO = "CRG"
@@ -100,6 +101,13 @@ class Cargo(ConReferencia, ConCodigoDerivado, BorradoLogico):
 
     def __str__(self):
         return self.nombre
+
+    def clean(self):
+        super().clean()
+        if self.codigo == "delegado":
+            raise ValidationError(
+                {"codigo": "Delegado es un rol, no un cargo."}
+            )
 
     def esta_en_uso(self):
         return self.usuarios.filter(is_active=True, eliminado__isnull=True).exists()

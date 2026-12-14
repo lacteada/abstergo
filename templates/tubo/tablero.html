@@ -6,6 +6,13 @@
   <div class="cabecera">
     <h1 class="titulo">{{ titulo }}</h1>
     {% if vencidas %}<span class="estado rojo">{{ vencidas }} vencidas</span>{% endif %}
+    {% if codigo_rol == "funcionario" %}
+      {% if solo_mios %}
+        <a class="btn-icono btn-con-texto" href="?mios=0">Ver todo el equipo</a>
+      {% else %}
+        <a class="btn-icono btn-con-texto" href="?mios=1">Solo mis compromisos</a>
+      {% endif %}
+    {% endif %}
     {% if puede_escribir %}
       <a class="btn-muni btn-icono" href="{% url url_nueva %}" data-modal
          title="Nueva tarea" aria-label="Nueva tarea">{% include 'iconos/nuevo.html' %}</a>

@@ -1,0 +1,12 @@
+{% extends "consulta.html" %}
+
+{% block contenido %}
+  {{ block.super }}
+
+  <div class="acciones">
+    <a class="btn-muni btn-icono btn-con-texto"
+       href="{% url 'sgr:evidencias_nueva' %}?registro={{ object.pk }}">
+      Adjuntar evidencia
+    </a>
+  </div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% comment %}
+Lo que te toca hoy: hasta seis compromisos abiertos, ordenados por fecha de
+compromiso, con su código, su estado y un enlace a la fila donde vive la
+siguiente acción. Si no hay nada, lo dice y ofrece el tablero.
+{% endcomment %}
+<section class="panel-caja">
+  <h2>Lo que te toca hoy</h2>
+  {% if pendientes %}
+    <ul class="pendientes">
+      {% for tarea in pendientes %}
+        <li>
+          <span class="copiable">{{ tarea.referencia }}</span>
+          <a class="pendiente-titulo" href="{% url 'tubo:tareas_consultar' tarea.pk %}"
+             data-modal>{{ tarea.titulo }}</a>
+          <span class="estado">{{ tarea.get_estado_display }}</span>
+          <span class="pendiente-fecha{% if tarea.vencida %} vencida{% endif %}">
+            {% if tarea.fecha_compromiso %}
+              {{ tarea.fecha_compromiso|date:"d-m-Y" }}{% if tarea.vencida %} · vencida{% endif %}
+            {% else %}
+              sin fecha
+            {% endif %}
+          </span>
+          <a class="accion" href="{% url 'tubo:tareas' %}?q={{ tarea.referencia }}">Atender</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="estado-vacio">
+      <p class="estado-vacio-titulo">Nada pendiente hoy</p>
+      <p class="estado-vacio-texto">
+        Cuando te asignen un compromiso o se acerque un plazo, aparecerá acá.
+      </p>
+      <a class="btn-muni" href="{% url 'tubo:tablero' %}">Ver el tablero</a>
+    </div>
+  {% endif %}
+</section>

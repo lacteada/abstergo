@@ -33,9 +33,27 @@ def porcentaje(avance, meta, tope=TOPE_ITEM):
 
 def ponderado(ponderador, avance, meta, tope=TOPE_ITEM):
     """Cumplimiento ponderado: ponderador × porcentaje."""
-    return (Decimal(ponderador) * porcentaje(avance, meta, tope)).quantize(
-        TRES_DECIMALES
-    )
+    return (Decimal(ponderador) * porcentaje(avance, meta, tope)).quantize(TRES_DECIMALES)
+
+
+def porcentaje_crudo(avance, meta):
+    """Cumplimiento sin tope, como la planilla del cliente.
+
+    La planilla muestra ítems con 287 % o 1.375 %. Este valor sirve para el
+    informe de matriz; el tablero interno sigue usando `porcentaje()`.
+    """
+    if not meta or Decimal(meta) <= 0:
+        return Decimal("0")
+    return (Decimal(avance) / Decimal(meta)).quantize(TRES_DECIMALES)
+
+
+def ponderado_crudo(ponderador, avance, meta):
+    """Ponderador × cumplimiento sin tope, para el informe del cliente.
+
+    No se redondea por fila: la planilla suma los valores completos y redondea
+    el total. Redondear cada fila cambia el resultado del ejemplo del cliente.
+    """
+    return Decimal(ponderador) * porcentaje_crudo(avance, meta)
 
 
 def relativo(logrado, objetivo):

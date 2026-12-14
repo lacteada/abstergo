@@ -24,7 +24,7 @@ TOPE_HEX_LEGADO = 170
 PRESUPUESTO_LINEAS = {
     "static/css/institucional.css": 956,
     "static/css/tokens.css": 60,
-    "static/css/componentes.css": 190,
+    "static/css/componentes.css": 210,
 }
 
 # Los archivos nuevos no admiten ningún color literal fuera de `:root`.

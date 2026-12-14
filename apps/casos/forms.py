@@ -8,6 +8,10 @@ class CasoSocialForm(FormularioCRUD):
         ("fecha_apertura", "estado"),
         ("motivo",),
         ("reingreso", "caso_anterior"),
+        ("requiere_visita", "fecha_programada_visita"),
+        ("fecha_visita", "fecha_entrega_informe"),
+        ("fecha_entrega_beneficio", "fecha_cierre"),
+        ("motivo_cierre",),
         ("observaciones",),
     )
 
@@ -21,6 +25,13 @@ class CasoSocialForm(FormularioCRUD):
             "estado",
             "reingreso",
             "caso_anterior",
+            "requiere_visita",
+            "fecha_programada_visita",
+            "fecha_visita",
+            "fecha_entrega_informe",
+            "fecha_entrega_beneficio",
+            "fecha_cierre",
+            "motivo_cierre",
             "observaciones",
         )
 

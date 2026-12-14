@@ -106,7 +106,7 @@ class DelegacionDashboard(LoginRequiredMixin, TemplateView):
         ):
             raise Http404("Tu perfil no tiene tablero de delegación.")
         contexto.update(
-            titulo="Tablero de la delegación",
+            titulo="RESUMEN",
             seccion="delegacion_dashboard",
             panel=dashboards.panel_delegacion(self.request),
             periodo=periodo.activa(self.request),

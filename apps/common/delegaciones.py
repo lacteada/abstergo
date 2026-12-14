@@ -11,10 +11,25 @@ territorio: su delegación activa es "todas" y ven el sistema completo. El resto
 que tiene autorizadas.
 """
 
+from django.db.models import Q
+
 from apps.common.permisos import alcance_global
 from apps.organizacion.models import Delegacion
 
 CLAVE_SESION = "delegacion_activa"
+
+# Modelos cuyo vínculo con la delegación no es una sola ruta: una evidencia
+# puede colgar de un registro SGR o de un compromiso del tubo. El filtro por
+# `Q` evita que la cola de verificación oculte las evidencias sin registro.
+ACOTADO_ESPECIAL = {
+    "Evidencia": lambda delegacion: (
+        Q(compromiso__delegacion=delegacion) | Q(registro__area__delegacion=delegacion)
+    ),
+    "Validacion": lambda delegacion: (
+        Q(evidencia__compromiso__delegacion=delegacion)
+        | Q(evidencia__registro__area__delegacion=delegacion)
+    ),
+}
 
 
 def autorizadas(usuario):
@@ -65,6 +80,10 @@ def acotar(request, queryset, campo):
     delegacion = activa(request)
     if delegacion is None:
         return queryset if alcance_global(request.user) else queryset.none()
+    modelo = getattr(queryset, "model", None)
+    especial = ACOTADO_ESPECIAL.get(modelo.__name__) if modelo else None
+    if especial:
+        return queryset.filter(especial(delegacion))
     if campo == "pk":
         return queryset.filter(pk=delegacion.pk)
     return queryset.filter(**{campo: delegacion})

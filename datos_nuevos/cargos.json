@@ -1,11 +1,5 @@
 [
   {
-    "codigo": "delegado",
-    "nombre": "DELEGADO",
-    "descripcion": "Representa a la alcaldía en su territorio y gestiona las soluciones locales de la delegación.",
-    "funciones": "1. Informar a la autoridad comunal sobre situaciones de su territorio para adoptar las medidas preventivas correspondientes.\n2. Ser representante de la máxima autoridad comunal en su territorio.\n3. Responsable del buen funcionamiento del territorio, de lo administrativo al cumplimiento de las gestiones encomendadas.\n4. Visitar periódicamente juntas de vecinos y organizaciones comunitarias.\n5. Proponer y dar soluciones a las necesidades y problemas de los usuarios del sector.\n6. Poner en práctica y supervisar planes y políticas de desarrollo que beneficien a la comunidad.\n7. Mantener buena relación y comunicación con las direcciones y departamentos del municipio y con las organizaciones públicas y sociales.\n8. Hacer difusión de los programas y actividades de la Municipalidad.\n9. Delegar trabajos solicitados por la comunidad a su equipo de trabajo.\n10. Generar mesas de trabajo con distintos estamentos públicos y privados.\n11. Ejecutar otras funciones que la ley señale o que le encomiende el alcalde o el Administrador Municipal."
-  },
-  {
     "codigo": "gestor-social",
     "nombre": "GESTOR SOCIAL",
     "descripcion": "Desarrolla acciones comunitarias y atención de casos para el bienestar de los vecinos.",

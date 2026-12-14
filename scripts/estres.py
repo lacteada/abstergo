@@ -9,7 +9,7 @@ biblioteca estándar, sin dependencias nuevas.
 Ejemplo:
 
     python scripts/estres.py --url http://18.209.251.129 --niveles 5,10,20,40 \
-        --duracion 20 --salida documentacion/estres.md
+        --duracion 20 --salida docs/verification/estres.md
 """
 
 from __future__ import annotations

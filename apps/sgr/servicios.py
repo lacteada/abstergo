@@ -82,13 +82,37 @@ def _fraccion(periodo, area):
     return min(1.0, computables / total)
 
 
+def _preferencia_meta(meta, area):
+    """Ordena las metas de un ítem: la del responsable, luego la general.
+
+    Un área puede tener una meta general y una meta por funcionario para el
+    mismo indicador. El tablero debe mostrar **una** fila, no sumar ambas: si
+    el área tiene responsable, manda su meta individual; si no, la general.
+    """
+    if area.responsable_id and meta.funcionario_id == area.responsable_id:
+        return 0
+    if meta.funcionario_id is None:
+        return 1
+    return 2
+
+
 def resumen_area(periodo, area):
     """El detalle de un área: indicadores, ponderado, semáforo y alertas."""
     fraccion = _fraccion(periodo, area)
+    metas = list(
+        MetaIndicador.objects.filter(periodo=periodo, area=area).select_related(
+            "indicador", "funcionario"
+        )
+    )
+    por_indicador = {}
+    for meta in metas:
+        por_indicador.setdefault(meta.indicador_id, []).append(meta)
+    elegidas = [
+        min(grupo, key=lambda meta: (_preferencia_meta(meta, area), meta.pk))
+        for grupo in por_indicador.values()
+    ]
     filas = []
-    for meta in MetaIndicador.objects.filter(periodo=periodo, area=area).select_related(
-        "indicador", "funcionario"
-    ):
+    for meta in elegidas:
         avance = _avance(periodo, area, meta.indicador, meta.funcionario)
         porcentaje = calculos.porcentaje(avance, meta.meta, periodo.tope_item)
         filas.append(
@@ -129,16 +153,13 @@ def resumen_area(periodo, area):
         "relativo": calculos.relativo(logrado_total, esperado_total),
         "semaforo": calculos.semaforo(logrado, esperado, periodo.umbral_ambar),
         "reclamos": reclamos,
-        "felicitaciones": len(
-            [c for c in _conductas(periodo, area) if c.tipo == "felicitacion"]
-        ),
+        "felicitaciones": len([c for c in _conductas(periodo, area) if c.tipo == "felicitacion"]),
         "ajuste": ajuste,
         "alerta_reclamos": reclamos > periodo.tope_reclamos,
         # RN-001: la suma de ponderadores del área debe dar 100 %, salvo la
         # excepción configurada. No bloquea: advierte.
         "suma_ponderadores": suma_ponderadores,
-        "suma_incompleta": suma_ponderadores != Decimal("1")
-        and not area.excepcion_ponderadores,
+        "suma_incompleta": suma_ponderadores != Decimal("1") and not area.excepcion_ponderadores,
         # RF-030: actividad reciente del área.
         "ultimo_ingreso": ultimo,
         "dias_sin_ingreso": (timezone.localdate() - ultimo).days if ultimo else None,

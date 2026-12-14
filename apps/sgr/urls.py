@@ -7,6 +7,11 @@ app_name = "sgr"
 urlpatterns = [
     path("sgr/", views.Tablero.as_view(), name="tablero"),
     path("sgr/global/", views.TableroGlobal.as_view(), name="global"),
+    path(
+        "sgr/metas-por-cargo/",
+        views.MetasPorCargo.as_view(),
+        name="metas_por_cargo",
+    ),
     path("sgr/personal/<int:pk>/", views.FichaPersonal.as_view(), name="personal"),
     # Períodos
     path("sgr/periodos/", views.PeriodosListado.as_view(), name="periodos"),

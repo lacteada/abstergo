@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+  <div class="cabecera">
+    <h1 class="titulo">Metas por cargo</h1>
+  </div>
+
+  <div class="barra">
+    <form class="buscador" method="get">
+      <label for="periodo">Período</label>
+      <select name="periodo" id="periodo" onchange="this.form.submit()">
+        {% for opcion in periodos %}
+          <option value="{{ opcion.pk }}" {% if periodo and opcion.pk == periodo.pk %}selected{% endif %}>{{ opcion.nombre }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a class="boton" href="{% url 'tubo:tablero' %}">Tubo de trabajo</a>
+    <a class="boton" href="{% url 'sgr:tablero' %}">Resumen SGR</a>
+  </div>
+
+  {% if periodo %}
+    {% if cargos %}
+      <nav class="acciones-chips" aria-label="Cargos">
+        {% for cargo in cargos %}
+          <a class="chip {% if cargo_actual and cargo.cargo == cargo_actual.cargo %}activo{% endif %}"
+             href="?periodo={{ periodo.pk }}&cargo={{ cargo.cargo|urlencode }}"
+             {% if cargo_actual and cargo.cargo == cargo_actual.cargo %}aria-current="page"{% endif %}>
+            {{ cargo.hoja|default:cargo.cargo }}
+          </a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    {% if areas %}
+      <nav class="acciones-chips" aria-label="Funcionarios">
+        {% for area in areas %}
+          <a class="chip {% if area_actual and area.pk == area_actual.pk %}activo{% endif %}"
+             href="?periodo={{ periodo.pk }}&cargo={{ cargo_actual.cargo|urlencode }}&area={{ area.pk }}"
+             {% if area_actual and area.pk == area_actual.pk %}aria-current="page"{% endif %}>
+            {{ area.responsable|default:area.nombre }}
+          </a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    {% if matriz %}
+      <p class="subtitulo">
+        {{ area_actual.cargo|default:"Sin cargo" }} · {{ area_actual.get_grupo_display }} ·
+        {{ area_actual.delegacion|default:"Sin delegación" }} ·
+        responsable {{ area_actual.responsable|default:"sin asignar" }}
+      </p>
+
+      {% if matriz.suma_incompleta %}
+        <p class="estado naranja">
+          La suma de ponderadores no es 100 %; revisa las metas del área o marca la excepción.
+        </p>
+      {% endif %}
+
+      <p>
+        <a class="boton"
+           href="?periodo={{ periodo.pk }}&cargo={{ cargo_actual.cargo|urlencode }}&area={{ area_actual.pk }}&exportar=1">
+          Exportar Excel
+        </a>
+      </p>
+
+      <section class="panel-caja">
+        <h2>PONDERACION Y COMISIONES</h2>
+        <p class="subtitulo">
+          Vista cliente: sin tope por ítem ni tope total. El tablero interno aplica los topes del período.
+        </p>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>ITEM</th>
+                <th>PONDERADOR</th>
+                <th>META TRIMESTRE</th>
+                <th>AVANCE ACTUAL META</th>
+                <th>% DE CUMPLIMIENTO MAX 150%</th>
+                <th>CUMPLIMIENTO PONDERADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for fila in matriz.filas_cliente %}
+                <tr>
+                  <td>
+                    {{ fila.indicador.nombre }}
+                    {% if fila.bajo_umbral %}<span class="estado rojo">bajo umbral</span>{% endif %}
+                    {% if fila.en_tope %}<span class="estado naranja">en tope</span>{% endif %}
+                  </td>
+                  <td>{{ fila.ponderador }}</td>
+                  <td>{{ fila.meta }}</td>
+                  <td>{{ fila.avance }}</td>
+                  <td>{{ fila.porcentaje_crudo|floatformat:3 }}</td>
+                  <td>{{ fila.ponderado_crudo|floatformat:3 }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="vacio">Sin metas para esta área y período.</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="5">CUMPLIMIENTO TOTAL PONDERADO</th>
+                <th>{{ matriz.total_cliente|floatformat:3 }}</th>
+              </tr>
+              <tr>
+                <th colspan="5">FELICITACIONES (MAX 3)</th>
+                <th>{{ matriz.felicitaciones }}</th>
+              </tr>
+              <tr>
+                <th colspan="5">RECLAMOS</th>
+                <th>{{ matriz.reclamos }}</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-caja">
+        <h2>SEMAFORO</h2>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>AREA</th>
+                <th>RESPONSABLE</th>
+                <th>OBJETIVO AL DIA DE HOY</th>
+                <th>0.6</th>
+                <th>AVANCE</th>
+                <th>🚥</th>
+                <th>ultimo ingreso</th>
+                <th>dias pasados ala fecha de hoy</th>
+                <th>N° INGRESOS</th>
+                <th>INGRESOS DIARIOS</th>
+                <th>LICENCIAS</th>
+                <th>VACACIONES</th>
+                <th>EMERGENCIAS</th>
+                <th>COMPENSATORIOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ area_actual.nombre }}</td>
+                <td>{{ area_actual.responsable|default:"—" }}</td>
+                <td>{{ matriz.objetivo_cliente|floatformat:3 }}</td>
+                <td>{{ periodo.umbral_ambar }}</td>
+                <td>{{ matriz.total_cliente|floatformat:3 }}</td>
+                <td>
+                  <span class="estado {{ matriz.semaforo_cliente }}">
+                    {{ matriz.semaforo_cliente }}
+                  </span>
+                </td>
+                <td>{{ matriz.ultimo_ingreso|default:"—" }}</td>
+                <td>{{ matriz.dias_sin_ingreso|default:"—" }}</td>
+                <td>{{ matriz.ingresos }}</td>
+                <td>{{ matriz.promedio_diario }}</td>
+                <td>{{ matriz.ausencias.licencia }}</td>
+                <td>{{ matriz.ausencias.vacaciones }}</td>
+                <td>{{ matriz.ausencias.emergencia }}</td>
+                <td>{{ matriz.ausencias.compensatorio }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-caja">
+        <h2>ULTIMOS INGRESOS</h2>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>FECHA</th>
+                <th>ITEM</th>
+                <th>DETALLE</th>
+                <th>CONTACTO</th>
+                <th>ESTADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for registro in matriz.actividades_recientes %}
+                <tr>
+                  <td>{{ registro.fecha }}</td>
+                  <td>{{ registro.indicador.nombre }}</td>
+                  <td>
+                    {% if registro.detalle %}{{ registro.detalle }}{% elif registro.accion %}{{ registro.accion }}{% else %}—{% endif %}
+                  </td>
+                  <td>{{ registro.contacto_nombre|default:"—" }}</td>
+                  <td>{{ registro.get_estado_display }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="vacio">Sin actividades en el período.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-caja">
+        <h2>RESUMEN</h2>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>AREA</th>
+                <th>RESPONSABLE</th>
+                <th>OBJETIVO AL DIA DE HOY</th>
+                <th>0.6</th>
+                <th>AVANCE</th>
+                <th>🚥</th>
+                <th>ultimo ingreso</th>
+                <th>dias pasados ala fecha de hoy</th>
+                <th>N° INGRESOS</th>
+                <th>INGRESOS DIARIOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for fila in resumen_delegacion %}
+                <tr>
+                  <td>{{ fila.area.nombre }}</td>
+                  <td>{{ fila.area.responsable|default:"—" }}</td>
+                  <td>{{ fila.matriz.objetivo_cliente|floatformat:3 }}</td>
+                  <td>{{ periodo.umbral_ambar }}</td>
+                  <td>{{ fila.matriz.total_cliente|floatformat:3 }}</td>
+                  <td>
+                    <span class="estado {{ fila.matriz.semaforo_cliente }}">
+                      {{ fila.matriz.semaforo_cliente }}
+                    </span>
+                  </td>
+                  <td>{{ fila.matriz.ultimo_ingreso|default:"—" }}</td>
+                  <td>{{ fila.matriz.dias_sin_ingreso|default:"—" }}</td>
+                  <td>{{ fila.matriz.ingresos }}</td>
+                  <td>{{ fila.matriz.promedio_diario }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="10" class="vacio">Sin áreas para el resumen.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel-caja">
+        <h2>TUBO</h2>
+        <p class="subtitulo">
+          Cuatro etapas del cliente. El estado interno “por verificar” se suma a “en proceso”.
+        </p>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Colaborador</th>
+                <th>INGRESADO</th>
+                <th>PENDIENTE</th>
+                <th>EN PROCESO</th>
+                <th>REALIZADO</th>
+                <th>% REALIZADO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for fila in resumen_tubo %}
+                <tr>
+                  <td>{{ fila.colaborador }}</td>
+                  <td>{{ fila.ingresado }}</td>
+                  <td>{{ fila.pendiente }}</td>
+                  <td>{{ fila.en_proceso_cliente }}</td>
+                  <td>{{ fila.realizado }}</td>
+                  <td>{{ fila.porcentaje_realizado }} %</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="vacio">Sin compromisos en el tubo.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% else %}
+      <p class="vacio">Este cargo no tiene funcionarios con áreas en el período.</p>
+    {% endif %}
+  {% else %}
+    <p class="vacio">Aún no hay períodos cargados.</p>
+  {% endif %}
+
+{% endblock %}

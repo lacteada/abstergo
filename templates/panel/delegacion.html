@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block titulo %}Tablero de la delegación · Sistema Municipal{% endblock %}
+{% block titulo %}RESUMEN · Sistema Municipal{% endblock %}
 
 {% block contenido %}
 
   <nav class="migas" aria-label="Ruta de navegación">
     <a href="{% url 'panel:inicio' %}">Inicio</a>
     <span aria-hidden="true">/</span>
-    <span aria-current="page">Tablero de la delegación</span>
+    <span aria-current="page">RESUMEN</span>
   </nav>
 
   <div class="cabecera">
@@ -51,13 +51,15 @@
     </div>
   </div>
 
+  {% include "componentes/pendientes.html" with pendientes=panel.pendientes %}
+
   <section class="panel-caja">
     <h2>Acciones de la delegación</h2>
     <div class="acciones-chips">
       <a class="chip" href="{% url 'tubo:tablero' %}">Kanban de compromisos</a>
       <a class="chip" href="{% url 'tubo:por_verificar' %}">Evidencias por verificar</a>
       <a class="chip" href="{% url 'tubo:agenda' %}">Mi agenda</a>
-      <a class="chip" href="{% url 'sgr:tablero' %}">Tablero SGR</a>
+      <a class="chip" href="{% url 'sgr:tablero' %}">SEMAFORO</a>
       <a class="chip" href="{% url 'sgr:registros' %}">Actividades</a>
     </div>
   </section>

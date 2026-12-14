@@ -1,12 +1,14 @@
 /* Mensajes y confirmaciones con SweetAlert2.
 
-   - Las messages de Django se muestran como avisos tipo toast.
+   - El éxito no interrumpe: se escribe en una línea dentro del contenido, con
+     la hora, y desaparece solo. Silencio cuando todo va bien.
+   - El error y la advertencia sí avisan con un toast: hay que verlos.
    - Los enlaces de baja ([data-eliminar]) piden confirmación y envían el POST.
-   Si SweetAlert no carga, los enlaces siguen funcionando como enlaces normales.
+   Si SweetAlert no carga, el enlace sigue funcionando como enlace normal.
 
    Los eventos van por delegación: las filas que reemplazan la búsqueda o el
    modal siguen funcionando sin volver a enganchar listeners.
-   `window.Mensajes.avisar` lo reutiliza modal.js para el toast tras guardar.
+   `window.Mensajes.avisar` lo reutiliza modal.js tras guardar.
 */
 (function () {
   function iconoDe(nivel) {
@@ -16,12 +18,38 @@
     return "info";
   }
 
+  // El éxito va en su lugar: una línea con la hora, sin modal ni toast.
+  function enLinea(texto) {
+    const principal = document.querySelector(".main");
+    if (!principal) return false;
+    let barra = principal.querySelector("[data-guardado]");
+    if (!barra) {
+      barra = document.createElement("p");
+      barra.className = "guardado";
+      barra.setAttribute("data-guardado", "");
+      barra.setAttribute("role", "status");
+      principal.prepend(barra);
+    }
+    const hora = new Date().toLocaleTimeString("es-CL", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    barra.textContent = texto + " · " + hora;
+    clearTimeout(barra.temporizador);
+    barra.temporizador = setTimeout(function () {
+      barra.remove();
+    }, 6000);
+    return true;
+  }
+
   function avisar(nivel, texto) {
+    const tipo = String(nivel || "info");
+    if (tipo.indexOf("success") !== -1 && enLinea(texto)) return;
     if (!window.Swal) return;
     Swal.fire({
       toast: true,
       position: "top-end",
-      icon: iconoDe(nivel || "info"),
+      icon: iconoDe(tipo),
       title: texto,
       showConfirmButton: false,
       timer: 3200,

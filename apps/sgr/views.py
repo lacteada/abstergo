@@ -46,6 +46,7 @@ from apps.sgr.models import (
     RegistroGestion,
     Validacion,
 )
+from apps.sgr.views_metas import MetasPorCargo  # noqa: F401
 
 
 # --------------------------------------------------------------- Períodos
@@ -322,6 +323,7 @@ class RegistrosReactivar(_Registros, ReactivarBase):
 
 
 class RegistrosConsulta(_Registros, ConsultaBase):
+    template_name = "sgr/registros_consulta.html"
     consulta_tubo = (("actividad", "Enviar al tubo"),)
     consulta_campos = (
         ("Código", "referencia"),
@@ -461,7 +463,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "sgr/tablero.html"
     model = Periodo
-    titulo = "Tablero SGR"
+    titulo = "SEMAFORO"
     seccion = "sgr_tablero"
     url_listado = "sgr:tablero"
 
@@ -469,9 +471,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         elegido = self.request.GET.get("periodo")
         periodo = (
-            servicios.periodo_activo(elegido)
-            if elegido
-            else contexto_periodo.activa(self.request)
+            servicios.periodo_activo(elegido) if elegido else contexto_periodo.activa(self.request)
         )
         contexto.update(
             titulo=self.titulo,
@@ -487,7 +487,7 @@ class FichaPersonal(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
 
     template_name = "sgr/personal.html"
     model = Area
-    titulo = "Ficha personal"
+    titulo = "RESUMEN PERSONAL"
     seccion = "sgr_tablero"
     url_listado = "sgr:tablero"
 
@@ -499,9 +499,7 @@ class FichaPersonal(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         )
         elegido = self.request.GET.get("periodo")
         periodo = (
-            servicios.periodo_activo(elegido)
-            if elegido
-            else contexto_periodo.activa(self.request)
+            servicios.periodo_activo(elegido) if elegido else contexto_periodo.activa(self.request)
         )
         contexto.update(
             titulo=str(area),
@@ -528,9 +526,7 @@ class TableroGlobal(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         elegido = self.request.GET.get("periodo")
         periodo = (
-            servicios.periodo_activo(elegido)
-            if elegido
-            else contexto_periodo.activa(self.request)
+            servicios.periodo_activo(elegido) if elegido else contexto_periodo.activa(self.request)
         )
         contexto.update(
             titulo=self.titulo,
@@ -570,6 +566,13 @@ class EvidenciasListado(_Evidencias, ListadoBase):
 
 class EvidenciasAlta(_Evidencias, AltaBase):
     titulo = "Nueva evidencia"
+
+    def get_initial(self):
+        initial = super().get_initial()
+        registro = self.request.GET.get("registro")
+        if registro:
+            initial["registro"] = registro
+        return initial
 
     def form_valid(self, form):
         form.instance.autor = self.request.user

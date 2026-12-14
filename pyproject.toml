@@ -6,4 +6,5 @@ extend-exclude = ["venv", "**/migrations/*"]
 select = ["E", "F", "I", "UP"]
 
 [tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
 python_files = ["tests.py", "test_*.py", "*_test.py"]

@@ -73,6 +73,7 @@ class CasosReactivar(_Casos, ReactivarBase):
 
 class CasosConsulta(_Casos, ConsultaBase):
     titulo = "Consultar caso"
+    template_name = "casos/caso_consulta.html"
     consulta_campos = (
         ("Código", "referencia"),
         ("Vecino", "vecino.nombre"),
@@ -82,8 +83,27 @@ class CasosConsulta(_Casos, ConsultaBase):
         ("Responsable", "responsable.get_full_name"),
         ("Reingreso", "reingreso"),
         ("Caso anterior", "caso_anterior.referencia"),
+        ("Requiere visita", lambda caso: "Sí" if caso.requiere_visita else "No"),
+        ("Visita programada", "fecha_programada_visita"),
+        ("Fecha de visita", "fecha_visita"),
+        ("Entrega de informe", "fecha_entrega_informe"),
+        ("Entrega de beneficio", "fecha_entrega_beneficio"),
+        ("Fecha de cierre", "fecha_cierre"),
+        ("Motivo de cierre", "motivo_cierre"),
+        ("Gestiones restantes", "atenciones_restantes"),
         ("Observaciones", "observaciones"),
     )
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["gestiones"] = self.object.gestiones.select_related(
+            "tipo_atencion", "sub_atencion", "funcionario"
+        )
+        contexto["llamadas"] = Llamada.objects.filter(atencion__caso=self.object).select_related(
+            "atencion"
+        )
+        contexto["atenciones_restantes"] = self.object.atenciones_restantes
+        return contexto
 
 
 # ----------------------------------------------- Llamadas preventivas (RF-050)

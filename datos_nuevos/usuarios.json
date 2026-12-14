@@ -1,42 +1,135 @@
 [
   {
-    "nombre": "Sebastian Gilberto",
-    "email": "sebastian.gilberto02@inacapmail.cl",
-    "rol": "DELEGADO",
-    "delegacion": "centro",
-    "cargo": "delegado",
-    "delegaciones": ["centro"],
-    "activo": true
-  },
-  {
-    "nombre": "Gabriel Egaña",
-    "email": "gabriel.egana03@inacapmail.cl",
+    "nombre": "Administrador Demo",
+    "email": "admin@demo.cl",
     "rol": "ADMIN",
     "delegacion": "centro",
-    "cargo": "gestion-y-planificacion",
+    "delegaciones": ["centro", "avenida-del-mar", "la-antena", "las-companias"],
     "superusuario": true,
     "activo": true
   },
   {
-    "nombre": "Demian Catalan",
-    "email": "demian.catalan02@inacapmail.cl",
+    "nombre": "Coordinador Demo",
+    "email": "coordinador@demo.cl",
+    "rol": "COORDINADOR",
+    "delegacion": "centro",
+    "delegaciones": ["centro", "avenida-del-mar", "la-antena", "las-companias"],
+    "activo": true
+  },
+  {
+    "nombre": "Paula Muñoz",
+    "email": "paula.munoz@demo.cl",
+    "rol": "DELEGADO",
+    "delegacion": "centro",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Diego Fuentes",
+    "email": "diego.fuentes@demo.cl",
+    "rol": "DELEGADO",
+    "delegacion": "avenida-del-mar",
+    "delegaciones": ["avenida-del-mar"],
+    "activo": true
+  },
+  {
+    "nombre": "Andrea Silva",
+    "email": "andrea.silva@demo.cl",
+    "rol": "DELEGADO",
+    "delegacion": "la-antena",
+    "delegaciones": ["la-antena"],
+    "activo": true
+  },
+  {
+    "nombre": "Felipe Rojas",
+    "email": "felipe.rojas@demo.cl",
+    "rol": "DELEGADO",
+    "delegacion": "las-companias",
+    "delegaciones": ["las-companias"],
+    "activo": true
+  },
+  {
+    "nombre": "Rodrigo Salinas",
+    "email": "rodrigo.salinas@demo.cl",
+    "rol": "VERIFICADOR",
+    "delegacion": "centro",
+    "delegaciones": ["centro", "avenida-del-mar", "la-antena", "las-companias"],
+    "activo": true
+  },
+  {
+    "nombre": "Ignacio Herrera",
+    "email": "ignacio.herrera@demo.cl",
+    "rol": "CONSULTA",
+    "delegacion": "centro",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Camila Rojas",
+    "email": "camila.rojas@demo.cl",
+    "rol": "FUNCIONARIO",
+    "delegacion": "centro",
+    "cargo": "gestor-social",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Andrés Soto",
+    "email": "andres.soto@demo.cl",
     "rol": "FUNCIONARIO",
     "delegacion": "centro",
     "cargo": "apoyo-administrativo",
+    "delegaciones": ["centro"],
     "activo": true
   },
   {
     "nombre": "Valentina Rojas",
-    "email": "valentina.rojas@inacapmail.cl",
+    "email": "valentina.rojas@demo.cl",
     "rol": "FUNCIONARIO",
     "delegacion": "centro",
-    "cargo": "gestor-social",
-    "delegaciones": ["centro", "avenida-del-mar"],
+    "cargo": "organizaciones-comunitarias",
+    "delegaciones": ["centro"],
     "activo": true
   },
   {
-    "nombre": "Matías Fuentes",
-    "email": "matias.fuentes@inacapmail.cl",
+    "nombre": "Matías Ferrada",
+    "email": "matias.ferrada@demo.cl",
+    "rol": "FUNCIONARIO",
+    "delegacion": "centro",
+    "cargo": "coordinador-de-servicios-comunitarios",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Josefa Herrera",
+    "email": "josefa.herrera@demo.cl",
+    "rol": "FUNCIONARIO",
+    "delegacion": "centro",
+    "cargo": "gestion-y-planificacion",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Cristóbal Venegas",
+    "email": "cristobal.venegas@demo.cl",
+    "rol": "FUNCIONARIO",
+    "delegacion": "centro",
+    "cargo": "gestor-de-compras-y-proyectos",
+    "delegaciones": ["centro"],
+    "activo": true
+  },
+  {
+    "nombre": "Antonia Paredes",
+    "email": "antonia.paredes@demo.cl",
+    "rol": "FUNCIONARIO",
+    "delegacion": "avenida-del-mar",
+    "cargo": "gestor-social",
+    "delegaciones": ["avenida-del-mar"],
+    "activo": true
+  },
+  {
+    "nombre": "Nicolás Paredes",
+    "email": "nicolas.paredes@demo.cl",
     "rol": "FUNCIONARIO",
     "delegacion": "avenida-del-mar",
     "cargo": "apoyo-administrativo",
@@ -44,8 +137,8 @@
     "activo": true
   },
   {
-    "nombre": "Camila Soto",
-    "email": "camila.soto@inacapmail.cl",
+    "nombre": "Martina Silva",
+    "email": "martina.silva@demo.cl",
     "rol": "FUNCIONARIO",
     "delegacion": "la-antena",
     "cargo": "organizaciones-comunitarias",
@@ -54,44 +147,11 @@
   },
   {
     "nombre": "Francisca Muñoz",
-    "email": "francisca.munoz@inacapmail.cl",
+    "email": "francisca.munoz@demo.cl",
     "rol": "FUNCIONARIO",
     "delegacion": "las-companias",
     "cargo": "gestor-de-compras-y-proyectos",
     "delegaciones": ["las-companias"],
-    "activo": true
-  },
-  {
-    "nombre": "Andrés Vega",
-    "email": "andres.vega@inacapmail.cl",
-    "rol": "DELEGADO",
-    "delegacion": "avenida-del-mar",
-    "cargo": "delegado",
-    "delegaciones": ["avenida-del-mar", "centro"],
-    "activo": true
-  },
-  {
-    "nombre": "Paula Contreras",
-    "email": "paula.contreras@inacapmail.cl",
-    "rol": "COORDINADOR",
-    "delegacion": "centro",
-    "cargo": "gestion-y-planificacion",
-    "activo": true
-  },
-  {
-    "nombre": "Rodrigo Salinas",
-    "email": "rodrigo.salinas@inacapmail.cl",
-    "rol": "VERIFICADOR",
-    "delegacion": "centro",
-    "cargo": "gestion-y-planificacion",
-    "activo": true
-  },
-  {
-    "nombre": "Ignacio Herrera",
-    "email": "ignacio.herrera@inacapmail.cl",
-    "rol": "CONSULTA",
-    "delegacion": "centro",
-    "cargo": "apoyo-administrativo",
     "activo": true
   }
 ]

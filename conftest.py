@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 
 from apps.cuentas.models import Rol
-from apps.organizacion.models import Delegacion
+from apps.organizacion.models import Cargo, Delegacion
 
 Usuario = get_user_model()
 
@@ -31,6 +31,7 @@ def crear_usuario(db):
     def _crear(
         email="u@test.cl",
         codigo="admin",
+        cargo=None,
         delegacion=None,
         autorizadas=(),
         superuser=False,
@@ -38,10 +39,17 @@ def crear_usuario(db):
         rol, _ = Rol.objects.get_or_create(
             codigo=codigo, defaults={"nombre": codigo.upper()}
         )
+        puesto = None
+        if cargo:
+            puesto, _ = Cargo.objects.get_or_create(
+                codigo=cargo,
+                defaults={"nombre": cargo.replace("-", " ").title()},
+            )
         usuario = Usuario.objects.create_user(
             email=email,
             password="Clave.123",
             rol=rol,
+            cargo=puesto,
             delegacion=delegacion,
             is_superuser=superuser,
         )

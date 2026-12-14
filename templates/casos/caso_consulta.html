@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} · Sistema Municipal{% endblock %}
+
+{% block contenido %}
+
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a href="{% url 'panel:inicio' %}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ titulo }}</span>
+  </nav>
+
+  <div class="cabecera">
+    <h1 class="titulo">{{ titulo }}</h1>
+    <a class="btn-muni btn-icono" href="{% url url_listado %}"
+       title="Volver al listado" aria-label="Volver al listado">
+      {% include 'iconos/anterior.html' %}
+    </a>
+  </div>
+
+  <div class="ficha">
+    {% include "partials/consulta.html" %}
+  </div>
+
+  <section class="panel-caja">
+    <h2>Gestiones del caso</h2>
+    <p class="subtitulo">
+      Quedan {{ atenciones_restantes }} de 3 gestiones disponibles.
+    </p>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Subatención</th>
+            <th>Detalle</th>
+            <th>Funcionario</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for atencion in gestiones %}
+            <tr>
+              <td>{{ atencion.fecha|date:"d-m-Y H:i" }}</td>
+              <td>{{ atencion.tipo_atencion }}</td>
+              <td>{{ atencion.sub_atencion|default:"—" }}</td>
+              <td>{{ atencion.detalle|default:atencion.motivo }}</td>
+              <td>{{ atencion.funcionario }}</td>
+              <td><span class="estado">{{ atencion.get_estado_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="vacio">Sin gestiones registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if atenciones_restantes %}
+      <p>
+        <a class="btn-muni btn-icono btn-con-texto"
+           href="{% url 'atenciones:crear' %}?caso={{ object.pk }}&vecino={{ object.vecino.pk }}">
+          {% include 'iconos/nuevo.html' %} Registrar gestión
+        </a>
+      </p>
+    {% else %}
+      <p class="estado naranja">El caso ya tiene las tres gestiones.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel-caja">
+    <h2>Llamadas y derivaciones</h2>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Motivo</th>
+            <th>Fecha programada</th>
+            <th>Estado</th>
+            <th>Gestión</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for llamada in llamadas %}
+            <tr>
+              <td>{{ llamada.referencia }}</td>
+              <td>{{ llamada.motivo }}</td>
+              <td>{{ llamada.fecha_programada|default:"—" }}</td>
+              <td><span class="estado">{{ llamada.get_estado_display }}</span></td>
+              <td>{{ llamada.atencion.referencia }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="vacio">Sin llamadas asociadas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+{% endblock %}

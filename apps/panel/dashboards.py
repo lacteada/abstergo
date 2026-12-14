@@ -24,6 +24,19 @@ from apps.sgr.servicios import _avance
 from apps.tubo.models import TareaTubo
 
 
+def _proximos(queryset, limite=6):
+    """Los compromisos más urgentes: primero los vencidos y los sin fecha."""
+    tareas = list(queryset.select_related("delegacion"))
+    tareas.sort(
+        key=lambda tarea: (
+            tarea.fecha_compromiso is None,
+            tarea.fecha_compromiso or timezone.localdate(),
+            tarea.pk,
+        )
+    )
+    return tareas[:limite]
+
+
 def panel_delegacion(request):
     """El resumen de la delegación activa, para el delegado."""
     delegacion = activa(request)
@@ -55,6 +68,7 @@ def panel_delegacion(request):
             estado_revision="pendiente"
         ).count(),
         "areas": areas.count(),
+        "pendientes": _proximos(base.exclude(estado="realizada")),
     }
 
 
@@ -113,5 +127,8 @@ def ficha_funcionario(usuario, periodo):
         "compromisos_abiertos": TareaTubo.objects.filter(responsable=usuario)
         .exclude(estado="realizada")
         .count(),
+        "pendientes": _proximos(
+            TareaTubo.objects.filter(responsable=usuario).exclude(estado="realizada")
+        ),
         "ultimos": registros.select_related("indicador", "area").order_by("-fecha")[:6],
     }

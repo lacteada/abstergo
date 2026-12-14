@@ -53,6 +53,15 @@ class CasoSocial(ConReferencia, BorradoLogico):
         verbose_name="caso anterior",
     )
     observaciones = models.TextField("observaciones", blank=True)
+    requiere_visita = models.BooleanField("requiere visita", default=False)
+    fecha_programada_visita = models.DateField("fecha programada de visita", null=True, blank=True)
+    fecha_visita = models.DateField("fecha de visita", null=True, blank=True)
+    fecha_entrega_informe = models.DateField("fecha de entrega del informe", null=True, blank=True)
+    fecha_entrega_beneficio = models.DateField(
+        "fecha de entrega del beneficio", null=True, blank=True
+    )
+    fecha_cierre = models.DateField("fecha de cierre", null=True, blank=True)
+    motivo_cierre = models.TextField("motivo de cierre", blank=True)
 
     class Meta:
         verbose_name = "caso social"
@@ -64,13 +73,15 @@ class CasoSocial(ConReferencia, BorradoLogico):
 
     def clean(self):
         if self.reingreso and not self.caso_anterior_id:
-            raise ValidationError(
-                {"caso_anterior": "Un reingreso debe indicar el caso anterior."}
-            )
+            raise ValidationError({"caso_anterior": "Un reingreso debe indicar el caso anterior."})
 
     @property
     def atenciones_restantes(self):
         return max(0, MAX_GESTIONES - self.atenciones.count())
+
+    @property
+    def gestiones(self):
+        return self.atenciones.order_by("fecha", "pk")
 
 
 class Llamada(ConReferencia, BorradoLogico):
@@ -107,9 +118,7 @@ class Llamada(ConReferencia, BorradoLogico):
     )
     motivo = models.CharField("motivo", max_length=200, blank=True)
     fecha_programada = models.DateField("fecha programada", null=True, blank=True)
-    estado = models.CharField(
-        "estado", max_length=10, choices=ESTADOS, default=PENDIENTE
-    )
+    estado = models.CharField("estado", max_length=10, choices=ESTADOS, default=PENDIENTE)
     fecha_realizada = models.DateTimeField("fecha realizada", null=True, blank=True)
     realizada_por = models.ForeignKey(
         "cuentas.Usuario",

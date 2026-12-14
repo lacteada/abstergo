@@ -107,18 +107,12 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
 
     PREFIJO = "PER"
 
-    codigo = models.CharField(
-        "código", max_length=40, unique=True, validators=[validar_codigo]
-    )
-    nombre = models.CharField(
-        "nombre", max_length=120, unique=True, validators=[validar_catalogo]
-    )
+    codigo = models.CharField("código", max_length=40, unique=True, validators=[validar_codigo])
+    nombre = models.CharField("nombre", max_length=120, unique=True, validators=[validar_catalogo])
     inicio = models.DateField("inicio")
     termino = models.DateField("término")
     dias = models.PositiveIntegerField("días", null=True, blank=True)
-    situacion = models.CharField(
-        "situación", max_length=10, choices=SITUACIONES, default="abierto"
-    )
+    situacion = models.CharField("situación", max_length=10, choices=SITUACIONES, default="abierto")
     umbral_minimo = models.DecimalField(
         "umbral mínimo", max_digits=4, decimal_places=2, default=Decimal("0.80")
     )
@@ -131,9 +125,7 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
     tope_total = models.DecimalField(
         "tope total", max_digits=4, decimal_places=2, default=Decimal("1.50")
     )
-    tope_felicitaciones = models.PositiveIntegerField(
-        "máximo de felicitaciones", default=3
-    )
+    tope_felicitaciones = models.PositiveIntegerField("máximo de felicitaciones", default=3)
     tope_reclamos = models.PositiveIntegerField("máximo de reclamos", default=2)
     valor_felicitacion = models.DecimalField(
         "valor por felicitación", max_digits=4, decimal_places=2, default=Decimal("0.10")
@@ -153,9 +145,7 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
         related_name="periodos_reabiertos",
         verbose_name="reabierto por",
     )
-    reabierto_motivo = models.CharField(
-        "motivo de reapertura", max_length=200, blank=True
-    )
+    reabierto_motivo = models.CharField("motivo de reapertura", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "período"
@@ -194,9 +184,28 @@ class Periodo(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
 
     def clean(self):
         if self.inicio and self.termino and self.termino < self.inicio:
-            raise ValidationError(
-                {"termino": "El término no puede ser anterior al inicio."}
-            )
+            raise ValidationError({"termino": "El término no puede ser anterior al inicio."})
+        if self.situacion == "cerrado" and self.pk:
+            incompletas = []
+            for area in Area.objects.filter(estado="activo"):
+                total = sum(
+                    MetaIndicador.objects.filter(periodo=self, area=area).values_list(
+                        "ponderador", flat=True
+                    ),
+                    Decimal("0"),
+                )
+                if abs(total - Decimal("1")) > Decimal("0.0005"):
+                    incompletas.append(f"{area.nombre} ({total:.3f})")
+            if incompletas:
+                raise ValidationError(
+                    {
+                        "situacion": (
+                            "No se puede cerrar el período: la ponderación debe "
+                            "sumar 100 % en cada área activa. Incompletas: "
+                            + ", ".join(incompletas[:3])
+                        )
+                    }
+                )
 
 
 class Area(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
@@ -204,12 +213,8 @@ class Area(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
 
     PREFIJO = "ARE"
 
-    codigo = models.CharField(
-        "código", max_length=40, unique=True, validators=[validar_codigo]
-    )
-    nombre = models.CharField(
-        "nombre", max_length=120, validators=[validar_catalogo]
-    )
+    codigo = models.CharField("código", max_length=40, unique=True, validators=[validar_codigo])
+    nombre = models.CharField("nombre", max_length=120, validators=[validar_catalogo])
     grupo = models.CharField("grupo", max_length=40, choices=GRUPOS)
     cargo = models.ForeignKey(
         "organizacion.Cargo",
@@ -235,9 +240,7 @@ class Area(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
         related_name="areas_sgr",
         verbose_name="delegación",
     )
-    excepcion_ponderadores = models.BooleanField(
-        "excepción de ponderadores", default=False
-    )
+    excepcion_ponderadores = models.BooleanField("excepción de ponderadores", default=False)
 
     class Meta:
         verbose_name = "área"
@@ -253,14 +256,10 @@ class Indicador(ConReferencia, ConCodigoDerivado, ConEstado, BorradoLogico):
 
     PREFIJO = "IND"
 
-    codigo = models.CharField(
-        "código", max_length=40, unique=True, validators=[validar_codigo]
-    )
+    codigo = models.CharField("código", max_length=40, unique=True, validators=[validar_codigo])
     nombre = models.CharField("nombre", max_length=200, validators=[validar_texto])
     grupo = models.CharField("grupo", max_length=40, choices=GRUPOS)
-    unidad = models.CharField(
-        "unidad", max_length=12, choices=UNIDADES, default="gestiones"
-    )
+    unidad = models.CharField("unidad", max_length=12, choices=UNIDADES, default="gestiones")
     cargo = models.ForeignKey(
         "organizacion.Cargo",
         on_delete=models.PROTECT,
@@ -300,9 +299,7 @@ class MetaIndicador(ConReferencia, BorradoLogico):
         related_name="metas",
         verbose_name="indicador",
     )
-    ponderador = models.DecimalField(
-        "ponderador", max_digits=6, decimal_places=3, default=0
-    )
+    ponderador = models.DecimalField("ponderador", max_digits=6, decimal_places=3, default=0)
     meta = models.DecimalField("meta", max_digits=10, decimal_places=2, default=0)
     funcionario = models.ForeignKey(
         "cuentas.Usuario",
@@ -399,9 +396,7 @@ class RegistroGestion(ConReferencia, BorradoLogico):
     )
     cantidad = models.PositiveIntegerField("cantidad", default=1)
     detalle = models.TextField("detalle", blank=True)
-    etapa = models.CharField(
-        "etapa", max_length=12, choices=ETAPAS, default="ejecutada"
-    )
+    etapa = models.CharField("etapa", max_length=12, choices=ETAPAS, default="ejecutada")
     tipo_solicitante = models.CharField(
         "tipo de solicitante", max_length=10, choices=SOLICITANTES, default="externo"
     )
@@ -415,9 +410,7 @@ class RegistroGestion(ConReferencia, BorradoLogico):
         "estado", max_length=20, choices=ESTADOS_REGISTRO, default="registrada"
     )
     accion = models.CharField("acción", max_length=200, blank=True)
-    actividad = models.CharField(
-        "actividad", max_length=14, choices=ACTIVIDADES, blank=True
-    )
+    actividad = models.CharField("actividad", max_length=14, choices=ACTIVIDADES, blank=True)
     organizacion = models.ForeignKey(
         "comunidad.Organizacion",
         on_delete=models.PROTECT,
@@ -465,17 +458,13 @@ class RegistroGestion(ConReferencia, BorradoLogico):
         from apps.sgr.validaciones import MAX_REGISTROS_DIA, en_semana_actual
 
         if self.fecha and not en_semana_actual(self.fecha, timezone.localdate()):
-            raise ValidationError(
-                {"fecha": "Solo se registran gestiones de la semana en curso."}
-            )
+            raise ValidationError({"fecha": "Solo se registran gestiones de la semana en curso."})
         if self.fecha:
             periodo = Periodo.objects.filter(
                 inicio__lte=self.fecha, termino__gte=self.fecha
             ).first()
             if periodo and periodo.esta_cerrado():
-                raise ValidationError(
-                    {"fecha": "El período está cerrado y no admite cambios."}
-                )
+                raise ValidationError({"fecha": "El período está cerrado y no admite cambios."})
         if self.funcionario_id and self.fecha:
             mismo_dia = type(self).objects.filter(
                 funcionario_id=self.funcionario_id, fecha=self.fecha
@@ -483,9 +472,7 @@ class RegistroGestion(ConReferencia, BorradoLogico):
             if self.pk:
                 mismo_dia = mismo_dia.exclude(pk=self.pk)
             if mismo_dia.count() + 1 > MAX_REGISTROS_DIA:
-                raise ValidationError(
-                    {"fecha": f"Máximo {MAX_REGISTROS_DIA} registros por día."}
-                )
+                raise ValidationError({"fecha": f"Máximo {MAX_REGISTROS_DIA} registros por día."})
 
 
 class AjusteConducta(ConReferencia, BorradoLogico):
@@ -498,13 +485,9 @@ class AjusteConducta(ConReferencia, BorradoLogico):
     )
     tipo = models.CharField("tipo", max_length=12, choices=CONDUCTAS)
     fecha = models.DateField("fecha", default=timezone.localdate)
-    respaldo = models.CharField(
-        "respaldo", max_length=200, blank=True, validators=[validar_texto]
-    )
+    respaldo = models.CharField("respaldo", max_length=200, blank=True, validators=[validar_texto])
     medio = models.CharField("medio", max_length=12, choices=MEDIOS, blank=True)
-    valor = models.DecimalField(
-        "valor", max_digits=4, decimal_places=2, null=True, blank=True
-    )
+    valor = models.DecimalField("valor", max_digits=4, decimal_places=2, null=True, blank=True)
     periodo = models.ForeignKey(
         Periodo,
         on_delete=models.PROTECT,
@@ -664,9 +647,7 @@ class Evidencia(ConReferencia, BorradoLogico):
         # La evidencia vale con archivo o con vínculo, y debe apuntar a algo:
         # al compromiso que se cierra o al registro de origen.
         if not (self.archivo or self.vinculo):
-            raise ValidationError(
-                {"archivo": "La evidencia debe incluir un archivo o un vínculo."}
-            )
+            raise ValidationError({"archivo": "La evidencia debe incluir un archivo o un vínculo."})
         if not (self.compromiso_id or self.registro_id):
             raise ValidationError(
                 {"compromiso": "La evidencia debe estar asociada a un compromiso."}
@@ -821,9 +802,7 @@ class Alerta(ConReferencia, BorradoLogico):
     SEVERIDADES = [("alta", "Alta"), ("media", "Media"), ("baja", "Baja")]
 
     tipo = models.CharField("tipo", max_length=30, choices=TIPOS)
-    severidad = models.CharField(
-        "severidad", max_length=6, choices=SEVERIDADES, default="media"
-    )
+    severidad = models.CharField("severidad", max_length=6, choices=SEVERIDADES, default="media")
     mensaje = models.CharField("mensaje", max_length=200, validators=[validar_texto])
     area = models.ForeignKey(
         Area,

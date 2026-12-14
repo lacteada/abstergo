@@ -1,6 +1,7 @@
 """Vistas de la API `v1`: CRUD con borrado lógico, autenticación y recuperación."""
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -15,11 +16,19 @@ from apps.catalogos.models import Meta as MetaModel
 from apps.catalogos.models import SubAtencion, TipoAtencion
 from apps.ciudadanos.models import Vecino
 from apps.common.delegaciones import acotar, campo_delegacion_de
-from apps.common.permisos import puede
+from apps.common.permisos import (
+    ADMIN,
+    COORDINADOR,
+    DELEGADO,
+    FUNCIONARIO,
+    codigo_de,
+    puede,
+)
 from apps.comunidad.models import Organizacion
 from apps.cuentas import otp
 from apps.cuentas.models import Rol
 from apps.organizacion.models import Cargo, Delegacion, Territorio
+from apps.sgr import informes
 from apps.sgr.models import (
     AjusteConducta,
     Alerta,
@@ -213,16 +222,19 @@ class TareaTuboViewSet(BaseViewSet):
     # esa evidencia (realizar) es del verificador.
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
+    def get_permissions(self):
+        # La verificación se autoriza por `validation`, no por `tasks`: el
+        # verificador decide la evidencia sin administrar el kanban.
+        if self.action == "review":
+            self.modulo = "validation"
+        return super().get_permissions()
+
     @action(detail=True, methods=["post"], url_path="close")
     def close(self, request, pk=None):
         tarea = self.get_object()
         if tarea.estado not in ("en_proceso", "pendiente", "ingresada"):
-            return Response(
-                {"detail": "Solo se cierra un compromiso abierto."}, status=400
-            )
-        serializer = CierreCompromisoSerializer(
-            data=request.data, context={"request": request}
-        )
+            return Response({"detail": "Solo se cierra un compromiso abierto."}, status=400)
+        serializer = CierreCompromisoSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         archivo = serializer.validated_data.get("archivo")
         Evidencia.objects.create(
@@ -249,9 +261,7 @@ class TareaTuboViewSet(BaseViewSet):
             return Response({"detail": "Estado inválido."}, status=400)
         if not tarea.puede_pasar_a(nuevo):
             return Response({"detail": "Transición no permitida."}, status=400)
-        if nuevo == "realizada" and not puede(
-            request.user, "validation", escritura=True
-        ):
+        if nuevo == "realizada" and not puede(request.user, "validation", escritura=True):
             return Response(
                 {"detail": "Solo el verificador da por realizada una tarea."},
                 status=403,
@@ -271,9 +281,7 @@ class TareaTuboViewSet(BaseViewSet):
     @action(detail=True, methods=["post"], url_path="review")
     def review(self, request, pk=None):
         if not puede(request.user, "validation", escritura=True):
-            return Response(
-                {"detail": "Solo el verificador revisa evidencias."}, status=403
-            )
+            return Response({"detail": "Solo el verificador revisa evidencias."}, status=403)
         tarea = self.get_object()
         if tarea.estado != "por_verificar":
             return Response(
@@ -288,12 +296,20 @@ class TareaTuboViewSet(BaseViewSet):
         if not evidencias.exists():
             evidencias = tarea.evidencias.all()
         for evidencia in evidencias:
-            Validacion.objects.create(
+            validacion = Validacion(
                 evidencia=evidencia,
                 verificador=request.user,
                 decision=decision,
                 observacion=observacion,
             )
+            try:
+                validacion.full_clean()
+            except ValidationError:
+                return Response(
+                    {"detail": ("Quien registra no puede validar su propia evidencia.")},
+                    status=403,
+                )
+            validacion.save()
         tarea.refresh_from_db()
         return Response(TareaTuboSerializer(tarea).data)
 
@@ -333,9 +349,7 @@ class MeView(APIView):
 
     @extend_schema(responses=PerfilSerializer)
     def get(self, request):
-        return Response(
-            PerfilSerializer(request.user, context={"request": request}).data
-        )
+        return Response(PerfilSerializer(request.user, context={"request": request}).data)
 
 
 class LogoutView(APIView):
@@ -402,3 +416,128 @@ class NuevaPasswordView(APIView):
         if errores:
             return Response({"detail": errores}, status=400)
         return Response({"detail": "Contraseña actualizada."})
+
+
+class ResumenSGRView(APIView):
+    """Tablero calculado para la app: cargos, pestañas y resumen del tubo.
+
+    La app no recalcula ponderadores ni avances; recibe números listos.
+    """
+
+    permission_classes = [IsAuthenticated, PermisoPorRol]
+    modulo = "sgr_records"
+
+    def get(self, request):
+        codigo = codigo_de(request.user)
+        if codigo not in {ADMIN, COORDINADOR, DELEGADO, FUNCIONARIO}:
+            return Response({"detail": "Tu rol no consulta el resumen SGR."}, status=403)
+        periodo_id = request.query_params.get("periodo")
+        periodo = (
+            Periodo.objects.filter(pk=periodo_id).first()
+            if periodo_id
+            else Periodo.objects.order_by("-inicio").first()
+        )
+        if periodo is None:
+            return Response({"detail": "No hay períodos cargados."}, status=400)
+
+        delegacion = None
+        if codigo in {ADMIN, COORDINADOR}:
+            delegacion_id = request.query_params.get("delegacion")
+            if delegacion_id:
+                delegacion = Delegacion.objects.filter(pk=delegacion_id).first()
+                if delegacion is None:
+                    return Response({"detail": "Delegación no encontrada."}, status=404)
+        else:
+            delegacion = request.user.delegacion or request.user.delegaciones_autorizadas.first()
+            if delegacion is None:
+                return Response({"detail": "Sin delegación activa."}, status=400)
+
+        cargos = informes.cargos_con_areas(periodo, delegacion)
+        propias = set()
+        if codigo == FUNCIONARIO:
+            propias = set(
+                MetaIndicador.objects.filter(periodo=periodo, funcionario=request.user).values_list(
+                    "area_id", flat=True
+                )
+            )
+            for cargo in cargos:
+                cargo["areas"] = [
+                    area
+                    for area in cargo["areas"]
+                    if area.responsable_id == request.user.id or area.pk in propias
+                ]
+            cargos = [cargo for cargo in cargos if cargo["areas"]]
+
+        cargo_filtro = request.query_params.get("cargo")
+        if cargo_filtro:
+            cargos = [cargo for cargo in cargos if cargo["cargo"] == cargo_filtro]
+        area_filtro = request.query_params.get("area")
+        if area_filtro:
+            for cargo in cargos:
+                cargo["areas"] = [
+                    area for area in cargo["areas"] if str(area.pk) == str(area_filtro)
+                ]
+            cargos = [cargo for cargo in cargos if cargo["areas"]]
+
+        resumen = informes.resumen_delegacion(periodo, delegacion)
+        if codigo == FUNCIONARIO:
+            resumen = [
+                fila
+                for fila in resumen
+                if fila["area"].responsable_id == request.user.id or fila["area"].pk in propias
+            ]
+
+        return Response(
+            {
+                "periodo": {
+                    "id": periodo.pk,
+                    "nombre": periodo.nombre,
+                    "inicio": periodo.inicio.isoformat(),
+                    "termino": periodo.termino.isoformat(),
+                    "dias_totales": periodo.dias_totales,
+                    "umbral_ambar": float(periodo.umbral_ambar),
+                },
+                "delegacion": (
+                    {"id": delegacion.pk, "nombre": delegacion.nombre} if delegacion else None
+                ),
+                "cargos": [
+                    {
+                        "cargo": cargo["cargo"],
+                        "hoja": cargo["hoja"],
+                        "areas": [
+                            {
+                                "id": area.pk,
+                                "nombre": area.nombre,
+                                "grupo": area.grupo,
+                                "responsable": (
+                                    (area.responsable.get_full_name() or area.responsable.email)
+                                    if area.responsable
+                                    else None
+                                ),
+                                "matriz": informes.matriz_serializada(
+                                    informes.matriz_area(periodo, area)
+                                ),
+                            }
+                            for area in cargo["areas"]
+                        ],
+                    }
+                    for cargo in cargos
+                ],
+                "resumen": [
+                    {
+                        "area": fila["area"].nombre,
+                        "responsable": (
+                            (
+                                fila["area"].responsable.get_full_name()
+                                or fila["area"].responsable.email
+                            )
+                            if fila["area"].responsable
+                            else None
+                        ),
+                        "matriz": informes.matriz_serializada(fila["matriz"]),
+                    }
+                    for fila in resumen
+                ],
+                "tubo": informes.resumen_tubo(delegacion),
+            }
+        )

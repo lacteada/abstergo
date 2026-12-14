@@ -13,6 +13,7 @@ from apps.sgr.models import (
     AjusteConducta,
     Area,
     Ausencia,
+    Comentario,
     Evidencia,
     Indicador,
     MetaIndicador,
@@ -71,9 +72,7 @@ def test_el_registro_no_supera_los_siete_del_dia(crear_usuario):
         RegistroGestion.objects.create(
             fecha=hoy, area=area, indicador=indicador, funcionario=usuario
         )
-    octavo = RegistroGestion(
-        fecha=hoy, area=area, indicador=indicador, funcionario=usuario
-    )
+    octavo = RegistroGestion(fecha=hoy, area=area, indicador=indicador, funcionario=usuario)
     with pytest.raises(ValidationError):
         octavo.clean()
 
@@ -98,14 +97,22 @@ def test_el_tablero_responde_al_admin(cliente, crear_usuario):
     assert cliente.get(reverse("sgr:tablero")).status_code == 200
 
 
-def test_la_api_de_registros_escribe_solo_quien_corresponde(cliente, crear_usuario):
+def test_la_api_de_registros_lee_el_contexto_y_escribe_solo_quien_corresponde(
+    cliente, crear_usuario
+):
     admin = crear_usuario("admin@test.cl", codigo="admin")
     cliente.force_login(admin)
     assert cliente.get("/api/v1/sgr-records/").status_code == 200
 
-    sin_lectura = crear_usuario("ver@test.cl", codigo="verificador")
-    cliente.force_login(sin_lectura)
-    assert cliente.get("/api/v1/sgr-records/").status_code == 403
+    verificador = crear_usuario("ver@test.cl", codigo="verificador")
+    cliente.force_login(verificador)
+    # Lee el contexto de la actividad que respalda la evidencia.
+    assert cliente.get("/api/v1/sgr-records/").status_code == 200
+    # No escribe registros: esa potestad sigue en admin, delegado y funcionario.
+    assert (
+        cliente.post("/api/v1/sgr-records/", data={}, content_type="application/json").status_code
+        == 403
+    )
 
 
 def test_los_periodos_calculan_sus_dias():
@@ -161,9 +168,7 @@ def test_un_periodo_cerrado_bloquea_el_registro(crear_usuario):
         termino=hoy + timedelta(days=5),
         situacion="cerrado",
     )
-    registro = RegistroGestion(
-        fecha=hoy, area=area, indicador=indicador, funcionario=usuario
-    )
+    registro = RegistroGestion(fecha=hoy, area=area, indicador=indicador, funcionario=usuario)
     with pytest.raises(ValidationError):
         registro.clean()
 
@@ -195,9 +200,7 @@ def test_la_validacion_no_la_puede_hacer_quien_registra(crear_usuario):
     with pytest.raises(ValidationError):
         propia.clean()
 
-    Validacion.objects.create(
-        evidencia=evidencia, verificador=verificador, decision="aprobada"
-    )
+    Validacion.objects.create(evidencia=evidencia, verificador=verificador, decision="aprobada")
     registro.refresh_from_db()
     evidencia.refresh_from_db()
     assert evidencia.estado_revision == "aprobada"
@@ -364,8 +367,9 @@ def test_la_actividad_ya_no_exige_evidencia_al_crearse(cliente, crear_usuario):
     cliente.force_login(usuario)
     respuesta = cliente.post(
         reverse("sgr:registros_nueva"),
-        _datos_registro(usuario, area, indicador, contacto_nombre="Ana",
-                        contacto_telefono="912345678"),
+        _datos_registro(
+            usuario, area, indicador, contacto_nombre="Ana", contacto_telefono="912345678"
+        ),
     )
     assert respuesta.status_code == 302
     assert RegistroGestion.objects.count() == 1
@@ -418,17 +422,13 @@ def test_cerrar_el_compromiso_exige_evidencia(cliente, crear_usuario, centro):
     assert evidencia.autor == funcionario
 
 
-def test_solo_el_verificador_da_el_compromiso_por_realizado(
-    cliente, crear_usuario, centro
-):
+def test_solo_el_verificador_da_el_compromiso_por_realizado(cliente, crear_usuario, centro):
     from apps.tubo.models import TareaTubo
 
     funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
     verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
     tarea = _compromiso(centro, funcionario)
-    Evidencia.objects.create(
-        compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto"
-    )
+    Evidencia.objects.create(compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto")
     TareaTubo.objects.filter(pk=tarea.pk).update(estado="por_verificar")
     tarea.refresh_from_db()
 
@@ -454,17 +454,13 @@ def test_solo_el_verificador_da_el_compromiso_por_realizado(
     assert tarea.estado == "realizada"
 
 
-def test_el_verificador_devuelve_el_compromiso_a_proceso(
-    cliente, crear_usuario, centro
-):
+def test_el_verificador_devuelve_el_compromiso_a_proceso(cliente, crear_usuario, centro):
     from apps.tubo.models import TareaTubo
 
     funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
     verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
     tarea = _compromiso(centro, funcionario)
-    Evidencia.objects.create(
-        compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto"
-    )
+    Evidencia.objects.create(compromiso=tarea, autor=funcionario, vinculo="https://ejemplo.cl/foto")
     TareaTubo.objects.filter(pk=tarea.pk).update(estado="por_verificar")
 
     cliente.force_login(verificador)
@@ -496,9 +492,7 @@ def test_la_meta_se_puede_asignar_a_un_funcionario(crear_usuario, centro):
     from apps.organizacion.models import Delegacion
 
     usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
-    area = Area.objects.create(
-        nombre="Gestor 1", grupo="gestor-social", delegacion=centro
-    )
+    area = Area.objects.create(nombre="Gestor 1", grupo="gestor-social", delegacion=centro)
     indicador = Indicador.objects.create(nombre="Visitas", grupo="gestor-social")
     hoy = timezone.localdate()
     periodo = Periodo.objects.create(
@@ -545,10 +539,12 @@ def test_el_ajuste_de_conductas_respeta_los_topes_del_periodo():
         tope_ajuste=Decimal("0.30"),
     )
     area = _area()
-    AjusteConducta.objects.create(area=area, tipo="felicitacion", periodo=periodo,
-                                  respaldo="Oficio 1")
-    AjusteConducta.objects.create(area=area, tipo="felicitacion", periodo=periodo,
-                                  respaldo="Oficio 2")
+    AjusteConducta.objects.create(
+        area=area, tipo="felicitacion", periodo=periodo, respaldo="Oficio 1"
+    )
+    AjusteConducta.objects.create(
+        area=area, tipo="felicitacion", periodo=periodo, respaldo="Oficio 2"
+    )
     AjusteConducta.objects.create(area=area, tipo="reclamo", periodo=periodo)
     resultado = ajuste_conductas(
         list(AjusteConducta.objects.filter(area=area, periodo=periodo)), periodo
@@ -575,3 +571,201 @@ def test_el_formulario_bloquea_reclamos_sobre_el_tope(crear_usuario):
     )
     assert formulario.is_valid() is False
     assert "máximo" in str(formulario.errors)
+
+
+def _periodo_basico(nombre):
+    hoy = timezone.localdate()
+    return Periodo.objects.create(
+        nombre=nombre, inicio=hoy - timedelta(days=5), termino=hoy + timedelta(days=5)
+    )
+
+
+def test_la_ponderacion_no_supera_el_100():
+    from apps.sgr.forms import MetaIndicadorForm
+
+    periodo = _periodo_basico("Período ponderación")
+    area = _area()
+    uno = Indicador.objects.create(nombre="Indicador uno", grupo="gestor-social")
+    dos = Indicador.objects.create(nombre="Indicador dos", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=uno,
+        ponderador=Decimal("0.500"),
+        meta=10,
+    )
+    formulario = MetaIndicadorForm(
+        data={
+            "periodo": periodo.pk,
+            "area": area.pk,
+            "indicador": dos.pk,
+            "ponderador": "0.600",
+            "meta": "10",
+        }
+    )
+    assert formulario.is_valid() is False
+    assert "ponderador" in formulario.errors
+
+
+def test_no_cierra_un_periodo_con_ponderacion_incompleta():
+    periodo = _periodo_basico("Período incompleto")
+    area = _area()
+    indicador = Indicador.objects.create(nombre="Indicador incompleto", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("0.500"),
+        meta=10,
+    )
+    periodo.situacion = "cerrado"
+    with pytest.raises(ValidationError):
+        periodo.full_clean()
+
+
+def test_cierra_un_periodo_con_ponderacion_completa():
+    periodo = _periodo_basico("Período completo")
+    area = _area()
+    indicador = Indicador.objects.create(nombre="Indicador completo", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("1.000"),
+        meta=10,
+    )
+    periodo.situacion = "cerrado"
+    periodo.full_clean()
+
+
+def test_la_actividad_reciente_calcula_ultimo_ingreso_y_promedio(crear_usuario):
+    usuario = crear_usuario("fun@test.cl", codigo="funcionario")
+    periodo = _periodo_basico("Período actividad")
+    area = Area.objects.create(nombre="Gestor actividad", grupo="gestor-social")
+    indicador = Indicador.objects.create(nombre="Atención actividad", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("1.000"),
+        meta=10,
+    )
+    hoy = timezone.localdate()
+    RegistroGestion.objects.create(
+        area=area,
+        indicador=indicador,
+        funcionario=usuario,
+        fecha=hoy,
+        cantidad=2,
+        contacto_nombre="Ana",
+        contacto_telefono="912345678",
+    )
+    resumen = servicios.resumen_area(periodo, area)
+    assert resumen["ingresos"] == 1
+    assert resumen["ultimo_ingreso"] == hoy
+    assert resumen["dias_sin_ingreso"] == 0
+    assert resumen["promedio_diario"] > 0
+
+
+def test_el_comentario_conserva_autor_fecha_y_registro(cliente, crear_usuario, centro):
+    usuario = crear_usuario("coord@test.cl", codigo="coordinador", delegacion=centro)
+    periodo = _periodo_basico("Período comentario")
+    area = Area.objects.create(nombre="Área comentario", grupo="gestor-social", delegacion=centro)
+    indicador = Indicador.objects.create(nombre="Atención comentario", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("1.000"),
+        meta=10,
+    )
+    registro = RegistroGestion.objects.create(
+        area=area,
+        indicador=indicador,
+        funcionario=usuario,
+        fecha=timezone.localdate(),
+        cantidad=1,
+        contacto_nombre="Ana",
+        contacto_telefono="912345678",
+    )
+    cliente.force_login(usuario)
+    respuesta = cliente.post(
+        reverse("sgr:comentarios_nueva"),
+        {"registro": registro.pk, "texto": "Consulta de coordinación"},
+    )
+    assert respuesta.status_code == 302
+    comentario = Comentario.objects.get(registro=registro)
+    assert comentario.autor == usuario
+    assert comentario.texto == "Consulta de coordinación"
+    assert comentario.fecha is not None
+
+
+def test_el_tablero_responde_en_menos_de_cinco_segundos(cliente, crear_usuario):
+    from time import perf_counter
+
+    admin = crear_usuario("admin-rendimiento@test.cl", codigo="admin")
+    periodo = _periodo_basico("Período rendimiento")
+    area = Area.objects.create(nombre="Área rendimiento", grupo="gestor-social")
+    indicador = Indicador.objects.create(nombre="Atención rendimiento", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("1.000"),
+        meta=10,
+    )
+    cliente.force_login(admin)
+    inicio = perf_counter()
+    respuesta = cliente.get(reverse("sgr:tablero"))
+    transcurrido = perf_counter() - inicio
+    assert respuesta.status_code == 200
+    assert transcurrido < 5
+
+
+def test_el_login_responde_en_menos_de_dos_segundos(cliente):
+    from time import perf_counter
+
+    inicio = perf_counter()
+    respuesta = cliente.get(reverse("cuentas:login"))
+    transcurrido = perf_counter() - inicio
+    assert respuesta.status_code == 200
+    assert transcurrido < 2
+
+
+def test_la_evidencia_puede_adjuntarse_a_un_registro(cliente, crear_usuario, centro):
+    admin = crear_usuario("admin-ev@test.cl", codigo="admin")
+    periodo = _periodo_basico("Período evidencia")
+    area = Area.objects.create(nombre="Área evidencia", grupo="gestor-social", delegacion=centro)
+    indicador = Indicador.objects.create(nombre="Atención evidencia", grupo="gestor-social")
+    MetaIndicador.objects.create(
+        periodo=periodo,
+        area=area,
+        indicador=indicador,
+        ponderador=Decimal("1.000"),
+        meta=10,
+    )
+    registro = RegistroGestion.objects.create(
+        area=area,
+        indicador=indicador,
+        funcionario=admin,
+        fecha=timezone.localdate(),
+        cantidad=1,
+        contacto_nombre="Ana",
+        contacto_telefono="912345678",
+    )
+    cliente.force_login(admin)
+    respuesta = cliente.get(reverse("sgr:registros_consultar", args=[registro.pk]))
+    assert respuesta.status_code == 200
+    assert "Adjuntar evidencia" in respuesta.content.decode()
+
+    respuesta = cliente.post(
+        reverse("sgr:evidencias_nueva"),
+        {
+            "registro": registro.pk,
+            "vinculo": "https://example.com/evidencia.pdf",
+            "tipo": "informe",
+        },
+    )
+    assert respuesta.status_code == 302
+    evidencia = Evidencia.objects.get(registro=registro)
+    assert evidencia.autor == admin

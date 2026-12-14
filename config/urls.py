@@ -20,9 +20,11 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.common.autocomplete import Autocompletar
 from apps.common.galeria import Galeria
+from apps.common.health import salud
 from apps.panel.calidad import Calidad
 
 urlpatterns = [
+    path("health/", salud, name="health"),
     path("calidad/", Calidad.as_view(), name="calidad"),
     path("ui/", Galeria.as_view(), name="ui"),
     path("admin/", admin.site.urls),

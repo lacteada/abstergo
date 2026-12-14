@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
 
 from apps.atenciones.forms import AtencionForm
 from apps.atenciones.models import Atencion
+from apps.casos.models import CasoSocial
 from apps.ciudadanos.models import Vecino
 from apps.ciudadanos.servicios import buscar_vecinos, vecinos_autorizados
 from apps.common.delegaciones import activa
@@ -80,19 +82,14 @@ class CrearAtencion(LoginRequiredMixin, PermisoRequeridoMixin, View):
         return render(request, self._plantilla(), self._contexto(request))
 
     def post(self, request):
-        vecino = get_object_or_404(
-            vecinos_autorizados(request), pk=request.POST.get("vecino")
-        )
-        form = AtencionForm(request.POST)
+        vecino = get_object_or_404(vecinos_autorizados(request), pk=request.POST.get("vecino"))
+        form = AtencionForm(request.POST, instance=Atencion(vecino=vecino))
         if form.is_valid():
             atencion = form.save(commit=False)
-            atencion.vecino = vecino
             atencion.funcionario = request.user
             # La delegación sale del contexto autorizado del usuario; si su
             # perfil no tiene una activa, cae al territorio del vecino.
-            atencion.delegacion = (
-                activa(request) or request.user.delegacion or vecino.territorio
-            )
+            atencion.delegacion = activa(request) or request.user.delegacion or vecino.territorio
             atencion.save()
             registrar(request, "crear", atencion, "Alta desde Crear Atención")
             messages.success(
@@ -119,6 +116,14 @@ class CrearAtencion(LoginRequiredMixin, PermisoRequeridoMixin, View):
             encontrados = buscar_vecinos(consulta, request)
             if vecino is None and encontrados.count() == 1:
                 vecino = encontrados.first()
+        caso = None
+        caso_id = request.GET.get("caso")
+        if caso_id:
+            caso = get_object_or_404(CasoSocial, pk=caso_id)
+            if not vecinos_autorizados(request).filter(pk=caso.vecino_id).exists():
+                raise Http404("Caso fuera de tu ámbito.")
+            if vecino is None or vecino.pk != caso.vecino_id:
+                vecino = caso.vecino
         if vecino is not None:
             registrar(request, "ver", vecino, "Acceso al historial del vecino")
         return {
@@ -127,8 +132,10 @@ class CrearAtencion(LoginRequiredMixin, PermisoRequeridoMixin, View):
             "buscado": bool(consulta),
             "encontrados": encontrados,
             "vecino": vecino,
+            "caso": caso,
+            "gestiones": caso.gestiones if caso else [],
             "historial": vecino.atenciones.all() if vecino else [],
-            "form": form or AtencionForm(),
+            "form": form or AtencionForm(initial={"caso": caso} if caso else None),
         }
 
 

@@ -7,8 +7,19 @@
 
   <h1 class="titulo">{{ titulo_panel }}</h1>
   <p class="subtitulo">
+    {{ shell.subtitulo|default:"SISTEMA MUNICIPAL" }} ·
     {{ user.get_full_name|default:user.email }} · {{ user.rol|default:"sin rol" }}
   </p>
+
+  {% if shell.items %}
+    <section class="panel-caja">
+      <h2>{{ shell.hoja }}</h2>
+      <p class="subtitulo">Ítems de la matriz del cliente</p>
+      <div class="acciones-chips">
+        {% for item in shell.items %}<span class="chip">{{ item }}</span>{% endfor %}
+      </div>
+    </section>
+  {% endif %}
 
   {% if principal %}
     <p class="boton-principal-caja" data-guia-id="principal">

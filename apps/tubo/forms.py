@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.common.forms import FormularioCRUD, describir_campos, marcar_errores
+from apps.common.lenguaje import ETIQUETAS_CARTA_CAMPOS, ETIQUETAS_TUBO_CAMPOS
 from apps.sgr.models import Evidencia
 from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo.models import Carta, TareaTubo
@@ -43,6 +44,9 @@ class TareaTuboForm(FormularioCRUD):
         super().__init__(*args, **kwargs)
         # El orden lo administra el tablero (kanban), no la persona.
         self.fields["orden"].widget = forms.HiddenInput()
+        for campo, etiqueta in ETIQUETAS_TUBO_CAMPOS.items():
+            if campo in self.fields:
+                self.fields[campo].label = etiqueta
 
 
 class CierreForm(forms.Form):
@@ -90,9 +94,7 @@ class CierreForm(forms.Form):
         mensaje = falta_evidencia_cierre(archivo, vinculo)
         if mensaje:
             raise ValidationError({"archivo": mensaje})
-        prueba = Evidencia(
-            archivo=archivo, vinculo=vinculo or "", compromiso=self.compromiso
-        )
+        prueba = Evidencia(archivo=archivo, vinculo=vinculo or "", compromiso=self.compromiso)
         try:
             prueba.clean()
         except ValidationError as error:
@@ -104,7 +106,7 @@ class VerificacionForm(forms.Form):
     """Decisión del verificador sobre la evidencia del cierre."""
 
     decision = forms.ChoiceField(
-        label="Decisión",
+        label="DECISION",
         choices=(
             ("aprobada", "Aprobar y dar por realizado"),
             ("correccion", "Pedir corrección"),
@@ -112,7 +114,7 @@ class VerificacionForm(forms.Form):
         ),
     )
     observacion = forms.CharField(
-        label="Observación",
+        label="OBSERVACION",
         required=False,
         widget=forms.Textarea(attrs={"rows": 2}),
     )
@@ -144,3 +146,9 @@ class CartaForm(FormularioCRUD):
             "estado",
             "observacion",
         )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo, etiqueta in ETIQUETAS_CARTA_CAMPOS.items():
+            if campo in self.fields:
+                self.fields[campo].label = etiqueta

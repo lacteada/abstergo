@@ -22,6 +22,19 @@ renderizó, no al listado.
   </div>
 </form>
 
+{% if caso %}
+  <div class="aviso">
+    <p>
+      <strong>Caso {{ caso.referencia }}</strong>
+      · {{ caso.atenciones.count }} de 3 gestiones registradas.
+      <a href="{% url 'casos:casos_consultar' caso.pk %}">Ver caso</a>
+    </p>
+    {% if caso.atenciones_restantes == 0 %}
+      <p class="error">El caso ya tiene las tres gestiones.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
 {% if vecino %}
   <div class="flujo-atencion-horizontal">
     {# Columna Izquierda: Ficha del vecino e historial de atenciones #}

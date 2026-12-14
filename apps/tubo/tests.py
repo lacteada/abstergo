@@ -101,9 +101,7 @@ def test_mover_rechaza_una_transicion_no_permitida(cliente, crear_usuario, centr
     tarea = TareaTubo.objects.create(titulo="Tarea", delegacion=centro)
     delegado = crear_usuario("del@test.cl", codigo="delegado", delegacion=centro)
     cliente.force_login(delegado)
-    respuesta = cliente.post(
-        reverse("tubo:tareas_mover", args=[tarea.pk]), {"estado": "realizada"}
-    )
+    respuesta = cliente.post(reverse("tubo:tareas_mover", args=[tarea.pk]), {"estado": "realizada"})
     assert respuesta.status_code == 400
     tarea.refresh_from_db()
     assert tarea.estado == "ingresada"
@@ -221,17 +219,122 @@ def test_el_kanban_de_cartas_agrupa_por_estado(cliente, crear_usuario, centro):
 def test_mover_una_carta_cambia_su_estado(cliente, crear_usuario, centro):
     from apps.tubo.models import Carta
 
-    carta = Carta.objects.create(
-        asunto="Oficio B", delegacion=centro, estado="en_proceso"
-    )
+    carta = Carta.objects.create(asunto="Oficio B", delegacion=centro, estado="en_proceso")
     delegado = crear_usuario("del@test.cl", codigo="delegado", delegacion=centro)
     cliente.force_login(delegado)
 
-    respuesta = cliente.post(
-        reverse("tubo:cartas_mover", args=[carta.pk]), {"estado": "aprobada"}
-    )
+    respuesta = cliente.post(reverse("tubo:cartas_mover", args=[carta.pk]), {"estado": "aprobada"})
 
     assert respuesta.status_code == 200
     assert respuesta.json()["estado"] == "aprobada"
     carta.refresh_from_db()
     assert carta.estado == "aprobada"
+
+
+def test_el_verificador_no_valida_su_propia_evidencia(cliente, crear_usuario, centro):
+    from apps.sgr.models import Evidencia, Validacion
+
+    tarea = TareaTubo.objects.create(
+        titulo="Cierre propio",
+        delegacion=centro,
+        estado="por_verificar",
+    )
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    Evidencia.objects.create(
+        compromiso=tarea,
+        autor=verificador,
+        vinculo="https://example.com/evidencia.pdf",
+    )
+    cliente.force_login(verificador)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_verificar", args=[tarea.pk]),
+        {"decision": "aprobada"},
+    )
+
+    assert respuesta.status_code == 403
+    assert Validacion.objects.count() == 0
+
+
+def test_el_verificador_aprueba_la_evidencia_de_otro(cliente, crear_usuario, centro):
+    from apps.sgr.models import Evidencia, Validacion
+
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Cierre ajeno",
+        delegacion=centro,
+        estado="por_verificar",
+        responsable=funcionario,
+    )
+    Evidencia.objects.create(
+        compromiso=tarea,
+        autor=funcionario,
+        vinculo="https://example.com/evidencia.pdf",
+    )
+    cliente.force_login(verificador)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_verificar", args=[tarea.pk]),
+        {"decision": "aprobada"},
+    )
+
+    assert respuesta.status_code == 302
+    tarea.refresh_from_db()
+    assert tarea.estado == "realizada"
+    assert Validacion.objects.filter(decision="aprobada").count() == 1
+
+
+def test_el_verificador_no_verifica_una_tarea_fuera_de_cola(cliente, crear_usuario, centro):
+    from apps.sgr.models import Evidencia, Validacion
+
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Aún en proceso",
+        delegacion=centro,
+        estado="en_proceso",
+        responsable=funcionario,
+    )
+    Evidencia.objects.create(
+        compromiso=tarea,
+        autor=funcionario,
+        vinculo="https://example.com/evidencia.pdf",
+    )
+    cliente.force_login(verificador)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_verificar", args=[tarea.pk]),
+        {"decision": "aprobada"},
+    )
+
+    assert respuesta.status_code == 302
+    assert Validacion.objects.count() == 0
+
+
+def test_el_tablero_usa_el_lenguaje_del_cliente(cliente, crear_usuario, centro):
+    usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    cliente.force_login(usuario)
+
+    respuesta = cliente.get(reverse("tubo:tablero"))
+
+    contenido = respuesta.content.decode()
+    assert "TUBO DE TRABAJO" in contenido
+    assert "INGRESADO" in contenido
+
+
+def test_el_funcionario_ve_solo_sus_compromisos_en_el_tablero(cliente, crear_usuario, centro):
+    usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    TareaTubo.objects.create(titulo="MIA", delegacion=centro, responsable=usuario)
+    TareaTubo.objects.create(titulo="AJENA", delegacion=centro, responsable=otro)
+    cliente.force_login(usuario)
+
+    respuesta = cliente.get(reverse("tubo:tablero"))
+    contenido = respuesta.content.decode()
+    assert "MIA" in contenido
+    assert "AJENA" not in contenido
+
+    respuesta = cliente.get(reverse("tubo:tablero") + "?mios=0")
+    contenido = respuesta.content.decode()
+    assert "AJENA" in contenido

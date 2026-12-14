@@ -69,7 +69,7 @@ def settings_sqlite(destino):
         "from pathlib import Path\n"
         "ALLOWED_HOSTS=['testserver','localhost','127.0.0.1']\n"
         "DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3',"
-        f"'NAME':{str(Path(destino) / 'verif.sqlite3')!r}}}\n"
+        f"'NAME':{str(Path(destino) / 'verif.sqlite3')!r}}}}}\n"
         f"MEDIA_ROOT={str(Path(destino) / 'media')!r}\n"
     )
 
