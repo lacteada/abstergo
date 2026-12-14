@@ -128,6 +128,7 @@
 
   function empezar(evento) {
     if (!escribir || evento.button > 0) return;
+    if (evento.currentTarget.dataset.gestionable !== "1") return;
     if (evento.target.closest(".kanban-nota")) return;
     arrastrada = evento.currentTarget;
     origen = arrastrada.parentNode;
@@ -247,7 +248,7 @@
   }
 
   if (escribir) {
-    kanban.querySelectorAll(".kanban-tarjeta").forEach(function (tarjeta) {
+    kanban.querySelectorAll('.kanban-tarjeta[data-gestionable="1"]').forEach(function (tarjeta) {
       tarjeta.addEventListener("pointerdown", empezar);
     });
   }

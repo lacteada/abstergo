@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 
 from apps.common.forms import FormularioCRUD, describir_campos, marcar_errores
 from apps.common.lenguaje import ETIQUETAS_CARTA_CAMPOS, ETIQUETAS_TUBO_CAMPOS
+from apps.common.permisos import FUNCIONARIO, codigo_de
 from apps.sgr.models import Evidencia
 from apps.sgr.validaciones import falta_evidencia_cierre
 from apps.tubo.models import Carta, TareaTubo
@@ -55,6 +56,14 @@ class TareaTuboForm(FormularioCRUD):
         for campo, etiqueta in ETIQUETAS_TUBO_CAMPOS.items():
             if campo in self.fields:
                 self.fields[campo].label = etiqueta
+        # Reasignar es atribución de la delegación: al editar, el funcionario
+        # mantiene su propio compromiso y no puede moverlo a otra persona.
+        if (
+            self.request
+            and self.instance.pk
+            and codigo_de(self.request.user) == FUNCIONARIO
+        ):
+            self.fields["responsable"].disabled = True
 
     def clean(self):
         datos = super().clean()

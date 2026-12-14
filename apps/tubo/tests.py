@@ -358,6 +358,115 @@ def test_el_tablero_usa_el_lenguaje_del_cliente(cliente, crear_usuario, centro):
     assert "Ingresado" in contenido
 
 
+def test_el_funcionario_no_mueve_compromisos_ajenos(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    tarea = TareaTubo.objects.create(titulo="Ajena", delegacion=centro, responsable=otro)
+    cliente.force_login(funcionario)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_mover", args=[tarea.pk]),
+        {"estado": "pendiente"},
+        HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+    )
+
+    assert respuesta.status_code == 403
+    tarea.refresh_from_db()
+    assert tarea.estado == "ingresada"
+
+
+def test_el_funcionario_mueve_su_propio_compromiso(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Propia", delegacion=centro, responsable=funcionario
+    )
+    cliente.force_login(funcionario)
+
+    respuesta = cliente.post(
+        reverse("tubo:tareas_mover", args=[tarea.pk]),
+        {"estado": "pendiente"},
+        HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+    )
+
+    assert respuesta.status_code == 200
+    tarea.refresh_from_db()
+    assert tarea.estado == "pendiente"
+
+
+def test_el_funcionario_no_reasigna_ningun_compromiso(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    propia = TareaTubo.objects.create(
+        titulo="Propia", delegacion=centro, responsable=funcionario
+    )
+    ajena = TareaTubo.objects.create(titulo="Ajena", delegacion=centro, responsable=otro)
+    cliente.force_login(funcionario)
+
+    for tarea in (propia, ajena):
+        respuesta = cliente.post(
+            reverse("tubo:tareas_reasignar", args=[tarea.pk]), {"responsable": otro.pk}
+        )
+        assert respuesta.status_code == 403
+
+    propia.refresh_from_db()
+    ajena.refresh_from_db()
+    assert propia.responsable == funcionario
+    assert ajena.responsable == otro
+
+
+def test_el_funcionario_no_edita_ni_cierra_compromisos_ajenos(cliente, crear_usuario, centro):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    propia = TareaTubo.objects.create(
+        titulo="Propia", delegacion=centro, responsable=funcionario, estado="en_proceso"
+    )
+    ajena = TareaTubo.objects.create(
+        titulo="Ajena", delegacion=centro, responsable=otro, estado="en_proceso"
+    )
+    cliente.force_login(funcionario)
+
+    assert cliente.get(reverse("tubo:tareas_editar", args=[propia.pk])).status_code == 200
+    assert cliente.get(reverse("tubo:tareas_editar", args=[ajena.pk])).status_code == 403
+    assert cliente.get(reverse("tubo:tareas_cerrar", args=[propia.pk])).status_code == 200
+    assert cliente.get(reverse("tubo:tareas_cerrar", args=[ajena.pk])).status_code == 403
+
+
+def test_la_api_no_deja_que_el_funcionario_toque_compromisos_ajenos(
+    cliente, crear_usuario, centro
+):
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)
+    propia = TareaTubo.objects.create(
+        titulo="Propia", delegacion=centro, responsable=funcionario
+    )
+    ajena = TareaTubo.objects.create(titulo="Ajena", delegacion=centro, responsable=otro)
+    cliente.force_login(funcionario)
+
+    mover = cliente.post(
+        f"/api/v1/tasks/{ajena.pk}/move/",
+        data=json.dumps({"status": "pendiente"}),
+        content_type="application/json",
+    )
+    editar = cliente.patch(
+        f"/api/v1/tasks/{ajena.pk}/",
+        data=json.dumps({"title": "Cambiada"}),
+        content_type="application/json",
+    )
+    reasignar = cliente.patch(
+        f"/api/v1/tasks/{propia.pk}/",
+        data=json.dumps({"assignee": otro.pk}),
+        content_type="application/json",
+    )
+
+    assert mover.status_code == 403
+    assert editar.status_code == 403
+    assert reasignar.status_code == 403
+    ajena.refresh_from_db()
+    propia.refresh_from_db()
+    assert ajena.titulo == "Ajena"
+    assert propia.responsable == funcionario
+
+
 def test_el_funcionario_ve_solo_sus_compromisos_en_el_tablero(cliente, crear_usuario, centro):
     usuario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
     otro = crear_usuario("otro@test.cl", codigo="funcionario", delegacion=centro)

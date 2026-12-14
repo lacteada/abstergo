@@ -26,9 +26,9 @@
   <td class="acciones">
     <ul class="acciones-lista">
       <li><a class="accion" href="{% url 'tubo:tareas_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>
-      {% if puede_escribir and fila.puede_cerrarse %}
+      {% if fila.gestionable and fila.puede_cerrarse %}
       <li><a class="accion" href="{% url 'tubo:tareas_cerrar' fila.pk %}" title="Cerrar con evidencia" aria-label="Cerrar con evidencia">{% include 'iconos/guardar.html' %}<span>Cerrar</span></a></li>
-      {% elif puede_escribir and fila.accion_destino %}
+      {% elif fila.gestionable and fila.accion_destino %}
       <li>
         <form method="post" action="{% url 'tubo:tareas_mover' fila.pk %}">
           {% csrf_token %}
@@ -37,7 +37,7 @@
         </form>
       </li>
       {% endif %}
-      {% if puede_escribir %}
+      {% if fila.gestionable %}
       <li><a class="accion" href="{% url 'tubo:tareas_editar' fila.pk %}" data-modal title="Editar" aria-label="Editar">{% include 'iconos/editar.html' %}<span>Editar</span></a></li>
       {% if fila.eliminado %}
         <li><a class="accion" href="{% url 'tubo:tareas_reactivar' fila.pk %}" data-reactivar title="Reactivar" aria-label="Reactivar">{% include 'iconos/activar.html' %}<span>Reactivar</span></a></li>

@@ -18,7 +18,9 @@
   <td class="acciones">
     <ul class="acciones-lista">
       <li><a class="accion" href="{% url 'tubo:tareas_consultar' fila.pk %}" data-modal title="Consultar" aria-label="Consultar">{% include 'iconos/ver.html' %}<span>Consultar</span></a></li>
+      {% if puede_escribir and fila.gestionable %}
       <li><a class="accion" href="{% url 'tubo:tareas_editar' fila.pk %}" data-modal title="Editar" aria-label="Editar">{% include 'iconos/editar.html' %}<span>Editar</span></a></li>
+      {% endif %}
     </ul>
   </td>
 {% endblock %}

@@ -59,6 +59,32 @@ class PermisoRequeridoMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
+class SoloPropietarioMixin:
+    """Un funcionario solo modifica los registros que tiene asignados.
+
+    Va antes de las bases de escritura (editar, borrar, desactivar): el modelo
+    decide con `puede_gestionarse_por`; si no lo declara, el mixin no interviene.
+    """
+
+    mensaje_propiedad = "Solo puedes modificar los registros que tienes asignados."
+
+    def get_object(self, queryset=None):
+        objeto = super().get_object(queryset)
+        self._exigir_propiedad(objeto)
+        return objeto
+
+    def get_objeto(self, pk):
+        objeto = super().get_objeto(pk)
+        self._exigir_propiedad(objeto)
+        return objeto
+
+    def _exigir_propiedad(self, objeto):
+        if hasattr(objeto, "puede_gestionarse_por") and not objeto.puede_gestionarse_por(
+            self.request.user
+        ):
+            raise PermissionDenied(self.mensaje_propiedad)
+
+
 class ExportarExcelMixin:
     """Descarga el listado en `.xlsx`.
 

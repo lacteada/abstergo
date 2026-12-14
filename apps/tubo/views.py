@@ -25,6 +25,7 @@ from apps.common.vistas_base import (
     ListadoBase,
     PermisoRequeridoMixin,
     ReactivarBase,
+    SoloPropietarioMixin,
 )
 from apps.cuentas.models import Usuario
 from apps.sgr.models import Evidencia, RegistroGestion, Validacion
@@ -58,6 +59,12 @@ class _Tubo:
     url_listado = "tubo:tareas"
 
 
+def _marcar_gestionables(tareas, usuario):
+    """Marca en cada tarjeta si el usuario puede moverla o editarla."""
+    for tarea in tareas:
+        tarea.gestionable = tarea.puede_gestionarse_por(usuario)
+
+
 class Listado(_Tubo, ListadoBase):
     template_name = "tubo/tareas_lista.html"
     titulo = "Tubo de trabajo"
@@ -79,24 +86,29 @@ class Listado(_Tubo, ListadoBase):
     def get_queryset(self):
         return super().get_queryset().prefetch_related("historial")
 
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        _marcar_gestionables(contexto["object_list"], self.request.user)
+        return contexto
+
 
 class Alta(_Tubo, AltaBase):
     titulo = "Nuevo ingreso"
 
 
-class Edicion(_Tubo, EdicionBase):
+class Edicion(SoloPropietarioMixin, _Tubo, EdicionBase):
     titulo = "Editar ingreso"
 
 
-class Borrado(_Tubo, BorradoBase):
+class Borrado(SoloPropietarioMixin, _Tubo, BorradoBase):
     titulo = "Eliminar ingreso"
 
 
-class Desactivar(_Tubo, DesactivarBase):
+class Desactivar(SoloPropietarioMixin, _Tubo, DesactivarBase):
     pass
 
 
-class Reactivar(_Tubo, ReactivarBase):
+class Reactivar(SoloPropietarioMixin, _Tubo, ReactivarBase):
     pass
 
 
@@ -160,6 +172,7 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
         if solo_mios:
             base = base.filter(responsable=self.request.user)
         tareas = list(acotar(self.request, base, "delegacion"))
+        _marcar_gestionables(tareas, self.request.user)
         columnas = []
         for numero, (codigo, etiqueta) in enumerate(ESTADOS, start=1):
             en_columna = [tarea for tarea in tareas if tarea.estado == codigo]
@@ -188,6 +201,8 @@ class Tablero(LoginRequiredMixin, PermisoRequeridoMixin, TemplateView):
             solo_mios=solo_mios,
             codigo_rol=codigo_rol,
             puede_escribir=puede(self.request.user, "tasks", escritura=True),
+            puede_reasignar=puede(self.request.user, "tasks", escritura=True)
+            and codigo_rol != FUNCIONARIO,
             puede_verificar=puede(self.request.user, "validation", escritura=True),
             vencidas=len([tarea for tarea in tareas if tarea.vencida]),
             kpis=[
@@ -266,7 +281,10 @@ class Cerrar(LoginRequiredMixin, PermisoRequeridoMixin, View):
         )
         if bloquear:
             consulta = consulta.select_for_update()
-        return get_object_or_404(consulta, pk=pk)
+        tarea = get_object_or_404(consulta, pk=pk)
+        if not tarea.puede_gestionarse_por(request.user):
+            raise PermissionDenied("Solo puedes cerrar tus propios compromisos.")
+        return tarea
 
     def get(self, request, pk):
         tarea = self._tarea(request, pk)
@@ -462,6 +480,10 @@ class Mover(LoginRequiredMixin, PermisoRequeridoMixin, View):
         tarea = get_object_or_404(
             acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
         )
+        if not tarea.puede_gestionarse_por(request.user):
+            return JsonResponse(
+                {"error": "Solo puedes mover tus propios compromisos."}, status=403
+            )
         nuevo = request.POST.get("estado")
         if nuevo not in dict(ESTADOS):
             return JsonResponse({"error": "estado inválido"}, status=400)
@@ -543,11 +565,17 @@ class EnviarAlTubo(LoginRequiredMixin, PermisoRequeridoMixin, View):
 
 
 class Reasignar(LoginRequiredMixin, PermisoRequeridoMixin, View):
-    """Reasigna el funcionario responsable de una tarea (RF-053)."""
+    """Reasigna el funcionario responsable de una tarea (RF-053).
+
+    Es una atribución de la delegación: el rol funcionario no reasigna, aunque
+    tenga escritura en el módulo.
+    """
 
     model = TareaTubo
 
     def post(self, request, pk, *args, **kwargs):
+        if codigo_de(request.user) == FUNCIONARIO:
+            raise PermissionDenied("Un funcionario no puede reasignar compromisos.")
         tarea = get_object_or_404(
             acotar(request, TareaTubo.todos.all(), campo_delegacion_de(TareaTubo)), pk=pk
         )
@@ -731,3 +759,8 @@ class Agenda(_Tubo, ListadoBase):
 
     def get_queryset(self):
         return super().get_queryset().order_by("fecha_compromiso", "orden")
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        _marcar_gestionables(contexto["object_list"], self.request.user)
+        return contexto

@@ -6,8 +6,9 @@ from django.db import IntegrityError, transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.exceptions import ValidationError as ErrorDeValidacion
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -256,6 +257,20 @@ class TareaTuboViewSet(BaseViewSet):
         if self.action == "review":
             self.modulo = "validation"
         return super().get_permissions()
+
+    def get_object(self):
+        tarea = super().get_object()
+        if self.request.method in SAFE_METHODS:
+            return tarea
+        if not tarea.puede_gestionarse_por(self.request.user):
+            raise PermissionDenied("Solo puedes modificar tus propios compromisos.")
+        if (
+            codigo_de(self.request.user) == FUNCIONARIO
+            and "assignee" in self.request.data
+            and str(self.request.data.get("assignee")) != str(self.request.user.pk)
+        ):
+            raise PermissionDenied("Un funcionario no puede reasignar compromisos.")
+        return tarea
 
     @action(detail=True, methods=["post"], url_path="close")
     def close(self, request, pk=None):

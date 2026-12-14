@@ -164,6 +164,12 @@ class TareaTubo(ConReferencia, BorradoLogico):
         """Si el cambio de estado respeta las transiciones permitidas."""
         return estado == self.estado or estado in TRANSICIONES.get(self.estado, set())
 
+    def puede_gestionarse_por(self, usuario):
+        """Un funcionario solo mueve, cierra o edita sus propios compromisos."""
+        from apps.common.permisos import FUNCIONARIO, codigo_de
+
+        return codigo_de(usuario) != FUNCIONARIO or self.responsable_id == usuario.pk
+
     @property
     def puede_cerrarse(self):
         """Si la tabla puede ofrecer la acción de cierre con evidencia."""
