@@ -198,6 +198,25 @@ Estos ítems existen en el código pero **no se deducen de los cuatro PDF**. Se 
 
 ## Archivos de evidencia
 
-- Pruebas: `apps/*/tests.py`, `apps/*/test_*.py` (153 casos ejecutados en `docs/verification/baseline.md`).
+- Pruebas: `apps/*/tests.py`, `apps/*/test_*.py` (216 casos ejecutados en la revisión 2026-12-13; baseline histórico de 153 en `docs/verification/baseline.md`).
 - Smoke: `scripts/verificar.sh` (paso `== smoke de rutas y de la API ==`).
 - Código de cálculo: `apps/sgr/calculos.py`, `apps/sgr/servicios.py`, `apps/sgr/models.py`, `apps/sgr/validaciones.py`.
+
+## Notas de la revisión 2026-12-13
+
+- RF-013/RF-014: la verificación exige evidencia y ahora bloquea la auto-validación en web y API.
+- RF-021/RF-029/RF-031/RF-033: se cubren con `sgr/metas-por-cargo/`, resumen de delegación, resumen del tubo y exportación Excel.
+- RF-015/RN-012: el caso social muestra las tres gestiones y permite registrar la siguiente; la cuarta se rechaza.
+- RNF-005: la matriz se ajustó por cargo de atención; el coordinador supervisa la verificación en lectura y no decide.
+- Cargo `delegado` eliminado: `delegado` es solo rol. `sgr/0013` limpia usuarios, áreas e indicadores; la semilla ya no lo crea y `MATRIZ_CARGO` no lo incluye.
+- RF-002: se declara fuera de alcance; el modelo conserva un rol principal por usuario y el cargo explica la diferencia funcional.
+- La app móvil cubre el tubo del funcionario con dashboard; verificación y tableros quedan en web por alcance.
+
+## Cierre de requisitos abiertos 2026-12-13
+
+- **Cerrados con prueba:** RF-006/RN-001 (ponderadores), RF-023 (tope 150 %), RF-030 (actividad reciente), RF-035/HU-24 (comentarios) y RNF-002 (tiempo de respuesta).
+- **Declarados operativos:** RNF-001, RNF-010, RNF-013 y RNF-018; ver `docs/manuals/operacion.md` y `docs/verification/compatibilidad.md`.
+- **Declarado parcial:** RNF-015; parámetros fijos documentados.
+- **Declarado fuera de alcance:** RF-002; un rol principal + cargo.
+- Evidencia consolidada: `docs/verification/cierre-requisitos-2026-12-13.md`.
+- Los 23 parciales de alto impacto siguen abiertos.

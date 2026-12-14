@@ -1,7 +1,7 @@
 # PLAN.md — rector de `abstergo`
 
 Fuente única de lo que **falta** en el proyecto y de cómo se verifica.
-La especificación de lo que **debe** hacer vive en `documentacion/vision.md`;
+La especificación de lo que **debe** hacer vive en `docs/requirements/historicos/vision.md`;
 este documento no la repite, la enlaza.
 
 ## Big picture
@@ -40,7 +40,7 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - R7 · API para el cliente Android — **parcial** (API v1 con token, CRUD y recuperación; falta HTTPS).
 - R8 · Dashboard por rol — **hecho** (tableros dedicados: delegación, consola de período, ficha de funcionario; cola de verificación del verificador).
 - R9 · Seguridad de producción (HTTPS, rate limiting) — **parcial** (HSTS/cookies/rate limit opt-in con `PRODUCCION_SEGURA=1`; falta TLS efectivo).
-- R10 · Calidad (tests, CI) — **hecho** (CI en verde; **153 pruebas** con `pytest` y `ruff`, registro en `documentacion/pruebas.md`).
+- R10 · Calidad (tests, CI) — **hecho** (CI en verde; **216 pruebas** con `pytest` y `ruff` al 2026-12-13; registro histórico en `docs/verification/pruebas-historicas.md`).
 
 ## 3. Módulos (variable, paralelizable)
 - Un módulo = una entidad de dominio: modelo, migración, serializer/form, vista, permiso, tests, import/export.
@@ -58,11 +58,11 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - Sin este carril, cada arreglo de una línea parece exigir el aparato completo.
 
 ## 6. Mapa de documentación (quién manda en qué)
-- `documentacion/vision.md` = qué **debe** hacer. Cambia si cambia el comportamiento.
+- `docs/requirements/historicos/vision.md` = qué **debe** hacer. Cambia si cambia el comportamiento.
 - `PLAN.md` = qué **falta** (requisitos + estado + checkpoints). Cambia si un requisito cambia de estado.
-- `documentacion/documento_tecnico.md` = qué **hace hoy**. Cambia en todo cambio real.
+- `docs/architecture/documento-tecnico.md` = qué **hace hoy**. Cambia en todo cambio real.
 - `AGENTS.md` = **cómo** se opera. Cambia si cambian comandos o flujo.
-- `documentacion/prompts.md` = **evidencia**. Cambia si el prompt es entregable.
+- `docs/planning/prompts.md` = **evidencia**. Cambia si el prompt es entregable.
 - Regla: un ajuste de UI toca "qué hace hoy"; un cambio de negocio toca "qué debe" y "qué hace".
 
 ## 7. Método de prompting
@@ -89,8 +89,8 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
 - `PLAN.md`, `scripts/verificar.sh`, `pyproject.toml` y CI: creados.
 - API v1 (`apps/api`): auth JWT, permisos por rol, CRUD con borrado lógico y recuperación por correo (`RecuperacionPassword`). Esquema en `/api/schema/`. Verificado con `scripts/verificar.sh` (EXIT=0, recuperación de punta a punta).
 - Permisos por rol en `apps/common/permisos.py` (matriz rol × módulo), aplicados en la web, la API y el menú. Usuario de MariaDB con contraseña rotada.
-- Pendiente inmediato de documentación: `documentacion/documento_tecnico.md` (sección de API y permisos) y `.env.example` (variables de JWT y paginación).
-- **Segunda evaluación**: `estado` y `codigo` en los catálogos (`ConEstado`, migración de datos `catalogos.0004`), multi-delegación (`Usuario.delegaciones_autorizadas`), contexto de delegación en la cabecera con selector (`apps/common/delegaciones.py`), acotado de listados y formularios al alcance del perfil, vista de consulta en los CRUD (`ConsultaBase`), dependencia Tipo → Sub Atención con validación en servidor, identificador de atención, estados de interfaz y espera entre reenvíos del código (`OTP_REENVIO_SEGUNDOS`). Pruebas en `conftest.py` y `apps/*/tests.py`; registro en `documentacion/pruebas.md`; carga con `scripts/estres.py`; despliegue en `documentacion/despliegue_aws.md`.
+- Pendiente inmediato de documentación: `docs/architecture/documento-tecnico.md` (sección de API y permisos) y `.env.example` (variables de JWT y paginación).
+- **Segunda evaluación**: `estado` y `codigo` en los catálogos (`ConEstado`, migración de datos `catalogos.0004`), multi-delegación (`Usuario.delegaciones_autorizadas`), contexto de delegación en la cabecera con selector (`apps/common/delegaciones.py`), acotado de listados y formularios al alcance del perfil, vista de consulta en los CRUD (`ConsultaBase`), dependencia Tipo → Sub Atención con validación en servidor, identificador de atención, estados de interfaz y espera entre reenvíos del código (`OTP_REENVIO_SEGUNDOS`). Pruebas en `conftest.py` y `apps/*/tests.py`; registro en `docs/verification/pruebas-historicas.md`; carga con `scripts/estres.py`; despliegue en `docs/manuals/despliegue-aws.md`.
 - **2026-11-13 · Módulos SGR, organizaciones y tubo**: apps nuevas `apps/comunidad` (juntas de vecinos y agrupaciones, CRUD + API, sin importar aún los 2.709 registros), `apps/sgr` (períodos, áreas, indicadores, metas, registros, reclamos/felicitaciones y ajuste de días; cálculo puro en `calculos.py`, reglas del 4° trimestre y tablero con semáforo) y `apps/tubo` (kanban de tareas por delegación, visible al delegado). Se suman las claves de permiso `community`, `sgr`, `sgr_records`, `sgr_adjustments` y `tasks`; `Cargo.funciones` con el descriptor 2026; `SubAtencion.forma` y las sub atenciones del gestor social; y la Delegación **Alfalfares**. Actualizados `documento_tecnico.md` (§20) y `scripts/verificar.sh`.
 - **2026-11-13 · Cierre de brechas SGR, bloque 1 (P1)**: `Periodo` con `situacion` y topes/umbrales configurables; `Indicador` con cargo/tipo de cálculo/requiere evidencia; `MetaIndicador` con sobrescritura por funcionario; `RegistroGestion` con etapa, tipo de solicitante, contacto, `puntua`+motivo y estado; reglas C1/C2/C5 en `validaciones.evaluar_puntaje`; `Evidencia` + `Validacion` + módulos `evidence`/`validation` (quien registra no valida); `Ausencia` con rango que descuenta la meta al día (tope 100 %). Migraciones `sgr/0002`, `sgr/0003` y `sgr/0004`. Contracto de API ampliado (`evidence`, `validations`, `sgr-absences`).
 - **2026-11-15 · Cierre de brechas SGR, bloque 2**: RF-050 (`Llamada` en `apps/casos` + señal desde `Atencion` + cierre), RF-054 (`Carta` en `apps/tubo` con totales por estatus), RF-055 (vista `Agenda` del delegado con export). RN-001 (excepción de ponderadores + advertencia en tablero), RF-030 (actividad reciente en la ficha), RN-017/018/019 parametrizados (`validaciones.py`). `consulta` pasa a leer tableros e informes; coordinador con alcance global (según la spec SGR §2). RNF-009 (límites de evidencia), RNF-005/R9 (HTTPS/HSTS y rate limit de login) y RNF-015 (páginas de error). Migraciones `casos/0004`, `tubo/0005`, `sgr/0010`. Verificación: 118 pruebas, 0 fallos.
@@ -156,9 +156,9 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
   dashboard** y **mantenedores plegados**. Migraciones `comunidad/0004`, `tubo/0006`
   y `tubo/0007`. Actualiza `documento_tecnico.md` §26, `vision.md` §6.6 y §25.
 
-- **2026-11-24 · Auditoría y completitud**: se crea `documentacion/auditoria/` con `INFORME_DETALLE_ABSTERGO.md` (cobertura RF ~95 %, RNF ~75 %), `PROMPT_DETALLE_ABSTERGO.md` (regenerable) y `ROADMAP_COMPLETITUD_ABSTERGO.md` (qué falta para una app completa, P1–P3). Se corrige el desfase de este PLAN (§1 y §2) y de `pruebas.md`. Verificación: 131 pruebas, 0 fallos; `check --deploy` da 7 issues con `PRODUCCION_SEGURA` apagado y 3 con `=1`.
+- **2026-11-24 · Auditoría y completitud**: se crea `docs/planning/historicos/auditoria/` con `INFORME_DETALLE_ABSTERGO.md` (cobertura RF ~95 %, RNF ~75 %), `PROMPT_DETALLE_ABSTERGO.md` (regenerable) y `ROADMAP_COMPLETITUD_ABSTERGO.md` (qué falta para una app completa, P1–P3). Se corrige el desfase de este PLAN (§1 y §2) y de `pruebas.md`. Verificación: 131 pruebas, 0 fallos; `check --deploy` da 7 issues con `PRODUCCION_SEGURA` apagado y 3 con `=1`.
 
-- **2026-11-24 · Rediseño de formularios y UX (Fase A)**: los 22 formularios agrupan sus campos en filas (`FormularioCRUD.filas`/`distribucion`); la directiva de `OrganizacionForm` es un selector de persona con buscador y alta inline (`SelectorPersona` + `personas.js`); fechas nativas con calendario (`CampoFecha`/`CampoFechaHora`), multiselect con búsqueda (`SelectMultipleBuscable` + `multibuscable.js`), teléfono con teclado numérico; accesibilidad (`:focus-visible`, `aria-invalid`/`aria-describedby`, `<title>` por pantalla, contraste) y menú off-canvas. Verificación: 131 pruebas, 0 fallos, ruff limpio. Detalle en `documentacion/auditoria/INFORME_UX_ABSTERGO.md` y `REDISENO_ANTES_DESPUES.md`.
+- **2026-11-24 · Rediseño de formularios y UX (Fase A)**: los 22 formularios agrupan sus campos en filas (`FormularioCRUD.filas`/`distribucion`); la directiva de `OrganizacionForm` es un selector de persona con buscador y alta inline (`SelectorPersona` + `personas.js`); fechas nativas con calendario (`CampoFecha`/`CampoFechaHora`), multiselect con búsqueda (`SelectMultipleBuscable` + `multibuscable.js`), teléfono con teclado numérico; accesibilidad (`:focus-visible`, `aria-invalid`/`aria-describedby`, `<title>` por pantalla, contraste) y menú off-canvas. Verificación: 131 pruebas, 0 fallos, ruff limpio. Detalle en `docs/planning/historicos/auditoria/INFORME_UX_ABSTERGO.md` y `REDISENO_ANTES_DESPUES.md`.
 
 - **2026-11-24 · Navegación y kanban (Fases B y C)**: una sola fuente de menú (`apps/common/menu.py`) alimenta el sidebar y el panel; las acciones del panel se filtran por la matriz de módulos (sin enlaces que terminen en 403 — se quitó el "Tablero de delegación" del delegado). El kanban usa Pointer Events: marcador de destino, animación FLIP, sin recarga de página, soporte táctil y arrastre solo con permiso de escritura (`data-escribir`). Se suman migas, visor de evidencia en la ficha y estado de envío del botón de guardar. Verificación: 131 pruebas, 0 fallos, ruff limpio.
 
@@ -182,7 +182,7 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
     acciones del panel actualizados.
   - API: acciones `tasks/{id}/close/` y `tasks/{id}/review/`; `evidence` acepta
     `task`. Migraciones `sgr/0011` y `tubo/0008` (con traspaso de evidencias).
-  - Verificación: 153 pruebas, 0 fallos; `scripts/verificar.sh` en verde.
+  - Verificación: 216 pruebas, 0 fallos; `scripts/verificar.sh` en verde al 2026-12-13.
 
 - **2026-12-10 · U0 de interfaz (contrato visual)**: `static/css/tokens.css`
   centraliza color, espacio, tipografía, radios y foco; `static/css/componentes.css`
@@ -257,6 +257,24 @@ Test para separar: ¿esto estaría en cualquier proyecto de este tipo? Si sí, e
   `aria-describedby` apunte a un id existente. Corre dentro de `verificar.sh`
   con el resto de las puertas. Resultado: 26 formularios y 27 listados limpios.
 
+- **2026-12-10 · Trazabilidad commit ↔ requisito**: `docs/traceability/commits.csv`
+  declara los 93 commits con los requisitos que tocan, sin reescribir la
+  historia (20 son de documentación o infraestructura y van con `—`).
+  `scripts/trazabilidad.py` valida el mapa contra git y la RTM y genera
+  `docs/traceability/tablero.html` y `tablero.json`: kanban con carriles por
+  estado real (4 pendientes, 31 en curso, 71 verificados, 4 divergentes y 12
+  extras), cada tarjeta con sus commits enlazados. Resultado: 92 de 122
+  requisitos con commit asociado. `--check` corre en `verificar.sh` y falla si
+  un commit no está declarado.
+
+- **2026-12-10 · Mejoras visibles 1 (feedback y aterrizaje)**: el éxito deja de
+  interrumpir con un modal; se escribe en una línea «Guardado · hora» con
+  `role="status"` y desaparece sola. El error y la advertencia siguen avisando.
+  Toda alta genérica vuelve al listado filtrado por el código del registro y el
+  mensaje lo incluye, así la fila creada queda a la vista. El tablero ofrece
+  crear el primer compromiso desde la columna vacía. Verificado: alta de
+  delegación termina en `/delegaciones/?q=DEL-01`.
+
 ## 11. Verificación
 - Cada ítem del esqueleto tiene estado (hecho / parcial / ausente).
 - Cada requisito tiene estado y un criterio de aceptación verificable.
@@ -278,4 +296,4 @@ Base de trabajo: origin/main 164eef7. No se trasladan automáticamente los dos c
 
 
 ### Verificación observada de seguridad y calidad
-148 pruebas aprobadas, cero fallos y errores. Ocho comprobaciones aprobadas, incluida auditoría de dependencias sin vulnerabilidades conocidas y smoke oficial. Validación visual del desafío, rechazo de código, acceso válido, estado de MFA y panel; descarga JSON comprobada. Evidencias en documentacion/evidencias/seguridad_calidad y guía en documentacion/seguridad_calidad.md. Bash no ejecutado en Windows: descarga/ejecución de Git portable rechazada por revisión automática; se ejecutó la puerta Python y el mismo bloque smoke original. Implementación f5e4570 publicada en main con Demiannnn18; GitHub Actions 45665505999 aprobó Bash, evidencia de calidad y artefactos con 148 pruebas. Se actualiza upload-artifact a v7.0.2 para retirar el aviso de Node 20. AWS sigue pendiente por falta de llave SSH.
+148 pruebas aprobadas, cero fallos y errores. Ocho comprobaciones aprobadas, incluida auditoría de dependencias sin vulnerabilidades conocidas y smoke oficial. Validación visual del desafío, rechazo de código, acceso válido, estado de MFA y panel; descarga JSON comprobada. Evidencias en docs/entrega/evidencias/seguridad-calidad y guía en docs/verification/seguridad-calidad.md. Bash no ejecutado en Windows: descarga/ejecución de Git portable rechazada por revisión automática; se ejecutó la puerta Python y el mismo bloque smoke original. Implementación f5e4570 publicada en main con Demiannnn18; GitHub Actions 45665505999 aprobó Bash, evidencia de calidad y artefactos con 148 pruebas. Se actualiza upload-artifact a v7.0.2 para retirar el aviso de Node 20. AWS sigue pendiente por falta de llave SSH.

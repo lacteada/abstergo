@@ -1,0 +1,6161 @@
+{
+  "resumen": {
+    "generado": "2026-12-10",
+    "commits": 93,
+    "commits_con_requisito": 73,
+    "commits_sin_requisito": 20,
+    "requisitos": 122,
+    "requisitos_con_commits": 92,
+    "requisitos_verificados_sin_commit": 0
+  },
+  "commits": [
+    {
+      "commit": "dc9e44f",
+      "fecha": "2026-09-27",
+      "confianza": "media",
+      "nota": "Base del proyecto: catálogos, delegaciones y usuario propio",
+      "requisitos": [
+        "RF-001",
+        "RF-002",
+        "RF-004"
+      ]
+    },
+    {
+      "commit": "dff756c",
+      "fecha": "2026-09-27",
+      "confianza": "—",
+      "nota": "Documentación: README del proyecto",
+      "requisitos": []
+    },
+    {
+      "commit": "f8face2",
+      "fecha": "2026-09-27",
+      "confianza": "—",
+      "nota": "Limpieza de entregables",
+      "requisitos": []
+    },
+    {
+      "commit": "3277bb1",
+      "fecha": "2026-09-28",
+      "confianza": "alta",
+      "nota": "Usuario propio, borrado lógico unificado y Meta",
+      "requisitos": [
+        "RF-002",
+        "RF-004",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "ae6f903",
+      "fecha": "2026-09-28",
+      "confianza": "—",
+      "nota": "Infraestructura: despliegue EC2 y SMTP",
+      "requisitos": []
+    },
+    {
+      "commit": "9df416a",
+      "fecha": "2026-09-29",
+      "confianza": "alta",
+      "nota": "CRUD en el Admin con borrado lógico",
+      "requisitos": [
+        "RF-001",
+        "RF-002",
+        "RF-004"
+      ]
+    },
+    {
+      "commit": "8e38c86",
+      "fecha": "2026-10-02",
+      "confianza": "—",
+      "nota": "Documentación técnica reescrita desde el código",
+      "requisitos": []
+    },
+    {
+      "commit": "d5e5a89",
+      "fecha": "2026-10-02",
+      "confianza": "media",
+      "nota": "Admin, vistas base y documentación",
+      "requisitos": [
+        "RF-001",
+        "RF-002",
+        "RF-004"
+      ]
+    },
+    {
+      "commit": "08d674a",
+      "fecha": "2026-10-05",
+      "confianza": "alta",
+      "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+      "requisitos": [
+        "RF-009",
+        "RF-015",
+        "RN-012",
+        "CA-04",
+        "RNF-007",
+        "RNF-009"
+      ]
+    },
+    {
+      "commit": "06eb3a6",
+      "fecha": "2026-10-05",
+      "confianza": "alta",
+      "nota": "Normalización de datos: código de rol y RUT",
+      "requisitos": [
+        "RN-010",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "93a7098",
+      "fecha": "2026-10-05",
+      "confianza": "media",
+      "nota": "Crear atención y listados",
+      "requisitos": [
+        "RF-009",
+        "RF-032"
+      ]
+    },
+    {
+      "commit": "9b61294",
+      "fecha": "2026-10-05",
+      "confianza": "—",
+      "nota": "Infraestructura: guía de operación del repo",
+      "requisitos": []
+    },
+    {
+      "commit": "66839fc",
+      "fecha": "2026-10-09",
+      "confianza": "media",
+      "nota": "CRUD en modal nativo y botones con iconos",
+      "requisitos": [
+        "RF-032",
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "f523c60",
+      "fecha": "2026-10-09",
+      "confianza": "—",
+      "nota": "Documentación: diagrama ER",
+      "requisitos": []
+    },
+    {
+      "commit": "120ddb1",
+      "fecha": "2026-10-09",
+      "confianza": "baja",
+      "nota": "Correcciones de plantillas e iconos",
+      "requisitos": [
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "1d5cc1a",
+      "fecha": "2026-10-09",
+      "confianza": "media",
+      "nota": "Atención en modal",
+      "requisitos": [
+        "RF-009",
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "c0f66ee",
+      "fecha": "2026-10-09",
+      "confianza": "baja",
+      "nota": "Navegación: quita crear atención del sidebar",
+      "requisitos": [
+        "RNF-012"
+      ]
+    },
+    {
+      "commit": "6e7a23e",
+      "fecha": "2026-10-12",
+      "confianza": "alta",
+      "nota": "API v1 y andamiaje de verificación",
+      "requisitos": [
+        "RNF-005",
+        "RNF-016"
+      ]
+    },
+    {
+      "commit": "f1d7af1",
+      "fecha": "2026-10-12",
+      "confianza": "alta",
+      "nota": "Recuperación: bloqueo y reactivación de la cuenta",
+      "requisitos": [
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "392f9d9",
+      "fecha": "2026-10-13",
+      "confianza": "media",
+      "nota": "Revierte el bloqueo en la recuperación",
+      "requisitos": [
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "8c4c0ac",
+      "fecha": "2026-10-13",
+      "confianza": "alta",
+      "nota": "Permisos por rol en un solo lugar, web y API",
+      "requisitos": [
+        "RF-002",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "632dfab",
+      "fecha": "2026-10-13",
+      "confianza": "—",
+      "nota": "Documentación: API, permisos y variables",
+      "requisitos": []
+    },
+    {
+      "commit": "daca489",
+      "fecha": "2026-10-14",
+      "confianza": "alta",
+      "nota": "/auth/me expone rol y módulos",
+      "requisitos": [
+        "RNF-005",
+        "RNF-016"
+      ]
+    },
+    {
+      "commit": "36ad591",
+      "fecha": "2026-10-14",
+      "confianza": "—",
+      "nota": "Infraestructura: principio rector del proyecto",
+      "requisitos": []
+    },
+    {
+      "commit": "bd8b6c5",
+      "fecha": "2026-10-14",
+      "confianza": "media",
+      "nota": "Contrato de API en inglés, deduplicación y ruff",
+      "requisitos": [
+        "RNF-016"
+      ]
+    },
+    {
+      "commit": "29b4325",
+      "fecha": "2026-10-14",
+      "confianza": "alta",
+      "nota": "Recuperación: bloqueo, vigencia y registro",
+      "requisitos": [
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "33ed1f0",
+      "fecha": "2026-10-15",
+      "confianza": "media",
+      "nota": "Correo del código de recuperación",
+      "requisitos": [
+        "RNF-004",
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "7dc04b1",
+      "fecha": "2026-10-15",
+      "confianza": "—",
+      "nota": "Infraestructura: CI sin dependencia del .env",
+      "requisitos": []
+    },
+    {
+      "commit": "d30794c",
+      "fecha": "2026-10-15",
+      "confianza": "media",
+      "nota": "Registro público exige nombre y apellido",
+      "requisitos": [
+        "RF-002",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "83c504e",
+      "fecha": "2026-10-19",
+      "confianza": "alta",
+      "nota": "Cierra requisitos de la segunda evaluación",
+      "requisitos": [
+        "RF-002",
+        "RF-004",
+        "RF-009",
+        "RF-015",
+        "RF-032",
+        "HU-20",
+        "HU-26",
+        "HU-27",
+        "HU-28",
+        "HU-29",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "0f83bd0",
+      "fecha": "2026-10-19",
+      "confianza": "alta",
+      "nota": "Código de catálogos derivado del slug",
+      "requisitos": [
+        "RF-004",
+        "RN-010"
+      ]
+    },
+    {
+      "commit": "822bcb6",
+      "fecha": "2026-10-19",
+      "confianza": "media",
+      "nota": "Prueba de estrés registrada en producción",
+      "requisitos": [
+        "RNF-002"
+      ]
+    },
+    {
+      "commit": "87b75a5",
+      "fecha": "2026-10-19",
+      "confianza": "media",
+      "nota": "Usuarios de la entrega y superusuario en la semilla",
+      "requisitos": [
+        "RF-002"
+      ]
+    },
+    {
+      "commit": "ba105fc",
+      "fecha": "2026-10-19",
+      "confianza": "alta",
+      "nota": "Delegaciones autorizadas fijadas desde la semilla",
+      "requisitos": [
+        "RF-002",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "308bbc4",
+      "fecha": "2026-10-19",
+      "confianza": "alta",
+      "nota": "Arregla el acotado del listado de delegaciones",
+      "requisitos": [
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "e062312",
+      "fecha": "2026-10-19",
+      "confianza": "alta",
+      "nota": "Orígenes CSRF y esquema del proxy",
+      "requisitos": [
+        "RNF-006"
+      ]
+    },
+    {
+      "commit": "9b86770",
+      "fecha": "2026-10-19",
+      "confianza": "media",
+      "nota": "Alta de usuarios por invitación",
+      "requisitos": [
+        "RF-002",
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "6bd02ea",
+      "fecha": "2026-10-19",
+      "confianza": "—",
+      "nota": "Datos: generador de vecinos de relleno",
+      "requisitos": []
+    },
+    {
+      "commit": "728b0ea",
+      "fecha": "2026-10-22",
+      "confianza": "alta",
+      "nota": "Estructura de roles, baja lógica y layout",
+      "requisitos": [
+        "RF-002",
+        "RNF-005",
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "cbad02e",
+      "fecha": "2026-10-24",
+      "confianza": "media",
+      "nota": "Desactivación visible, reactivación y bloqueo en uso",
+      "requisitos": [
+        "RF-001",
+        "RF-004"
+      ]
+    },
+    {
+      "commit": "aa030be",
+      "fecha": "2026-10-24",
+      "confianza": "alta",
+      "nota": "Referencia visible autogenerada",
+      "requisitos": [
+        "RF-011",
+        "RN-010",
+        "HU-10"
+      ]
+    },
+    {
+      "commit": "c5c898b",
+      "fecha": "2026-10-24",
+      "confianza": "alta",
+      "nota": "Separa desactivar de eliminar y deriva la clave",
+      "requisitos": [
+        "RF-001",
+        "RF-004"
+      ]
+    },
+    {
+      "commit": "f544092",
+      "fecha": "2026-10-27",
+      "confianza": "alta",
+      "nota": "Recuperación por código o enlace con consumo mutuo",
+      "requisitos": [
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "eeb80f6",
+      "fecha": "2026-10-27",
+      "confianza": "media",
+      "nota": "Enlace de recuperación inválido no rompe",
+      "requisitos": [
+        "RNF-004"
+      ]
+    },
+    {
+      "commit": "2268ce7",
+      "fecha": "2026-11-01",
+      "confianza": "alta",
+      "nota": "Cargos de delegación y permisos por cargo",
+      "requisitos": [
+        "RF-003",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "9460198",
+      "fecha": "2026-11-01",
+      "confianza": "media",
+      "nota": "Grupos espejo de los roles",
+      "requisitos": [
+        "RF-002",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "f2f9012",
+      "fecha": "2026-11-03",
+      "confianza": "—",
+      "nota": "Documentación: informe técnico y MER",
+      "requisitos": []
+    },
+    {
+      "commit": "6c737b0",
+      "fecha": "2026-11-03",
+      "confianza": "alta",
+      "nota": "RBAC: admin total, supervisor de lectura, delegado",
+      "requisitos": [
+        "RF-002",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "2fb0d0a",
+      "fecha": "2026-11-03",
+      "confianza": "alta",
+      "nota": "Coordinador con CRUD de metas y acotado",
+      "requisitos": [
+        "RF-006",
+        "RNF-005"
+      ]
+    },
+    {
+      "commit": "f5855c8",
+      "fecha": "2026-11-03",
+      "confianza": "baja",
+      "nota": "Título del supervisor",
+      "requisitos": [
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "8618fe6",
+      "fecha": "2026-11-14",
+      "confianza": "alta",
+      "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+      "requisitos": [
+        "RF-003",
+        "RF-005",
+        "RF-009",
+        "RF-014",
+        "RF-016",
+        "RF-017",
+        "RF-018",
+        "RF-022",
+        "RF-024",
+        "RF-026",
+        "RF-027",
+        "RF-028",
+        "RF-029",
+        "RF-031",
+        "RN-002",
+        "RN-003",
+        "RN-004",
+        "RN-005",
+        "RN-008",
+        "RN-009",
+        "RN-013",
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-05",
+        "CA-06",
+        "CA-10",
+        "HU-01",
+        "HU-02",
+        "HU-04",
+        "HU-05",
+        "HU-06",
+        "HU-07",
+        "HU-08",
+        "HU-11",
+        "HU-12",
+        "HU-13",
+        "HU-14",
+        "HU-15",
+        "HU-16",
+        "HU-17",
+        "HU-18",
+        "HU-21",
+        "HU-31",
+        "RNF-014"
+      ]
+    },
+    {
+      "commit": "b9a6965",
+      "fecha": "2026-11-14",
+      "confianza": "alta",
+      "nota": "Modelo entrelazado: atención, compromiso, actividad",
+      "requisitos": [
+        "RF-009",
+        "RF-016",
+        "RF-020"
+      ]
+    },
+    {
+      "commit": "907e53d",
+      "fecha": "2026-11-15",
+      "confianza": "media",
+      "nota": "Cierre de brechas SGR y ajustes de roles",
+      "requisitos": [
+        "RF-010",
+        "RF-013",
+        "RF-023",
+        "RF-024",
+        "RF-027",
+        "RF-037",
+        "RNF-015"
+      ]
+    },
+    {
+      "commit": "7d25696",
+      "fecha": "2026-11-15",
+      "confianza": "alta",
+      "nota": "Seguridad de producción opt-in",
+      "requisitos": [
+        "RNF-006"
+      ]
+    },
+    {
+      "commit": "0bc6a11",
+      "fecha": "2026-11-15",
+      "confianza": "—",
+      "nota": "Infraestructura: verificación en vivo por HTTPS",
+      "requisitos": []
+    },
+    {
+      "commit": "2ac261d",
+      "fecha": "2026-11-19",
+      "confianza": "media",
+      "nota": "Datos de volumen, guía, perfil y mejoras de UI",
+      "requisitos": [
+        "RNF-011",
+        "RNF-013"
+      ]
+    },
+    {
+      "commit": "1a3ed76",
+      "fecha": "2026-11-19",
+      "confianza": "media",
+      "nota": "Acorta el código de Área para MySQL",
+      "requisitos": [
+        "RN-010",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "728d454",
+      "fecha": "2026-11-19",
+      "confianza": "media",
+      "nota": "Cuenta del día con rango, no con __date",
+      "requisitos": [
+        "RF-030"
+      ]
+    },
+    {
+      "commit": "6b8d711",
+      "fecha": "2026-11-23",
+      "confianza": "alta",
+      "nota": "Rediseño del tablero kanban con KPI",
+      "requisitos": [
+        "RF-021"
+      ]
+    },
+    {
+      "commit": "7ffe21c",
+      "fecha": "2026-11-23",
+      "confianza": "alta",
+      "nota": "Buzón de trabajo unificado por importancia",
+      "requisitos": [
+        "RF-021",
+        "RF-037"
+      ]
+    },
+    {
+      "commit": "f3d3238",
+      "fecha": "2026-11-23",
+      "confianza": "alta",
+      "nota": "Acota por delegación y unifica RN-010",
+      "requisitos": [
+        "RNF-005",
+        "RNF-007",
+        "RN-010",
+        "CA-07"
+      ]
+    },
+    {
+      "commit": "a0eb73d",
+      "fecha": "2026-11-23",
+      "confianza": "media",
+      "nota": "Quita el buzón, resalta atrasadas, filas por página",
+      "requisitos": [
+        "RF-019",
+        "RF-021",
+        "RF-032"
+      ]
+    },
+    {
+      "commit": "d33a645",
+      "fecha": "2026-11-23",
+      "confianza": "alta",
+      "nota": "Cartas en el menú, automatización y directiva",
+      "requisitos": [
+        "RF-016",
+        "RF-021",
+        "DEV-010"
+      ]
+    },
+    {
+      "commit": "aec901d",
+      "fecha": "2026-11-23",
+      "confianza": "media",
+      "nota": "Tabla y kanban alternables",
+      "requisitos": [
+        "RF-021",
+        "RF-032"
+      ]
+    },
+    {
+      "commit": "5dc04d4",
+      "fecha": "2026-11-23",
+      "confianza": "media",
+      "nota": "Buscadores, calendario, tubo manual y período",
+      "requisitos": [
+        "RF-009",
+        "RF-016",
+        "RF-032",
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "90e4380",
+      "fecha": "2026-11-24",
+      "confianza": "media",
+      "nota": "Formularios en filas, navegación por rol y kanban",
+      "requisitos": [
+        "RF-021",
+        "RNF-011",
+        "RNF-012"
+      ]
+    },
+    {
+      "commit": "164eef7",
+      "fecha": "2026-11-24",
+      "confianza": "baja",
+      "nota": "Opción vacía de los selects en español",
+      "requisitos": [
+        "RNF-011"
+      ]
+    },
+    {
+      "commit": "f5e4570",
+      "fecha": "2026-11-25",
+      "confianza": "alta",
+      "nota": "MFA TOTP y evidencia reproducible de calidad",
+      "requisitos": [
+        "RNF-004",
+        "DEV-009"
+      ]
+    },
+    {
+      "commit": "e2ab667",
+      "fecha": "2026-11-25",
+      "confianza": "—",
+      "nota": "Infraestructura: artefactos de CI",
+      "requisitos": []
+    },
+    {
+      "commit": "e6ad35a",
+      "fecha": "2026-11-29",
+      "confianza": "media",
+      "nota": "Verificación sobre MariaDB y motor declarado",
+      "requisitos": [
+        "DEV-009",
+        "RNF-003"
+      ]
+    },
+    {
+      "commit": "2c708d7",
+      "fecha": "2026-11-29",
+      "confianza": "baja",
+      "nota": "La evidencia declara MariaDB",
+      "requisitos": [
+        "DEV-009"
+      ]
+    },
+    {
+      "commit": "d58e31e",
+      "fecha": "2026-11-29",
+      "confianza": "media",
+      "nota": "Verificación MariaDB con base dedicada",
+      "requisitos": [
+        "DEV-009"
+      ]
+    },
+    {
+      "commit": "d369763",
+      "fecha": "2026-12-03",
+      "confianza": "alta",
+      "nota": "Control de acceso RFID por departamento",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "517eb9c",
+      "fecha": "2026-12-03",
+      "confianza": "—",
+      "nota": "Documentación del hub y cliente Android",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "4d99538",
+      "fecha": "2026-12-03",
+      "confianza": "—",
+      "nota": "Documentación del refresco del cliente",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "1473ae1",
+      "fecha": "2026-12-05",
+      "confianza": "media",
+      "nota": "Metas por funcionario, topes, cierre con evidencia",
+      "requisitos": [
+        "RF-007",
+        "RF-008",
+        "RF-012",
+        "RF-020",
+        "RF-023",
+        "RF-025",
+        "RF-026",
+        "RF-027",
+        "RF-028",
+        "RF-038",
+        "DEV-001"
+      ]
+    },
+    {
+      "commit": "44ad65a",
+      "fecha": "2026-12-05",
+      "confianza": "alta",
+      "nota": "Unicidad de metas portable en MariaDB",
+      "requisitos": [
+        "RF-007",
+        "RNF-007"
+      ]
+    },
+    {
+      "commit": "4d6ab77",
+      "fecha": "2026-12-08",
+      "confianza": "media",
+      "nota": "Migración 0012 idempotente",
+      "requisitos": [
+        "RF-007"
+      ]
+    },
+    {
+      "commit": "3f9761f",
+      "fecha": "2026-12-08",
+      "confianza": "media",
+      "nota": "Migración 0011 vuelve a la versión aplicada",
+      "requisitos": [
+        "RF-007"
+      ]
+    },
+    {
+      "commit": "23959bc",
+      "fecha": "2026-12-09",
+      "confianza": "media",
+      "nota": "Captura del último UID para alta de sensores",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "a44a86b",
+      "fecha": "2026-12-09",
+      "confianza": "—",
+      "nota": "Documentación del endpoint last-scan",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "ace1c05",
+      "fecha": "2026-12-09",
+      "confianza": "media",
+      "nota": "Barrera alterna con tarjeta válida",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "6414198",
+      "fecha": "2026-12-09",
+      "confianza": "media",
+      "nota": "Barrera abre siempre y cierra sola",
+      "requisitos": [
+        "DEV-008"
+      ]
+    },
+    {
+      "commit": "0e8640e",
+      "fecha": "2026-12-08",
+      "confianza": "—",
+      "nota": "Documentación: baseline de verificación",
+      "requisitos": []
+    },
+    {
+      "commit": "abf3c93",
+      "fecha": "2026-12-08",
+      "confianza": "—",
+      "nota": "Documentación: fuente de requisitos",
+      "requisitos": []
+    },
+    {
+      "commit": "355373e",
+      "fecha": "2026-12-08",
+      "confianza": "—",
+      "nota": "Documentación: RTM completa",
+      "requisitos": []
+    },
+    {
+      "commit": "62ce4fd",
+      "fecha": "2026-12-09",
+      "confianza": "—",
+      "nota": "Documentación: borrador de decisiones",
+      "requisitos": []
+    },
+    {
+      "commit": "d627722",
+      "fecha": "2026-12-09",
+      "confianza": "—",
+      "nota": "Documentación: decisiones por requisito",
+      "requisitos": []
+    },
+    {
+      "commit": "a16732e",
+      "fecha": "2026-12-09",
+      "confianza": "—",
+      "nota": "Documentación: corrección de páginas de la fuente",
+      "requisitos": []
+    },
+    {
+      "commit": "3c286dc",
+      "fecha": "2026-12-09",
+      "confianza": "—",
+      "nota": "Documentación: arquitectura, requisitos y manuales",
+      "requisitos": []
+    },
+    {
+      "commit": "2e8261c",
+      "fecha": "2026-12-10",
+      "confianza": "alta",
+      "nota": "Base visual, componentes y galería de interfaz",
+      "requisitos": [
+        "RNF-011",
+        "RNF-012"
+      ]
+    },
+    {
+      "commit": "d173065",
+      "fecha": "2026-12-10",
+      "confianza": "alta",
+      "nota": "Formularios, listados y flujo con código visible",
+      "requisitos": [
+        "RF-032",
+        "RF-033",
+        "RNF-011",
+        "RNF-012"
+      ]
+    },
+    {
+      "commit": "5669566",
+      "fecha": "2026-12-10",
+      "confianza": "media",
+      "nota": "Puerta de interfaz y barrido de pantallas",
+      "requisitos": [
+        "RNF-011",
+        "RNF-012",
+        "DEV-009"
+      ]
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "RF-001",
+      "titulo": "Administrar delegaciones (crear, modificar, activar, desactivar) con nombre único",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "dc9e44f",
+          "fecha": "2026-09-27",
+          "confianza": "media",
+          "nota": "Base del proyecto: catálogos, delegaciones y usuario propio",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "9df416a",
+          "fecha": "2026-09-29",
+          "confianza": "alta",
+          "nota": "CRUD en el Admin con borrado lógico",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "d5e5a89",
+          "fecha": "2026-10-02",
+          "confianza": "media",
+          "nota": "Admin, vistas base y documentación",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "cbad02e",
+          "fecha": "2026-10-24",
+          "confianza": "media",
+          "nota": "Desactivación visible, reactivación y bloqueo en uso",
+          "requisitos": [
+            "RF-001",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "c5c898b",
+          "fecha": "2026-10-24",
+          "confianza": "alta",
+          "nota": "Separa desactivar de eliminar y deriva la clave",
+          "requisitos": [
+            "RF-001",
+            "RF-004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-002",
+      "titulo": "Administrar usuarios y roles con estado, cargo, delegación y roles",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "dc9e44f",
+          "fecha": "2026-09-27",
+          "confianza": "media",
+          "nota": "Base del proyecto: catálogos, delegaciones y usuario propio",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "3277bb1",
+          "fecha": "2026-09-28",
+          "confianza": "alta",
+          "nota": "Usuario propio, borrado lógico unificado y Meta",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "9df416a",
+          "fecha": "2026-09-29",
+          "confianza": "alta",
+          "nota": "CRUD en el Admin con borrado lógico",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "d5e5a89",
+          "fecha": "2026-10-02",
+          "confianza": "media",
+          "nota": "Admin, vistas base y documentación",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "8c4c0ac",
+          "fecha": "2026-10-13",
+          "confianza": "alta",
+          "nota": "Permisos por rol en un solo lugar, web y API",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "d30794c",
+          "fecha": "2026-10-15",
+          "confianza": "media",
+          "nota": "Registro público exige nombre y apellido",
+          "requisitos": [
+            "RF-002",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "87b75a5",
+          "fecha": "2026-10-19",
+          "confianza": "media",
+          "nota": "Usuarios de la entrega y superusuario en la semilla",
+          "requisitos": [
+            "RF-002"
+          ]
+        },
+        {
+          "commit": "ba105fc",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Delegaciones autorizadas fijadas desde la semilla",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "9b86770",
+          "fecha": "2026-10-19",
+          "confianza": "media",
+          "nota": "Alta de usuarios por invitación",
+          "requisitos": [
+            "RF-002",
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "728b0ea",
+          "fecha": "2026-10-22",
+          "confianza": "alta",
+          "nota": "Estructura de roles, baja lógica y layout",
+          "requisitos": [
+            "RF-002",
+            "RNF-005",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "9460198",
+          "fecha": "2026-11-01",
+          "confianza": "media",
+          "nota": "Grupos espejo de los roles",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "6c737b0",
+          "fecha": "2026-11-03",
+          "confianza": "alta",
+          "nota": "RBAC: admin total, supervisor de lectura, delegado",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-003",
+      "titulo": "Asociar a cada cargo funciones e ítems medibles",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "2268ce7",
+          "fecha": "2026-11-01",
+          "confianza": "alta",
+          "nota": "Cargos de delegación y permisos por cargo",
+          "requisitos": [
+            "RF-003",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-004",
+      "titulo": "Catálogo de actividades, servicios, tipos y subatenciones por área",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "dc9e44f",
+          "fecha": "2026-09-27",
+          "confianza": "media",
+          "nota": "Base del proyecto: catálogos, delegaciones y usuario propio",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "3277bb1",
+          "fecha": "2026-09-28",
+          "confianza": "alta",
+          "nota": "Usuario propio, borrado lógico unificado y Meta",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "9df416a",
+          "fecha": "2026-09-29",
+          "confianza": "alta",
+          "nota": "CRUD en el Admin con borrado lógico",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "d5e5a89",
+          "fecha": "2026-10-02",
+          "confianza": "media",
+          "nota": "Admin, vistas base y documentación",
+          "requisitos": [
+            "RF-001",
+            "RF-002",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "0f83bd0",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Código de catálogos derivado del slug",
+          "requisitos": [
+            "RF-004",
+            "RN-010"
+          ]
+        },
+        {
+          "commit": "cbad02e",
+          "fecha": "2026-10-24",
+          "confianza": "media",
+          "nota": "Desactivación visible, reactivación y bloqueo en uso",
+          "requisitos": [
+            "RF-001",
+            "RF-004"
+          ]
+        },
+        {
+          "commit": "c5c898b",
+          "fecha": "2026-10-24",
+          "confianza": "alta",
+          "nota": "Separa desactivar de eliminar y deriva la clave",
+          "requisitos": [
+            "RF-001",
+            "RF-004"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-005",
+      "titulo": "Configurar períodos con inicio, término, estado y días computables",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-006",
+      "titulo": "Configurar ponderaciones; guardar solo si la suma cumple la regla",
+      "prioridad": "Alta",
+      "estado": "DIVERGENT",
+      "commits": [
+        {
+          "commit": "2fb0d0a",
+          "fecha": "2026-11-03",
+          "confianza": "alta",
+          "nota": "Coordinador con CRUD de metas y acotado",
+          "requisitos": [
+            "RF-006",
+            "RNF-005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-007",
+      "titulo": "Metas, umbrales, máximo computable y semáforo versionados por período",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        },
+        {
+          "commit": "44ad65a",
+          "fecha": "2026-12-05",
+          "confianza": "alta",
+          "nota": "Unicidad de metas portable en MariaDB",
+          "requisitos": [
+            "RF-007",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "4d6ab77",
+          "fecha": "2026-12-08",
+          "confianza": "media",
+          "nota": "Migración 0012 idempotente",
+          "requisitos": [
+            "RF-007"
+          ]
+        },
+        {
+          "commit": "3f9761f",
+          "fecha": "2026-12-08",
+          "confianza": "media",
+          "nota": "Migración 0011 vuelve a la versión aplicada",
+          "requisitos": [
+            "RF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-008",
+      "titulo": "Ficha personal con funcionario, cargo, delegación, ítems, metas, avance y ponderado",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-009",
+      "titulo": "Registrar actividades con fecha, solicitud, acción, contacto, teléfono, ítem y agenda",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        },
+        {
+          "commit": "93a7098",
+          "fecha": "2026-10-05",
+          "confianza": "media",
+          "nota": "Crear atención y listados",
+          "requisitos": [
+            "RF-009",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "1d5cc1a",
+          "fecha": "2026-10-09",
+          "confianza": "media",
+          "nota": "Atención en modal",
+          "requisitos": [
+            "RF-009",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "b9a6965",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Modelo entrelazado: atención, compromiso, actividad",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-020"
+          ]
+        },
+        {
+          "commit": "5dc04d4",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Buscadores, calendario, tubo manual y período",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-032",
+            "RNF-011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-010",
+      "titulo": "Validar obligatoriedad, formatos y coherencia",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-011",
+      "titulo": "Código único e inmutable por actividad para vincular evidencia",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "aa030be",
+          "fecha": "2026-10-24",
+          "confianza": "alta",
+          "nota": "Referencia visible autogenerada",
+          "requisitos": [
+            "RF-011",
+            "RN-010",
+            "HU-10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-012",
+      "titulo": "Asociar evidencia fotográfica o archivo a una actividad mediante su código",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-013",
+      "titulo": "Verificador aprueba, rechaza o solicita corrección con observación",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-014",
+      "titulo": "Solo actividades con validación aprobada aportan al avance",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-015",
+      "titulo": "Hasta tres gestiones por persona usuaria en un mismo caso",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-016",
+      "titulo": "Crear compromisos futuros en agenda colectiva",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "b9a6965",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Modelo entrelazado: atención, compromiso, actividad",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-020"
+          ]
+        },
+        {
+          "commit": "d33a645",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Cartas en el menú, automatización y directiva",
+          "requisitos": [
+            "RF-016",
+            "RF-021",
+            "DEV-010"
+          ]
+        },
+        {
+          "commit": "5dc04d4",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Buscadores, calendario, tubo manual y período",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-032",
+            "RNF-011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-017",
+      "titulo": "Compromiso con solicitante, territorio, responsable, apoyo y fecha",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-018",
+      "titulo": "Transiciones controladas Ingresado/Pendiente/En proceso/Realizado",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-019",
+      "titulo": "Identificar próximos a vencer, vencidos y fuera de plazo",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "a0eb73d",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Quita el buzón, resalta atrasadas, filas por página",
+          "requisitos": [
+            "RF-019",
+            "RF-021",
+            "RF-032"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-020",
+      "titulo": "El cierre de compromiso alimenta el indicador cuando el ítem lo configura",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "b9a6965",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Modelo entrelazado: atención, compromiso, actividad",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-020"
+          ]
+        },
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-021",
+      "titulo": "Resumen colectivo por funcionario y estado con % realizado y pendiente",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "6b8d711",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Rediseño del tablero kanban con KPI",
+          "requisitos": [
+            "RF-021"
+          ]
+        },
+        {
+          "commit": "7ffe21c",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Buzón de trabajo unificado por importancia",
+          "requisitos": [
+            "RF-021",
+            "RF-037"
+          ]
+        },
+        {
+          "commit": "a0eb73d",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Quita el buzón, resalta atrasadas, filas por página",
+          "requisitos": [
+            "RF-019",
+            "RF-021",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "d33a645",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Cartas en el menú, automatización y directiva",
+          "requisitos": [
+            "RF-016",
+            "RF-021",
+            "DEV-010"
+          ]
+        },
+        {
+          "commit": "aec901d",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Tabla y kanban alternables",
+          "requisitos": [
+            "RF-021",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "90e4380",
+          "fecha": "2026-11-24",
+          "confianza": "media",
+          "nota": "Formularios en filas, navegación por rol y kanban",
+          "requisitos": [
+            "RF-021",
+            "RNF-011",
+            "RNF-012"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-022",
+      "titulo": "Avance por ítem, funcionario, delegación y período",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-023",
+      "titulo": "% cumplimiento = avance / meta, expresado en porcentaje",
+      "prioridad": "Alta",
+      "estado": "DIVERGENT",
+      "commits": [
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        },
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-024",
+      "titulo": "Ponderado = % cumplimiento × ponderador, respetando máximo configurado",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-025",
+      "titulo": "Incentivos y penalizaciones parametrizables (felicitaciones/reclamos)",
+      "prioridad": "Media",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-026",
+      "titulo": "Meta esperada al día según días transcurridos; no supera 100 %",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-027",
+      "titulo": "Semáforo verde/ámbar/rojo con umbrales configurables",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        },
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-028",
+      "titulo": "Tablero personal con metas, avance, cumplimiento, evidencias y compromisos",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        },
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-029",
+      "titulo": "Tablero de delegación con responsables, avance, semáforo, meta y global",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-030",
+      "titulo": "Último ingreso, días sin ingreso, cantidad y promedio diario",
+      "prioridad": "Media",
+      "estado": "IMPLEMENTED-UNTESTED",
+      "commits": [
+        {
+          "commit": "728d454",
+          "fecha": "2026-11-19",
+          "confianza": "media",
+          "nota": "Cuenta del día con rango, no con __date",
+          "requisitos": [
+            "RF-030"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-031",
+      "titulo": "Vista global por cargos con navegación a detalle",
+      "prioridad": "Media",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-032",
+      "titulo": "Filtrar por delegación, área, funcionario, cargo, período, ítem, estado y fechas",
+      "prioridad": "Alta",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "93a7098",
+          "fecha": "2026-10-05",
+          "confianza": "media",
+          "nota": "Crear atención y listados",
+          "requisitos": [
+            "RF-009",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "66839fc",
+          "fecha": "2026-10-09",
+          "confianza": "media",
+          "nota": "CRUD en modal nativo y botones con iconos",
+          "requisitos": [
+            "RF-032",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "a0eb73d",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Quita el buzón, resalta atrasadas, filas por página",
+          "requisitos": [
+            "RF-019",
+            "RF-021",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "aec901d",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Tabla y kanban alternables",
+          "requisitos": [
+            "RF-021",
+            "RF-032"
+          ]
+        },
+        {
+          "commit": "5dc04d4",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Buscadores, calendario, tubo manual y período",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-032",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "d173065",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Formularios, listados y flujo con código visible",
+          "requisitos": [
+            "RF-032",
+            "RF-033",
+            "RNF-011",
+            "RNF-012"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-033",
+      "titulo": "Generar y exportar informes conservando filtros y encabezados",
+      "prioridad": "Media",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "d173065",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Formularios, listados y flujo con código visible",
+          "requisitos": [
+            "RF-032",
+            "RF-033",
+            "RNF-011",
+            "RNF-012"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-034",
+      "titulo": "Trabajo simultáneo sin sobrescritura silenciosa",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RF-035",
+      "titulo": "Comentarios asociados a registros con autor y fecha",
+      "prioridad": "Media",
+      "estado": "IMPLEMENTED-UNTESTED",
+      "commits": []
+    },
+    {
+      "id": "RF-036",
+      "titulo": "Trazabilidad de altas, modificaciones, validaciones y ajustes",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RF-037",
+      "titulo": "Alertas por vencimientos, evidencias, ausencia y avance bajo umbral",
+      "prioridad": "Media",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        },
+        {
+          "commit": "7ffe21c",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Buzón de trabajo unificado por importancia",
+          "requisitos": [
+            "RF-021",
+            "RF-037"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RF-038",
+      "titulo": "Versionar parámetros y conservar vigencia histórica",
+      "prioridad": "Alta",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-001",
+      "titulo": "Disponibilidad 99,5 % y registro de indisponibilidades",
+      "prioridad": "—",
+      "estado": "MISSING",
+      "commits": []
+    },
+    {
+      "id": "RNF-002",
+      "titulo": "Registro ≤2 s; tableros ≤5 s",
+      "prioridad": "—",
+      "estado": "IMPLEMENTED-UNTESTED",
+      "commits": [
+        {
+          "commit": "822bcb6",
+          "fecha": "2026-10-19",
+          "confianza": "media",
+          "nota": "Prueba de estrés registrada en producción",
+          "requisitos": [
+            "RNF-002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-003",
+      "titulo": "Concurrencia sin pérdida ni duplicación",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "e6ad35a",
+          "fecha": "2026-11-29",
+          "confianza": "media",
+          "nota": "Verificación sobre MariaDB y motor declarado",
+          "requisitos": [
+            "DEV-009",
+            "RNF-003"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-004",
+      "titulo": "Identidad individual y MFA recomendada",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "f1d7af1",
+          "fecha": "2026-10-12",
+          "confianza": "alta",
+          "nota": "Recuperación: bloqueo y reactivación de la cuenta",
+          "requisitos": [
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "392f9d9",
+          "fecha": "2026-10-13",
+          "confianza": "media",
+          "nota": "Revierte el bloqueo en la recuperación",
+          "requisitos": [
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "29b4325",
+          "fecha": "2026-10-14",
+          "confianza": "alta",
+          "nota": "Recuperación: bloqueo, vigencia y registro",
+          "requisitos": [
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "33ed1f0",
+          "fecha": "2026-10-15",
+          "confianza": "media",
+          "nota": "Correo del código de recuperación",
+          "requisitos": [
+            "RNF-004",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "9b86770",
+          "fecha": "2026-10-19",
+          "confianza": "media",
+          "nota": "Alta de usuarios por invitación",
+          "requisitos": [
+            "RF-002",
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "f544092",
+          "fecha": "2026-10-27",
+          "confianza": "alta",
+          "nota": "Recuperación por código o enlace con consumo mutuo",
+          "requisitos": [
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "eeb80f6",
+          "fecha": "2026-10-27",
+          "confianza": "media",
+          "nota": "Enlace de recuperación inválido no rompe",
+          "requisitos": [
+            "RNF-004"
+          ]
+        },
+        {
+          "commit": "f5e4570",
+          "fecha": "2026-11-25",
+          "confianza": "alta",
+          "nota": "MFA TOTP y evidencia reproducible de calidad",
+          "requisitos": [
+            "RNF-004",
+            "DEV-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-005",
+      "titulo": "Autorización por rol, delegación, función y operación; mínimo privilegio",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "6e7a23e",
+          "fecha": "2026-10-12",
+          "confianza": "alta",
+          "nota": "API v1 y andamiaje de verificación",
+          "requisitos": [
+            "RNF-005",
+            "RNF-016"
+          ]
+        },
+        {
+          "commit": "8c4c0ac",
+          "fecha": "2026-10-13",
+          "confianza": "alta",
+          "nota": "Permisos por rol en un solo lugar, web y API",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "daca489",
+          "fecha": "2026-10-14",
+          "confianza": "alta",
+          "nota": "/auth/me expone rol y módulos",
+          "requisitos": [
+            "RNF-005",
+            "RNF-016"
+          ]
+        },
+        {
+          "commit": "ba105fc",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Delegaciones autorizadas fijadas desde la semilla",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "308bbc4",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Arregla el acotado del listado de delegaciones",
+          "requisitos": [
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "728b0ea",
+          "fecha": "2026-10-22",
+          "confianza": "alta",
+          "nota": "Estructura de roles, baja lógica y layout",
+          "requisitos": [
+            "RF-002",
+            "RNF-005",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "2268ce7",
+          "fecha": "2026-11-01",
+          "confianza": "alta",
+          "nota": "Cargos de delegación y permisos por cargo",
+          "requisitos": [
+            "RF-003",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "9460198",
+          "fecha": "2026-11-01",
+          "confianza": "media",
+          "nota": "Grupos espejo de los roles",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "6c737b0",
+          "fecha": "2026-11-03",
+          "confianza": "alta",
+          "nota": "RBAC: admin total, supervisor de lectura, delegado",
+          "requisitos": [
+            "RF-002",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "2fb0d0a",
+          "fecha": "2026-11-03",
+          "confianza": "alta",
+          "nota": "Coordinador con CRUD de metas y acotado",
+          "requisitos": [
+            "RF-006",
+            "RNF-005"
+          ]
+        },
+        {
+          "commit": "f3d3238",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Acota por delegación y unifica RN-010",
+          "requisitos": [
+            "RNF-005",
+            "RNF-007",
+            "RN-010",
+            "CA-07"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-006",
+      "titulo": "Cifrado en tránsito y protección de repositorios",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "e062312",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Orígenes CSRF y esquema del proxy",
+          "requisitos": [
+            "RNF-006"
+          ]
+        },
+        {
+          "commit": "7d25696",
+          "fecha": "2026-11-15",
+          "confianza": "alta",
+          "nota": "Seguridad de producción opt-in",
+          "requisitos": [
+            "RNF-006"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-007",
+      "titulo": "Validar formatos, relaciones, duplicados y concurrencia",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "3277bb1",
+          "fecha": "2026-09-28",
+          "confianza": "alta",
+          "nota": "Usuario propio, borrado lógico unificado y Meta",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        },
+        {
+          "commit": "06eb3a6",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Normalización de datos: código de rol y RUT",
+          "requisitos": [
+            "RN-010",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "d30794c",
+          "fecha": "2026-10-15",
+          "confianza": "media",
+          "nota": "Registro público exige nombre y apellido",
+          "requisitos": [
+            "RF-002",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "1a3ed76",
+          "fecha": "2026-11-19",
+          "confianza": "media",
+          "nota": "Acorta el código de Área para MySQL",
+          "requisitos": [
+            "RN-010",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "f3d3238",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Acota por delegación y unifica RN-010",
+          "requisitos": [
+            "RNF-005",
+            "RNF-007",
+            "RN-010",
+            "CA-07"
+          ]
+        },
+        {
+          "commit": "44ad65a",
+          "fecha": "2026-12-05",
+          "confianza": "alta",
+          "nota": "Unicidad de metas portable en MariaDB",
+          "requisitos": [
+            "RF-007",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-008",
+      "titulo": "Auditoría con usuario, fecha, origen, acción, valor anterior y nuevo",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RNF-009",
+      "titulo": "Minimizar datos, restringir visualización, conservación y eliminación",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-010",
+      "titulo": "Respaldo automatizado, RPO 24 h, RTO 4 h",
+      "prioridad": "—",
+      "estado": "MISSING",
+      "commits": []
+    },
+    {
+      "id": "RNF-011",
+      "titulo": "Etiquetas comprensibles, validación contextual, filtros consistentes",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "66839fc",
+          "fecha": "2026-10-09",
+          "confianza": "media",
+          "nota": "CRUD en modal nativo y botones con iconos",
+          "requisitos": [
+            "RF-032",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "120ddb1",
+          "fecha": "2026-10-09",
+          "confianza": "baja",
+          "nota": "Correcciones de plantillas e iconos",
+          "requisitos": [
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "1d5cc1a",
+          "fecha": "2026-10-09",
+          "confianza": "media",
+          "nota": "Atención en modal",
+          "requisitos": [
+            "RF-009",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "33ed1f0",
+          "fecha": "2026-10-15",
+          "confianza": "media",
+          "nota": "Correo del código de recuperación",
+          "requisitos": [
+            "RNF-004",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "728b0ea",
+          "fecha": "2026-10-22",
+          "confianza": "alta",
+          "nota": "Estructura de roles, baja lógica y layout",
+          "requisitos": [
+            "RF-002",
+            "RNF-005",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "f5855c8",
+          "fecha": "2026-11-03",
+          "confianza": "baja",
+          "nota": "Título del supervisor",
+          "requisitos": [
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "2ac261d",
+          "fecha": "2026-11-19",
+          "confianza": "media",
+          "nota": "Datos de volumen, guía, perfil y mejoras de UI",
+          "requisitos": [
+            "RNF-011",
+            "RNF-013"
+          ]
+        },
+        {
+          "commit": "5dc04d4",
+          "fecha": "2026-11-23",
+          "confianza": "media",
+          "nota": "Buscadores, calendario, tubo manual y período",
+          "requisitos": [
+            "RF-009",
+            "RF-016",
+            "RF-032",
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "90e4380",
+          "fecha": "2026-11-24",
+          "confianza": "media",
+          "nota": "Formularios en filas, navegación por rol y kanban",
+          "requisitos": [
+            "RF-021",
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "164eef7",
+          "fecha": "2026-11-24",
+          "confianza": "baja",
+          "nota": "Opción vacía de los selects en español",
+          "requisitos": [
+            "RNF-011"
+          ]
+        },
+        {
+          "commit": "2e8261c",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Base visual, componentes y galería de interfaz",
+          "requisitos": [
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "d173065",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Formularios, listados y flujo con código visible",
+          "requisitos": [
+            "RF-032",
+            "RF-033",
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "5669566",
+          "fecha": "2026-12-10",
+          "confianza": "media",
+          "nota": "Puerta de interfaz y barrido de pantallas",
+          "requisitos": [
+            "RNF-011",
+            "RNF-012",
+            "DEV-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-012",
+      "titulo": "Navegación por teclado, contraste, textos alternativos",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": [
+        {
+          "commit": "c0f66ee",
+          "fecha": "2026-10-09",
+          "confianza": "baja",
+          "nota": "Navegación: quita crear atención del sidebar",
+          "requisitos": [
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "90e4380",
+          "fecha": "2026-11-24",
+          "confianza": "media",
+          "nota": "Formularios en filas, navegación por rol y kanban",
+          "requisitos": [
+            "RF-021",
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "2e8261c",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Base visual, componentes y galería de interfaz",
+          "requisitos": [
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "d173065",
+          "fecha": "2026-12-10",
+          "confianza": "alta",
+          "nota": "Formularios, listados y flujo con código visible",
+          "requisitos": [
+            "RF-032",
+            "RF-033",
+            "RNF-011",
+            "RNF-012"
+          ]
+        },
+        {
+          "commit": "5669566",
+          "fecha": "2026-12-10",
+          "confianza": "media",
+          "nota": "Puerta de interfaz y barrido de pantallas",
+          "requisitos": [
+            "RNF-011",
+            "RNF-012",
+            "DEV-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-013",
+      "titulo": "Chrome y Edge soportados, escritorio y móvil",
+      "prioridad": "—",
+      "estado": "MISSING",
+      "commits": [
+        {
+          "commit": "2ac261d",
+          "fecha": "2026-11-19",
+          "confianza": "media",
+          "nota": "Datos de volumen, guía, perfil y mejoras de UI",
+          "requisitos": [
+            "RNF-011",
+            "RNF-013"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-014",
+      "titulo": "Incorporar delegaciones, cargos, actividades, períodos y usuarios sin rediseño",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-015",
+      "titulo": "Configurar metas, ponderadores, estados, catálogos y umbrales sin código",
+      "prioridad": "—",
+      "estado": "DIVERGENT",
+      "commits": [
+        {
+          "commit": "907e53d",
+          "fecha": "2026-11-15",
+          "confianza": "media",
+          "nota": "Cierre de brechas SGR y ajustes de roles",
+          "requisitos": [
+            "RF-010",
+            "RF-013",
+            "RF-023",
+            "RF-024",
+            "RF-027",
+            "RF-037",
+            "RNF-015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-016",
+      "titulo": "Exportación estructurada e integración futura controlada",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "6e7a23e",
+          "fecha": "2026-10-12",
+          "confianza": "alta",
+          "nota": "API v1 y andamiaje de verificación",
+          "requisitos": [
+            "RNF-005",
+            "RNF-016"
+          ]
+        },
+        {
+          "commit": "daca489",
+          "fecha": "2026-10-14",
+          "confianza": "alta",
+          "nota": "/auth/me expone rol y módulos",
+          "requisitos": [
+            "RNF-005",
+            "RNF-016"
+          ]
+        },
+        {
+          "commit": "bd8b6c5",
+          "fecha": "2026-10-14",
+          "confianza": "media",
+          "nota": "Contrato de API en inglés, deduplicación y ruff",
+          "requisitos": [
+            "RNF-016"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RNF-017",
+      "titulo": "Formatos, tamaño, antivirus, metadatos, retención y eliminación segura",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RNF-018",
+      "titulo": "Métricas y alertas de errores, integración, capacidad y tareas",
+      "prioridad": "—",
+      "estado": "MISSING",
+      "commits": []
+    },
+    {
+      "id": "RN-001",
+      "titulo": "Suma de ponderadores = 100 % por cargo y período, salvo excepción configurada",
+      "prioridad": "—",
+      "estado": "DIVERGENT",
+      "commits": []
+    },
+    {
+      "id": "RN-002",
+      "titulo": "Meta de ítem cuantitativo > 0",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-003",
+      "titulo": "Avance = actividades válidas del ítem en el período",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-004",
+      "titulo": "% cumplimiento = avance / meta × 100",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-005",
+      "titulo": "Ponderado = ponderador × %; máximo 150 % a confirmar",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-006",
+      "titulo": "Umbral mínimo colectivo 80 %, configurable",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RN-007",
+      "titulo": "Meta esperada = días computables transcurridos / totales × 100",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RN-008",
+      "titulo": "Semáforo: verde ≥ esperado; ámbar ≥60 % y <; rojo <60 %",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-009",
+      "titulo": "Solo validación aprobada otorga el punto",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-010",
+      "titulo": "Códigos únicos, inmutables, relación 1:1 o 1:N",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "06eb3a6",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Normalización de datos: código de rol y RUT",
+          "requisitos": [
+            "RN-010",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "0f83bd0",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Código de catálogos derivado del slug",
+          "requisitos": [
+            "RF-004",
+            "RN-010"
+          ]
+        },
+        {
+          "commit": "aa030be",
+          "fecha": "2026-10-24",
+          "confianza": "alta",
+          "nota": "Referencia visible autogenerada",
+          "requisitos": [
+            "RF-011",
+            "RN-010",
+            "HU-10"
+          ]
+        },
+        {
+          "commit": "1a3ed76",
+          "fecha": "2026-11-19",
+          "confianza": "media",
+          "nota": "Acorta el código de Área para MySQL",
+          "requisitos": [
+            "RN-010",
+            "RNF-007"
+          ]
+        },
+        {
+          "commit": "f3d3238",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Acota por delegación y unifica RN-010",
+          "requisitos": [
+            "RNF-005",
+            "RNF-007",
+            "RN-010",
+            "CA-07"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-011",
+      "titulo": "Ajustes con valores parametrizables; −20 %/−30 % por definir",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "RN-012",
+      "titulo": "Hasta tres gestiones por persona usuaria",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RN-013",
+      "titulo": "Períodos cerrados no se modifican salvo reapertura autorizada y auditada",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-01",
+      "titulo": "Registro validado aumenta el avance una vez",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-02",
+      "titulo": "Evidencia rechazada no puntúa y conserva observación",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-03",
+      "titulo": "Compromiso vencido aparece destacado, con historial y alerta",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-04",
+      "titulo": "Caso social con tres gestiones y secuencia completa",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "08d674a",
+          "fecha": "2026-10-05",
+          "confianza": "alta",
+          "nota": "Modelo v2: atención, Ley 21.719 y reglas transversales",
+          "requisitos": [
+            "RF-009",
+            "RF-015",
+            "RN-012",
+            "CA-04",
+            "RNF-007",
+            "RNF-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-05",
+      "titulo": "Meta acumulada y semáforo se recalculan con fecha y avance",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-06",
+      "titulo": "Totales de delegación coinciden con el detalle filtrado",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-07",
+      "titulo": "Control de acceso por rol y ámbito",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "f3d3238",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Acota por delegación y unifica RN-010",
+          "requisitos": [
+            "RNF-005",
+            "RNF-007",
+            "RN-010",
+            "CA-07"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CA-08",
+      "titulo": "Registro simultáneo sin pérdida ni sobrescritura silenciosa",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "CA-09",
+      "titulo": "Historial con usuario, fecha, valor anterior y nuevo",
+      "prioridad": "—",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "CA-10",
+      "titulo": "Usuario operativo no altera período cerrado; reapertura auditada",
+      "prioridad": "—",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-01",
+      "titulo": "Registro diario de actividades",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-02",
+      "titulo": "Registro de compromisos ciudadanos",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-03",
+      "titulo": "Registro de servicios entregados",
+      "prioridad": "P2",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-04",
+      "titulo": "Administración de funciones por cargo",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-05",
+      "titulo": "Definición de metas",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-06",
+      "titulo": "Seguimiento de avance",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-07",
+      "titulo": "Cálculo automático de cumplimiento",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-08",
+      "titulo": "Visualización del desempeño organizacional",
+      "prioridad": "P2",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-09",
+      "titulo": "Registro de evidencia fotográfica",
+      "prioridad": "P1",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-10",
+      "titulo": "Generación de códigos verificadores",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "aa030be",
+          "fecha": "2026-10-24",
+          "confianza": "alta",
+          "nota": "Referencia visible autogenerada",
+          "requisitos": [
+            "RF-011",
+            "RN-010",
+            "HU-10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-11",
+      "titulo": "Validación de actividades",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-12",
+      "titulo": "Agenda compartida",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-13",
+      "titulo": "Actualización de estados",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-14",
+      "titulo": "Seguimiento de compromisos",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-15",
+      "titulo": "Continuidad operativa y reasignación",
+      "prioridad": "P2",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-16",
+      "titulo": "Semáforo de cumplimiento",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-17",
+      "titulo": "Comparación avance esperado vs real",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-18",
+      "titulo": "Resumen ejecutivo",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-19",
+      "titulo": "Control de actividad de usuarios",
+      "prioridad": "P2",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-20",
+      "titulo": "Generación de informes",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-21",
+      "titulo": "Identificación de rezagados",
+      "prioridad": "P2",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-22",
+      "titulo": "Brechas de productividad históricas",
+      "prioridad": "P3",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-23",
+      "titulo": "Trabajo colaborativo en línea",
+      "prioridad": "P1",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-24",
+      "titulo": "Comunicación entre delegaciones",
+      "prioridad": "P2",
+      "estado": "IMPLEMENTED-UNTESTED",
+      "commits": []
+    },
+    {
+      "id": "HU-25",
+      "titulo": "Adaptación continua sin perder historia",
+      "prioridad": "P1",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-26",
+      "titulo": "Administración de delegaciones, usuarios y roles",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-27",
+      "titulo": "Administración de catálogos",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-28",
+      "titulo": "Administración de períodos",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-29",
+      "titulo": "Búsqueda y filtros",
+      "prioridad": "P1",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "83c504e",
+          "fecha": "2026-10-19",
+          "confianza": "alta",
+          "nota": "Cierra requisitos de la segunda evaluación",
+          "requisitos": [
+            "RF-002",
+            "RF-004",
+            "RF-009",
+            "RF-015",
+            "RF-032",
+            "HU-20",
+            "HU-26",
+            "HU-27",
+            "HU-28",
+            "HU-29",
+            "RNF-007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HU-30",
+      "titulo": "Auditoría de cambios",
+      "prioridad": "P1",
+      "estado": "PARTIAL",
+      "commits": []
+    },
+    {
+      "id": "HU-31",
+      "titulo": "Alertas operativas",
+      "prioridad": "P2",
+      "estado": "VERIFIED",
+      "commits": [
+        {
+          "commit": "8618fe6",
+          "fecha": "2026-11-14",
+          "confianza": "alta",
+          "nota": "Matriz SGR, tubo de trabajo, casos y comunidad",
+          "requisitos": [
+            "RF-003",
+            "RF-005",
+            "RF-009",
+            "RF-014",
+            "RF-016",
+            "RF-017",
+            "RF-018",
+            "RF-022",
+            "RF-024",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-029",
+            "RF-031",
+            "RN-002",
+            "RN-003",
+            "RN-004",
+            "RN-005",
+            "RN-008",
+            "RN-009",
+            "RN-013",
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-05",
+            "CA-06",
+            "CA-10",
+            "HU-01",
+            "HU-02",
+            "HU-04",
+            "HU-05",
+            "HU-06",
+            "HU-07",
+            "HU-08",
+            "HU-11",
+            "HU-12",
+            "HU-13",
+            "HU-14",
+            "HU-15",
+            "HU-16",
+            "HU-17",
+            "HU-18",
+            "HU-21",
+            "HU-31",
+            "RNF-014"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEV-001",
+      "titulo": "Tope de 120 % por ítem",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": [
+        {
+          "commit": "1473ae1",
+          "fecha": "2026-12-05",
+          "confianza": "media",
+          "nota": "Metas por funcionario, topes, cierre con evidencia",
+          "requisitos": [
+            "RF-007",
+            "RF-008",
+            "RF-012",
+            "RF-020",
+            "RF-023",
+            "RF-025",
+            "RF-026",
+            "RF-027",
+            "RF-028",
+            "RF-038",
+            "DEV-001"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEV-002",
+      "titulo": "Máximo 7 registros de actividad por día",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-003",
+      "titulo": "La semana se cierra el lunes siguiente",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-004",
+      "titulo": "Actividades solicitadas por el propio delegado no puntúan",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-005",
+      "titulo": "Exigir nombre y teléfono de contacto para puntuar",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-006",
+      "titulo": "Penalización de reclamo −0,30 por cargo, fija en código",
+      "prioridad": "No",
+      "estado": "DIVERGENT (RN-011/§13.1)",
+      "commits": []
+    },
+    {
+      "id": "DEV-007",
+      "titulo": "Metas por delegación (espacio `Area` con delegación)",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-008",
+      "titulo": "Módulo IoT de control de acceso RFID",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": [
+        {
+          "commit": "d369763",
+          "fecha": "2026-12-03",
+          "confianza": "alta",
+          "nota": "Control de acceso RFID por departamento",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "517eb9c",
+          "fecha": "2026-12-03",
+          "confianza": "—",
+          "nota": "Documentación del hub y cliente Android",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "4d99538",
+          "fecha": "2026-12-03",
+          "confianza": "—",
+          "nota": "Documentación del refresco del cliente",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "23959bc",
+          "fecha": "2026-12-09",
+          "confianza": "media",
+          "nota": "Captura del último UID para alta de sensores",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "a44a86b",
+          "fecha": "2026-12-09",
+          "confianza": "—",
+          "nota": "Documentación del endpoint last-scan",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "ace1c05",
+          "fecha": "2026-12-09",
+          "confianza": "media",
+          "nota": "Barrera alterna con tarjeta válida",
+          "requisitos": [
+            "DEV-008"
+          ]
+        },
+        {
+          "commit": "6414198",
+          "fecha": "2026-12-09",
+          "confianza": "media",
+          "nota": "Barrera abre siempre y cierra sola",
+          "requisitos": [
+            "DEV-008"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEV-009",
+      "titulo": "Panel de calidad `/calidad/` con reporte firmado",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": [
+        {
+          "commit": "f5e4570",
+          "fecha": "2026-11-25",
+          "confianza": "alta",
+          "nota": "MFA TOTP y evidencia reproducible de calidad",
+          "requisitos": [
+            "RNF-004",
+            "DEV-009"
+          ]
+        },
+        {
+          "commit": "e6ad35a",
+          "fecha": "2026-11-29",
+          "confianza": "media",
+          "nota": "Verificación sobre MariaDB y motor declarado",
+          "requisitos": [
+            "DEV-009",
+            "RNF-003"
+          ]
+        },
+        {
+          "commit": "2c708d7",
+          "fecha": "2026-11-29",
+          "confianza": "baja",
+          "nota": "La evidencia declara MariaDB",
+          "requisitos": [
+            "DEV-009"
+          ]
+        },
+        {
+          "commit": "d58e31e",
+          "fecha": "2026-11-29",
+          "confianza": "media",
+          "nota": "Verificación MariaDB con base dedicada",
+          "requisitos": [
+            "DEV-009"
+          ]
+        },
+        {
+          "commit": "5669566",
+          "fecha": "2026-12-10",
+          "confianza": "media",
+          "nota": "Puerta de interfaz y barrido de pantallas",
+          "requisitos": [
+            "RNF-011",
+            "RNF-012",
+            "DEV-009"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEV-010",
+      "titulo": "Cartas del tubo con tipo felicitación/regaño",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": [
+        {
+          "commit": "d33a645",
+          "fecha": "2026-11-23",
+          "confianza": "alta",
+          "nota": "Cartas en el menú, automatización y directiva",
+          "requisitos": [
+            "RF-016",
+            "RF-021",
+            "DEV-010"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEV-011",
+      "titulo": "Alertas de ingreso sospechoso, reclamo repetido y organización sin visita",
+      "prioridad": "No",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    },
+    {
+      "id": "DEV-012",
+      "titulo": "Llamada preventiva posterior a la atención",
+      "prioridad": "No (deriva del descriptor)",
+      "estado": "IMPLEMENTED",
+      "commits": []
+    }
+  ]
+}

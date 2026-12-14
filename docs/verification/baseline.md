@@ -65,7 +65,7 @@
 | tubo | 8 |
 
 ### Rutas web
-- 217 declaraciones `path(` en `apps/*/urls.py`.
+- 216 declaraciones `path(` en `apps/*/urls.py`.
 - Smoke cubre las pantallas críticas: `/`, delegaciones, cargos, territorios, usuarios, roles, metas, tipos/sub-atenciones, vecinos, atenciones, organizaciones, `sgr/*` (tableros y CRUD), `tubo/*`, `tablero/`, `periodo/`, `mi-ficha/`, `casos/*`, `admin/`.
 
 ### Comandos de gestión
@@ -100,3 +100,10 @@
 
 ## Conclusión
 El baseline está **en verde** con los comandos exactos anteriores. La aplicación arranca, migra, carga datos, pasa 153 pruebas automáticas y el smoke de rutas/API. Este documento es la evidencia de partida para la auditoría (Fase 1).
+
+## Revisión 2026-12-13
+
+- `bash scripts/verificar.sh` termina en **`VERIFICACIÓN OK`** con **216 pruebas**, `ruff` limpio, interfaz y trazabilidad en verde.
+- Se agregaron pruebas de Metas por cargo, exportación Excel, resumen del tubo, auto-validación, API SGR y flujo de caso social.
+- La migración `casos/0005` agrega los hitos del caso social (visita, informe, beneficio y cierre).
+- El baseline histórico de 153 pruebas se conserva arriba como evidencia de la corrida anterior.

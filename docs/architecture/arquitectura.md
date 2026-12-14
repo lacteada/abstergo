@@ -46,7 +46,7 @@
 
 ## Despliegue
 
-- Servidor AWS EC2 (detalle en `documentacion/despliegue_aws.md`).
+- Servidor AWS EC2 (detalle en `docs/manuals/despliegue-aws.md`).
 - `systemd` ejecuta Gunicorn en `127.0.0.1:8000`.
 - Apache actúa como proxy inverso y sirve estáticos desde `/var/www/abstergo-static/`.
 - Variables en `.env`; nunca en el repositorio. `PRODUCCION_SEGURA=1` activa HSTS, cookies seguras y límite de intentos.
@@ -73,4 +73,4 @@
 | Seguridad | Matriz de roles, acceso horizontal/vertical, MFA, upload y errores. |
 | Usabilidad | Pendiente de matriz formal; el rediseño UX/UI la cubre en Fase 5. |
 
-Comando: `bash scripts/verificar.sh`. Resultado actual: 153 pruebas, 0 fallos.
+Comando: `bash scripts/verificar.sh`. Resultado actual: **216 pruebas, 0 fallos** (revisión 2026-12-13).

@@ -6,6 +6,8 @@ Versión año 2026. Directrices de atención al usuario según Decreto N° 3096 
 
 Este documento es la fuente de los cargos que se siembran en `datos_nuevos/cargos.json` y de los permisos que define `MATRIZ_CARGO` en `apps/common/permisos.py`. El sistema guarda de cada cargo el nombre, la descripción corta, sus **funciones** (el detalle de este documento, campo `Cargo.funciones`) y sus permisos; las funciones descritas acá son la referencia viva.
 
+> **Nota de implementación (2026-12-13):** el descriptor lista 7 cargos, pero `delegado` se modela como **rol**, no como cargo. El cargo homónimo se eliminó con la migración `sgr/0013`; el rol `delegado` conserva sus permisos. El resto del documento se conserva como fuente histórica de funciones.
+
 ---
 
 ## Introducción

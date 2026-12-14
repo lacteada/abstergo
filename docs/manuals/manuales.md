@@ -28,6 +28,28 @@ bash scripts/verificar.sh
 - `python manage.py check --deploy` con la configuración real.
 - Respaldo de base y de `media/evidencias/`; sincronización de reloj para TOTP.
 
+### Versiones y requisitos
+- Python 3.14, Django 6.1, MariaDB 10.x, `mysqlclient`, Gunicorn y Apache.
+- Dependencias Python: `requirements.txt` y `requirements-dev.txt`.
+- No se requiere Node en ejecución; solo si se reconstruyen estáticos.
+
+### Variables de entorno (nombres, sin valores)
+- `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`.
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`.
+- `MFA_ENCRYPTION_KEY`, `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS`.
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+- `USUARIOS_PASSWORD_INICIAL`, `PRODUCCION_SEGURA`, `IOT_DEVICE_TOKEN`.
+
+### Despliegue AWS
+- Ver `docs/manuals/despliegue-aws.md` para EC2, Apache, Gunicorn, systemd y MariaDB.
+- Ejecutar `python manage.py check --deploy` con el `.env` de producción.
+- Respaldar la base y `media/evidencias/`; sincronizar el reloj para TOTP.
+
+### Datos de prueba y capturas
+- `python manage.py cargar_datos` carga la semilla idempotente.
+- Usar datos sintéticos; no publicar nombres, correos ni RUT reales.
+- Las capturas de la versión final van en `docs/entrega/evidencias/` y se referencian desde el informe.
+
 ## 2. Manual de usuario
 
 ### Funcionario: registrar una actividad

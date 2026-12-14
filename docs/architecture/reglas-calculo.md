@@ -6,7 +6,7 @@ Todos viven en `sgr.Periodo` y son editables sin cambiar código:
 
 - `umbral_minimo` = 0,80 (umbral colectivo, guía p. 11).
 - `umbral_ambar` = 0,60 (semáforo, guía p. 12).
-- `tope_item` = 1,20 en el código; **decisión adoptada: 1,50** (guía p. 11 y §13.1 p. 27).
+- `tope_item` = 1,20 por defecto en el código; el informe muestra el tope aplicado. La decisión académica es 1,50 (guía p. 11 y §13.1 p. 27).
 - `tope_total` = 1,50.
 - `tope_felicitaciones` = 3; `valor_felicitacion` = 0,10.
 - `tope_reclamos` = 2; `valor_reclamo` = −0,20.
@@ -116,6 +116,12 @@ Período 2026-07-01 a 2026-09-30, hoy 2026-08-26.
 - Reclamo: −0,20 por defecto; −0,30 para Apoyo Administrativo (valor fijo actual, a parametrizar).
 - El neto se acota a ±0,30 por período.
 - §13.1 prohíbe codificar valores fijos: los valores deben quedar en base de datos y visibles.
+
+## Convención del informe del cliente
+
+- El informe de matriz usa la convención de la planilla: `OBJETIVO AL DIA = suma_ponderadores × días_transcurridos / días_totales`, sin tope en 1.0, y `AVANCE = cumplimiento ponderado acumulado`.
+- El tablero interno conserva `fracción = min(1, computables / días_totales)` y `relativo = total / esperado`.
+- La pantalla del informe debe rotular “Vista cliente” y no mezclar ambas convenciones en la misma tabla.
 
 ## Notas de divergencia
 

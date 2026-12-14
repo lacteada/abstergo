@@ -74,7 +74,7 @@ Escenario: petición `GET /login/` (estática + render) subiendo la concurrencia
 
 ```bash
 python scripts/estres.py --url <URL_AWS> --ruta /login/ \
-    --niveles 5,10,20,40 --duracion 20 --salida documentacion/pruebas.md
+    --niveles 5,10,20,40 --duracion 20 --salida docs/verification/pruebas-historicas.md
 ```
 
 _(la tabla de resultados se anexa al final de este documento al ejecutar el
@@ -91,11 +91,11 @@ script sobre el entorno desplegado)_
 No quedan pantallas sin persistencia. Todos los mantenedores, el ingreso de
 atención y el flujo de acceso persisten en MariaDB. Las tareas y metas
 trimestrales **sí están dentro de alcance** (módulo SGR: períodos, indicadores,
-metas, ponderadores y semáforo); ver `documentacion/vision.md` §2.
+metas, ponderadores y semáforo); ver `docs/requirements/historicos/vision.md` §2.
 
 Nota (2026-11-24): esta corrida usa SQLite temporal (`scripts/verificar.sh`) y no
 mide rendimiento; el rendimiento de los tableros consolidados (RNF-001) queda
-como pendiente en `documentacion/auditoria/ROADMAP_COMPLETITUD_ABSTERGO.md`.
+como pendiente en `docs/planning/historicos/auditoria/ROADMAP_COMPLETITUD_ABSTERGO.md`.
 
 ### 2026-10-19 08:44 · http://18.209.251.129/login/
 

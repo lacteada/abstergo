@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trazabilidad · Abstergo</title>
+<style>
+  :root {
+    --surface: #fff; --alt: #f4f5f7; --text: #22262b; --muted: #5f6672;
+    --border: #dcdfe4; --primary: #c41230; --danger: #9b1c1c;
+    --ok: #1d6b33; --warn: #8a5a00; --info: #1f6fa8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--alt); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .resumen { margin: 0 0 18px; color: var(--muted); }
+  .filtro { margin: 0 0 18px; }
+  .filtro input { width: 100%; max-width: 420px; padding: 8px 12px;
+                   border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+  .tablero { display: grid; grid-template-columns: repeat(5, minmax(240px, 1fr));
+              gap: 16px; align-items: start; overflow-x: auto; }
+  .carril { background: #efe9e6; border: 1px solid #e3dbd7; border-radius: 8px;
+             padding: 12px; min-height: 320px; }
+  .carril h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .06em;
+                text-transform: uppercase; color: #4a4f57; display: flex;
+                justify-content: space-between; }
+  .cuenta { background: #fff; border: 1px solid var(--border); border-radius: 999px;
+             padding: 0 8px; font-size: 12px; }
+  .tarjeta { background: var(--surface); border-radius: 6px; padding: 10px 12px;
+              margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+              border-left: 3px solid var(--border); }
+  .carril[data-carril="verificado"] .tarjeta { border-left-color: var(--ok); }
+  .carril[data-carril="encurso"] .tarjeta { border-left-color: var(--warn); }
+  .carril[data-carril="pendiente"] .tarjeta { border-left-color: var(--danger); }
+  .carril[data-carril="divergente"] .tarjeta { border-left-color: var(--primary); }
+  .carril[data-carril="extra"] .tarjeta { border-left-color: var(--info); }
+  .tarjeta header { display: flex; justify-content: space-between; gap: 8px; }
+  .id { font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-weight: 700; font-size: 12px; }
+  .prio { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .titulo { margin: 6px 0 4px; font-weight: 600; font-size: 13px; }
+  .meta { margin: 0; font-size: 11px; color: var(--muted); }
+  .commits { margin: 6px 0 0; padding-left: 14px; font-size: 11px; color: var(--muted); }
+  .commits a { color: var(--primary); text-decoration: none; }
+  .alerta { margin: 6px 0 0; font-size: 11px; color: var(--danger); }
+  .sin { margin-top: 24px; background: var(--surface); border-radius: 8px; padding: 14px 16px; }
+  .sin table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .sin th, .sin td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #eef0f2; }
+  .sin code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .vacio { font-size: 12px; color: var(--muted); text-align: center; padding: 12px 0; }
+</style>
+</head>
+<body>
+  <h1>Trazabilidad · requisito ↔ commit</h1>
+  <p class="resumen">93 commits · 73 con requisito · 20 de documentación o infraestructura · 92 de 122 requisitos con commits · generado el 2026-12-10</p>
+  <p class="filtro">
+    <input type="search" id="filtro" placeholder="Filtrar por código o título…"
+           aria-label="Filtrar requisitos">
+  </p>
+  <main class="tablero">
+    
+    <section class="carril" data-carril="pendiente">
+      <h2>Pendiente <span class="cuenta">4</span></h2>
+      
+      <article class="tarjeta" data-texto="rnf-001 disponibilidad 99,5 % y registro de indisponibilidades">
+        <header>
+          <span class="id">RNF-001</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Disponibilidad 99,5 % y registro de indisponibilidades</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-010 respaldo automatizado, rpo 24 h, rto 4 h">
+        <header>
+          <span class="id">RNF-010</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Respaldo automatizado, RPO 24 h, RTO 4 h</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-013 chrome y edge soportados, escritorio y móvil">
+        <header>
+          <span class="id">RNF-013</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Chrome y Edge soportados, escritorio y móvil</p>
+        <p class="meta">1 commit · último 2026-11-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/2ac261d"><code>2ac261d</code></a> 2026-11-19 · Datos de volumen, guía, perfil y mejoras de UI</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-018 métricas y alertas de errores, integración, capacidad y tareas">
+        <header>
+          <span class="id">RNF-018</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Métricas y alertas de errores, integración, capacidad y tareas</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+    </section>
+    <section class="carril" data-carril="encurso">
+      <h2>En curso <span class="cuenta">31</span></h2>
+      
+      <article class="tarjeta" data-texto="ca-08 registro simultáneo sin pérdida ni sobrescritura silenciosa">
+        <header>
+          <span class="id">CA-08</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Registro simultáneo sin pérdida ni sobrescritura silenciosa</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-09 historial con usuario, fecha, valor anterior y nuevo">
+        <header>
+          <span class="id">CA-09</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Historial con usuario, fecha, valor anterior y nuevo</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-03 registro de servicios entregados">
+        <header>
+          <span class="id">HU-03</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Registro de servicios entregados</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-09 registro de evidencia fotográfica">
+        <header>
+          <span class="id">HU-09</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Registro de evidencia fotográfica</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-19 control de actividad de usuarios">
+        <header>
+          <span class="id">HU-19</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Control de actividad de usuarios</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-22 brechas de productividad históricas">
+        <header>
+          <span class="id">HU-22</span>
+          <span class="prio">P3</span>
+        </header>
+        <p class="titulo">Brechas de productividad históricas</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-23 trabajo colaborativo en línea">
+        <header>
+          <span class="id">HU-23</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Trabajo colaborativo en línea</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-24 comunicación entre delegaciones">
+        <header>
+          <span class="id">HU-24</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Comunicación entre delegaciones</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-25 adaptación continua sin perder historia">
+        <header>
+          <span class="id">HU-25</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Adaptación continua sin perder historia</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-30 auditoría de cambios">
+        <header>
+          <span class="id">HU-30</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Auditoría de cambios</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-007 metas, umbrales, máximo computable y semáforo versionados por período">
+        <header>
+          <span class="id">RF-007</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Metas, umbrales, máximo computable y semáforo versionados por período</p>
+        <p class="meta">4 commits · último 2026-12-08</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li><li><a href="https://github.com/lacteada/abstergo/commit/44ad65a"><code>44ad65a</code></a> 2026-12-05 · Unicidad de metas portable en MariaDB</li><li><a href="https://github.com/lacteada/abstergo/commit/4d6ab77"><code>4d6ab77</code></a> 2026-12-08 · Migración 0012 idempotente</li><li><a href="https://github.com/lacteada/abstergo/commit/3f9761f"><code>3f9761f</code></a> 2026-12-08 · Migración 0011 vuelve a la versión aplicada</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-012 asociar evidencia fotográfica o archivo a una actividad mediante su código">
+        <header>
+          <span class="id">RF-012</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Asociar evidencia fotográfica o archivo a una actividad mediante su código</p>
+        <p class="meta">1 commit · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-020 el cierre de compromiso alimenta el indicador cuando el ítem lo configura">
+        <header>
+          <span class="id">RF-020</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">El cierre de compromiso alimenta el indicador cuando el ítem lo configura</p>
+        <p class="meta">2 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/b9a6965"><code>b9a6965</code></a> 2026-11-14 · Modelo entrelazado: atención, compromiso, actividad</li><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-021 resumen colectivo por funcionario y estado con % realizado y pendiente">
+        <header>
+          <span class="id">RF-021</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Resumen colectivo por funcionario y estado con % realizado y pendiente</p>
+        <p class="meta">6 commits · último 2026-11-24</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/6b8d711"><code>6b8d711</code></a> 2026-11-23 · Rediseño del tablero kanban con KPI</li><li><a href="https://github.com/lacteada/abstergo/commit/7ffe21c"><code>7ffe21c</code></a> 2026-11-23 · Buzón de trabajo unificado por importancia</li><li><a href="https://github.com/lacteada/abstergo/commit/a0eb73d"><code>a0eb73d</code></a> 2026-11-23 · Quita el buzón, resalta atrasadas, filas por página</li><li><a href="https://github.com/lacteada/abstergo/commit/d33a645"><code>d33a645</code></a> 2026-11-23 · Cartas en el menú, automatización y directiva</li><li>y 2 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-025 incentivos y penalizaciones parametrizables (felicitaciones/reclamos)">
+        <header>
+          <span class="id">RF-025</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Incentivos y penalizaciones parametrizables (felicitaciones/reclamos)</p>
+        <p class="meta">1 commit · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-030 último ingreso, días sin ingreso, cantidad y promedio diario">
+        <header>
+          <span class="id">RF-030</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Último ingreso, días sin ingreso, cantidad y promedio diario</p>
+        <p class="meta">1 commit · último 2026-11-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/728d454"><code>728d454</code></a> 2026-11-19 · Cuenta del día con rango, no con __date</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-034 trabajo simultáneo sin sobrescritura silenciosa">
+        <header>
+          <span class="id">RF-034</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Trabajo simultáneo sin sobrescritura silenciosa</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-035 comentarios asociados a registros con autor y fecha">
+        <header>
+          <span class="id">RF-035</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Comentarios asociados a registros con autor y fecha</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-036 trazabilidad de altas, modificaciones, validaciones y ajustes">
+        <header>
+          <span class="id">RF-036</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Trazabilidad de altas, modificaciones, validaciones y ajustes</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-038 versionar parámetros y conservar vigencia histórica">
+        <header>
+          <span class="id">RF-038</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Versionar parámetros y conservar vigencia histórica</p>
+        <p class="meta">1 commit · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-006 umbral mínimo colectivo 80 %, configurable">
+        <header>
+          <span class="id">RN-006</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Umbral mínimo colectivo 80 %, configurable</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-007 meta esperada = días computables transcurridos / totales × 100">
+        <header>
+          <span class="id">RN-007</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Meta esperada = días computables transcurridos / totales × 100</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-011 ajustes con valores parametrizables; −20 %/−30 % por definir">
+        <header>
+          <span class="id">RN-011</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Ajustes con valores parametrizables; −20 %/−30 % por definir</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-002 registro ≤2 s; tableros ≤5 s">
+        <header>
+          <span class="id">RNF-002</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Registro ≤2 s; tableros ≤5 s</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/822bcb6"><code>822bcb6</code></a> 2026-10-19 · Prueba de estrés registrada en producción</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-003 concurrencia sin pérdida ni duplicación">
+        <header>
+          <span class="id">RNF-003</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Concurrencia sin pérdida ni duplicación</p>
+        <p class="meta">1 commit · último 2026-11-29</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/e6ad35a"><code>e6ad35a</code></a> 2026-11-29 · Verificación sobre MariaDB y motor declarado</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-006 cifrado en tránsito y protección de repositorios">
+        <header>
+          <span class="id">RNF-006</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Cifrado en tránsito y protección de repositorios</p>
+        <p class="meta">2 commits · último 2026-11-15</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/e062312"><code>e062312</code></a> 2026-10-19 · Orígenes CSRF y esquema del proxy</li><li><a href="https://github.com/lacteada/abstergo/commit/7d25696"><code>7d25696</code></a> 2026-11-15 · Seguridad de producción opt-in</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-008 auditoría con usuario, fecha, origen, acción, valor anterior y nuevo">
+        <header>
+          <span class="id">RNF-008</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Auditoría con usuario, fecha, origen, acción, valor anterior y nuevo</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-009 minimizar datos, restringir visualización, conservación y eliminación">
+        <header>
+          <span class="id">RNF-009</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Minimizar datos, restringir visualización, conservación y eliminación</p>
+        <p class="meta">1 commit · último 2026-10-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-011 etiquetas comprensibles, validación contextual, filtros consistentes">
+        <header>
+          <span class="id">RNF-011</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Etiquetas comprensibles, validación contextual, filtros consistentes</p>
+        <p class="meta">13 commits · último 2026-12-10</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/66839fc"><code>66839fc</code></a> 2026-10-09 · CRUD en modal nativo y botones con iconos</li><li><a href="https://github.com/lacteada/abstergo/commit/120ddb1"><code>120ddb1</code></a> 2026-10-09 · Correcciones de plantillas e iconos</li><li><a href="https://github.com/lacteada/abstergo/commit/1d5cc1a"><code>1d5cc1a</code></a> 2026-10-09 · Atención en modal</li><li><a href="https://github.com/lacteada/abstergo/commit/33ed1f0"><code>33ed1f0</code></a> 2026-10-15 · Correo del código de recuperación</li><li>y 9 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-012 navegación por teclado, contraste, textos alternativos">
+        <header>
+          <span class="id">RNF-012</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Navegación por teclado, contraste, textos alternativos</p>
+        <p class="meta">5 commits · último 2026-12-10</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/c0f66ee"><code>c0f66ee</code></a> 2026-10-09 · Navegación: quita crear atención del sidebar</li><li><a href="https://github.com/lacteada/abstergo/commit/90e4380"><code>90e4380</code></a> 2026-11-24 · Formularios en filas, navegación por rol y kanban</li><li><a href="https://github.com/lacteada/abstergo/commit/2e8261c"><code>2e8261c</code></a> 2026-12-10 · Base visual, componentes y galería de interfaz</li><li><a href="https://github.com/lacteada/abstergo/commit/d173065"><code>d173065</code></a> 2026-12-10 · Formularios, listados y flujo con código visible</li><li>y 1 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-017 formatos, tamaño, antivirus, metadatos, retención y eliminación segura">
+        <header>
+          <span class="id">RNF-017</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Formatos, tamaño, antivirus, metadatos, retención y eliminación segura</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+    </section>
+    <section class="carril" data-carril="verificado">
+      <h2>Verificado <span class="cuenta">71</span></h2>
+      
+      <article class="tarjeta" data-texto="ca-01 registro validado aumenta el avance una vez">
+        <header>
+          <span class="id">CA-01</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Registro validado aumenta el avance una vez</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-02 evidencia rechazada no puntúa y conserva observación">
+        <header>
+          <span class="id">CA-02</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Evidencia rechazada no puntúa y conserva observación</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-03 compromiso vencido aparece destacado, con historial y alerta">
+        <header>
+          <span class="id">CA-03</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Compromiso vencido aparece destacado, con historial y alerta</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-04 caso social con tres gestiones y secuencia completa">
+        <header>
+          <span class="id">CA-04</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Caso social con tres gestiones y secuencia completa</p>
+        <p class="meta">1 commit · último 2026-10-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-05 meta acumulada y semáforo se recalculan con fecha y avance">
+        <header>
+          <span class="id">CA-05</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Meta acumulada y semáforo se recalculan con fecha y avance</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-06 totales de delegación coinciden con el detalle filtrado">
+        <header>
+          <span class="id">CA-06</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Totales de delegación coinciden con el detalle filtrado</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-07 control de acceso por rol y ámbito">
+        <header>
+          <span class="id">CA-07</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Control de acceso por rol y ámbito</p>
+        <p class="meta">1 commit · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/f3d3238"><code>f3d3238</code></a> 2026-11-23 · Acota por delegación y unifica RN-010</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="ca-10 usuario operativo no altera período cerrado; reapertura auditada">
+        <header>
+          <span class="id">CA-10</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Usuario operativo no altera período cerrado; reapertura auditada</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-01 registro diario de actividades">
+        <header>
+          <span class="id">HU-01</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Registro diario de actividades</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-02 registro de compromisos ciudadanos">
+        <header>
+          <span class="id">HU-02</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Registro de compromisos ciudadanos</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-04 administración de funciones por cargo">
+        <header>
+          <span class="id">HU-04</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Administración de funciones por cargo</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-05 definición de metas">
+        <header>
+          <span class="id">HU-05</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Definición de metas</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-06 seguimiento de avance">
+        <header>
+          <span class="id">HU-06</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Seguimiento de avance</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-07 cálculo automático de cumplimiento">
+        <header>
+          <span class="id">HU-07</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Cálculo automático de cumplimiento</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-08 visualización del desempeño organizacional">
+        <header>
+          <span class="id">HU-08</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Visualización del desempeño organizacional</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-10 generación de códigos verificadores">
+        <header>
+          <span class="id">HU-10</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Generación de códigos verificadores</p>
+        <p class="meta">1 commit · último 2026-10-24</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/aa030be"><code>aa030be</code></a> 2026-10-24 · Referencia visible autogenerada</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-11 validación de actividades">
+        <header>
+          <span class="id">HU-11</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Validación de actividades</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-12 agenda compartida">
+        <header>
+          <span class="id">HU-12</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Agenda compartida</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-13 actualización de estados">
+        <header>
+          <span class="id">HU-13</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Actualización de estados</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-14 seguimiento de compromisos">
+        <header>
+          <span class="id">HU-14</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Seguimiento de compromisos</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-15 continuidad operativa y reasignación">
+        <header>
+          <span class="id">HU-15</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Continuidad operativa y reasignación</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-16 semáforo de cumplimiento">
+        <header>
+          <span class="id">HU-16</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Semáforo de cumplimiento</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-17 comparación avance esperado vs real">
+        <header>
+          <span class="id">HU-17</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Comparación avance esperado vs real</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-18 resumen ejecutivo">
+        <header>
+          <span class="id">HU-18</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Resumen ejecutivo</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-20 generación de informes">
+        <header>
+          <span class="id">HU-20</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Generación de informes</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-21 identificación de rezagados">
+        <header>
+          <span class="id">HU-21</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Identificación de rezagados</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-26 administración de delegaciones, usuarios y roles">
+        <header>
+          <span class="id">HU-26</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Administración de delegaciones, usuarios y roles</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-27 administración de catálogos">
+        <header>
+          <span class="id">HU-27</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Administración de catálogos</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-28 administración de períodos">
+        <header>
+          <span class="id">HU-28</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Administración de períodos</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-29 búsqueda y filtros">
+        <header>
+          <span class="id">HU-29</span>
+          <span class="prio">P1</span>
+        </header>
+        <p class="titulo">Búsqueda y filtros</p>
+        <p class="meta">1 commit · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="hu-31 alertas operativas">
+        <header>
+          <span class="id">HU-31</span>
+          <span class="prio">P2</span>
+        </header>
+        <p class="titulo">Alertas operativas</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-001 administrar delegaciones (crear, modificar, activar, desactivar) con nombre único">
+        <header>
+          <span class="id">RF-001</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Administrar delegaciones (crear, modificar, activar, desactivar) con nombre único</p>
+        <p class="meta">5 commits · último 2026-10-24</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/dc9e44f"><code>dc9e44f</code></a> 2026-09-27 · Base del proyecto: catálogos, delegaciones y usuario propio</li><li><a href="https://github.com/lacteada/abstergo/commit/9df416a"><code>9df416a</code></a> 2026-09-29 · CRUD en el Admin con borrado lógico</li><li><a href="https://github.com/lacteada/abstergo/commit/d5e5a89"><code>d5e5a89</code></a> 2026-10-02 · Admin, vistas base y documentación</li><li><a href="https://github.com/lacteada/abstergo/commit/cbad02e"><code>cbad02e</code></a> 2026-10-24 · Desactivación visible, reactivación y bloqueo en uso</li><li>y 1 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-002 administrar usuarios y roles con estado, cargo, delegación y roles">
+        <header>
+          <span class="id">RF-002</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Administrar usuarios y roles con estado, cargo, delegación y roles</p>
+        <p class="meta">13 commits · último 2026-11-03</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/dc9e44f"><code>dc9e44f</code></a> 2026-09-27 · Base del proyecto: catálogos, delegaciones y usuario propio</li><li><a href="https://github.com/lacteada/abstergo/commit/3277bb1"><code>3277bb1</code></a> 2026-09-28 · Usuario propio, borrado lógico unificado y Meta</li><li><a href="https://github.com/lacteada/abstergo/commit/9df416a"><code>9df416a</code></a> 2026-09-29 · CRUD en el Admin con borrado lógico</li><li><a href="https://github.com/lacteada/abstergo/commit/d5e5a89"><code>d5e5a89</code></a> 2026-10-02 · Admin, vistas base y documentación</li><li>y 9 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-003 asociar a cada cargo funciones e ítems medibles">
+        <header>
+          <span class="id">RF-003</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Asociar a cada cargo funciones e ítems medibles</p>
+        <p class="meta">2 commits · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/2268ce7"><code>2268ce7</code></a> 2026-11-01 · Cargos de delegación y permisos por cargo</li><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-004 catálogo de actividades, servicios, tipos y subatenciones por área">
+        <header>
+          <span class="id">RF-004</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Catálogo de actividades, servicios, tipos y subatenciones por área</p>
+        <p class="meta">8 commits · último 2026-10-24</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/dc9e44f"><code>dc9e44f</code></a> 2026-09-27 · Base del proyecto: catálogos, delegaciones y usuario propio</li><li><a href="https://github.com/lacteada/abstergo/commit/3277bb1"><code>3277bb1</code></a> 2026-09-28 · Usuario propio, borrado lógico unificado y Meta</li><li><a href="https://github.com/lacteada/abstergo/commit/9df416a"><code>9df416a</code></a> 2026-09-29 · CRUD en el Admin con borrado lógico</li><li><a href="https://github.com/lacteada/abstergo/commit/d5e5a89"><code>d5e5a89</code></a> 2026-10-02 · Admin, vistas base y documentación</li><li>y 4 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-005 configurar períodos con inicio, término, estado y días computables">
+        <header>
+          <span class="id">RF-005</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Configurar períodos con inicio, término, estado y días computables</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-008 ficha personal con funcionario, cargo, delegación, ítems, metas, avance y ponderado">
+        <header>
+          <span class="id">RF-008</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Ficha personal con funcionario, cargo, delegación, ítems, metas, avance y ponderado</p>
+        <p class="meta">1 commit · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-009 registrar actividades con fecha, solicitud, acción, contacto, teléfono, ítem y agenda">
+        <header>
+          <span class="id">RF-009</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Registrar actividades con fecha, solicitud, acción, contacto, teléfono, ítem y agenda</p>
+        <p class="meta">7 commits · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li><li><a href="https://github.com/lacteada/abstergo/commit/93a7098"><code>93a7098</code></a> 2026-10-05 · Crear atención y listados</li><li><a href="https://github.com/lacteada/abstergo/commit/1d5cc1a"><code>1d5cc1a</code></a> 2026-10-09 · Atención en modal</li><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li><li>y 3 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-010 validar obligatoriedad, formatos y coherencia">
+        <header>
+          <span class="id">RF-010</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Validar obligatoriedad, formatos y coherencia</p>
+        <p class="meta">1 commit · último 2026-11-15</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-011 código único e inmutable por actividad para vincular evidencia">
+        <header>
+          <span class="id">RF-011</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Código único e inmutable por actividad para vincular evidencia</p>
+        <p class="meta">1 commit · último 2026-10-24</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/aa030be"><code>aa030be</code></a> 2026-10-24 · Referencia visible autogenerada</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-013 verificador aprueba, rechaza o solicita corrección con observación">
+        <header>
+          <span class="id">RF-013</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Verificador aprueba, rechaza o solicita corrección con observación</p>
+        <p class="meta">1 commit · último 2026-11-15</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-014 solo actividades con validación aprobada aportan al avance">
+        <header>
+          <span class="id">RF-014</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Solo actividades con validación aprobada aportan al avance</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-015 hasta tres gestiones por persona usuaria en un mismo caso">
+        <header>
+          <span class="id">RF-015</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Hasta tres gestiones por persona usuaria en un mismo caso</p>
+        <p class="meta">2 commits · último 2026-10-19</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-016 crear compromisos futuros en agenda colectiva">
+        <header>
+          <span class="id">RF-016</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Crear compromisos futuros en agenda colectiva</p>
+        <p class="meta">4 commits · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li><li><a href="https://github.com/lacteada/abstergo/commit/b9a6965"><code>b9a6965</code></a> 2026-11-14 · Modelo entrelazado: atención, compromiso, actividad</li><li><a href="https://github.com/lacteada/abstergo/commit/d33a645"><code>d33a645</code></a> 2026-11-23 · Cartas en el menú, automatización y directiva</li><li><a href="https://github.com/lacteada/abstergo/commit/5dc04d4"><code>5dc04d4</code></a> 2026-11-23 · Buscadores, calendario, tubo manual y período</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-017 compromiso con solicitante, territorio, responsable, apoyo y fecha">
+        <header>
+          <span class="id">RF-017</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Compromiso con solicitante, territorio, responsable, apoyo y fecha</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-018 transiciones controladas ingresado/pendiente/en proceso/realizado">
+        <header>
+          <span class="id">RF-018</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Transiciones controladas Ingresado/Pendiente/En proceso/Realizado</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-019 identificar próximos a vencer, vencidos y fuera de plazo">
+        <header>
+          <span class="id">RF-019</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Identificar próximos a vencer, vencidos y fuera de plazo</p>
+        <p class="meta">1 commit · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/a0eb73d"><code>a0eb73d</code></a> 2026-11-23 · Quita el buzón, resalta atrasadas, filas por página</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-022 avance por ítem, funcionario, delegación y período">
+        <header>
+          <span class="id">RF-022</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Avance por ítem, funcionario, delegación y período</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-024 ponderado = % cumplimiento × ponderador, respetando máximo configurado">
+        <header>
+          <span class="id">RF-024</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Ponderado = % cumplimiento × ponderador, respetando máximo configurado</p>
+        <p class="meta">2 commits · último 2026-11-15</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-026 meta esperada al día según días transcurridos; no supera 100 %">
+        <header>
+          <span class="id">RF-026</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Meta esperada al día según días transcurridos; no supera 100 %</p>
+        <p class="meta">2 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-027 semáforo verde/ámbar/rojo con umbrales configurables">
+        <header>
+          <span class="id">RF-027</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Semáforo verde/ámbar/rojo con umbrales configurables</p>
+        <p class="meta">3 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-028 tablero personal con metas, avance, cumplimiento, evidencias y compromisos">
+        <header>
+          <span class="id">RF-028</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Tablero personal con metas, avance, cumplimiento, evidencias y compromisos</p>
+        <p class="meta">2 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-029 tablero de delegación con responsables, avance, semáforo, meta y global">
+        <header>
+          <span class="id">RF-029</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Tablero de delegación con responsables, avance, semáforo, meta y global</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-031 vista global por cargos con navegación a detalle">
+        <header>
+          <span class="id">RF-031</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Vista global por cargos con navegación a detalle</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-032 filtrar por delegación, área, funcionario, cargo, período, ítem, estado y fechas">
+        <header>
+          <span class="id">RF-032</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Filtrar por delegación, área, funcionario, cargo, período, ítem, estado y fechas</p>
+        <p class="meta">7 commits · último 2026-12-10</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/93a7098"><code>93a7098</code></a> 2026-10-05 · Crear atención y listados</li><li><a href="https://github.com/lacteada/abstergo/commit/66839fc"><code>66839fc</code></a> 2026-10-09 · CRUD en modal nativo y botones con iconos</li><li><a href="https://github.com/lacteada/abstergo/commit/83c504e"><code>83c504e</code></a> 2026-10-19 · Cierra requisitos de la segunda evaluación</li><li><a href="https://github.com/lacteada/abstergo/commit/a0eb73d"><code>a0eb73d</code></a> 2026-11-23 · Quita el buzón, resalta atrasadas, filas por página</li><li>y 3 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-033 generar y exportar informes conservando filtros y encabezados">
+        <header>
+          <span class="id">RF-033</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Generar y exportar informes conservando filtros y encabezados</p>
+        <p class="meta">1 commit · último 2026-12-10</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/d173065"><code>d173065</code></a> 2026-12-10 · Formularios, listados y flujo con código visible</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-037 alertas por vencimientos, evidencias, ausencia y avance bajo umbral">
+        <header>
+          <span class="id">RF-037</span>
+          <span class="prio">Media</span>
+        </header>
+        <p class="titulo">Alertas por vencimientos, evidencias, ausencia y avance bajo umbral</p>
+        <p class="meta">2 commits · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li><li><a href="https://github.com/lacteada/abstergo/commit/7ffe21c"><code>7ffe21c</code></a> 2026-11-23 · Buzón de trabajo unificado por importancia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-002 meta de ítem cuantitativo &gt; 0">
+        <header>
+          <span class="id">RN-002</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Meta de ítem cuantitativo &gt; 0</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-003 avance = actividades válidas del ítem en el período">
+        <header>
+          <span class="id">RN-003</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Avance = actividades válidas del ítem en el período</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-004 % cumplimiento = avance / meta × 100">
+        <header>
+          <span class="id">RN-004</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">% cumplimiento = avance / meta × 100</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-005 ponderado = ponderador × %; máximo 150 % a confirmar">
+        <header>
+          <span class="id">RN-005</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Ponderado = ponderador × %; máximo 150 % a confirmar</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-008 semáforo: verde ≥ esperado; ámbar ≥60 % y &lt;; rojo &lt;60 %">
+        <header>
+          <span class="id">RN-008</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Semáforo: verde ≥ esperado; ámbar ≥60 % y &lt;; rojo &lt;60 %</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-009 solo validación aprobada otorga el punto">
+        <header>
+          <span class="id">RN-009</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Solo validación aprobada otorga el punto</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-010 códigos únicos, inmutables, relación 1:1 o 1:n">
+        <header>
+          <span class="id">RN-010</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Códigos únicos, inmutables, relación 1:1 o 1:N</p>
+        <p class="meta">5 commits · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/06eb3a6"><code>06eb3a6</code></a> 2026-10-05 · Normalización de datos: código de rol y RUT</li><li><a href="https://github.com/lacteada/abstergo/commit/0f83bd0"><code>0f83bd0</code></a> 2026-10-19 · Código de catálogos derivado del slug</li><li><a href="https://github.com/lacteada/abstergo/commit/aa030be"><code>aa030be</code></a> 2026-10-24 · Referencia visible autogenerada</li><li><a href="https://github.com/lacteada/abstergo/commit/1a3ed76"><code>1a3ed76</code></a> 2026-11-19 · Acorta el código de Área para MySQL</li><li>y 1 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-012 hasta tres gestiones por persona usuaria">
+        <header>
+          <span class="id">RN-012</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Hasta tres gestiones por persona usuaria</p>
+        <p class="meta">1 commit · último 2026-10-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-013 períodos cerrados no se modifican salvo reapertura autorizada y auditada">
+        <header>
+          <span class="id">RN-013</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Períodos cerrados no se modifican salvo reapertura autorizada y auditada</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-004 identidad individual y mfa recomendada">
+        <header>
+          <span class="id">RNF-004</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Identidad individual y MFA recomendada</p>
+        <p class="meta">8 commits · último 2026-11-25</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/f1d7af1"><code>f1d7af1</code></a> 2026-10-12 · Recuperación: bloqueo y reactivación de la cuenta</li><li><a href="https://github.com/lacteada/abstergo/commit/392f9d9"><code>392f9d9</code></a> 2026-10-13 · Revierte el bloqueo en la recuperación</li><li><a href="https://github.com/lacteada/abstergo/commit/29b4325"><code>29b4325</code></a> 2026-10-14 · Recuperación: bloqueo, vigencia y registro</li><li><a href="https://github.com/lacteada/abstergo/commit/33ed1f0"><code>33ed1f0</code></a> 2026-10-15 · Correo del código de recuperación</li><li>y 4 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-005 autorización por rol, delegación, función y operación; mínimo privilegio">
+        <header>
+          <span class="id">RNF-005</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Autorización por rol, delegación, función y operación; mínimo privilegio</p>
+        <p class="meta">11 commits · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/6e7a23e"><code>6e7a23e</code></a> 2026-10-12 · API v1 y andamiaje de verificación</li><li><a href="https://github.com/lacteada/abstergo/commit/8c4c0ac"><code>8c4c0ac</code></a> 2026-10-13 · Permisos por rol en un solo lugar, web y API</li><li><a href="https://github.com/lacteada/abstergo/commit/daca489"><code>daca489</code></a> 2026-10-14 · /auth/me expone rol y módulos</li><li><a href="https://github.com/lacteada/abstergo/commit/ba105fc"><code>ba105fc</code></a> 2026-10-19 · Delegaciones autorizadas fijadas desde la semilla</li><li>y 7 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-007 validar formatos, relaciones, duplicados y concurrencia">
+        <header>
+          <span class="id">RNF-007</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Validar formatos, relaciones, duplicados y concurrencia</p>
+        <p class="meta">8 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/3277bb1"><code>3277bb1</code></a> 2026-09-28 · Usuario propio, borrado lógico unificado y Meta</li><li><a href="https://github.com/lacteada/abstergo/commit/08d674a"><code>08d674a</code></a> 2026-10-05 · Modelo v2: atención, Ley 21.719 y reglas transversales</li><li><a href="https://github.com/lacteada/abstergo/commit/06eb3a6"><code>06eb3a6</code></a> 2026-10-05 · Normalización de datos: código de rol y RUT</li><li><a href="https://github.com/lacteada/abstergo/commit/d30794c"><code>d30794c</code></a> 2026-10-15 · Registro público exige nombre y apellido</li><li>y 4 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-014 incorporar delegaciones, cargos, actividades, períodos y usuarios sin rediseño">
+        <header>
+          <span class="id">RNF-014</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Incorporar delegaciones, cargos, actividades, períodos y usuarios sin rediseño</p>
+        <p class="meta">1 commit · último 2026-11-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/8618fe6"><code>8618fe6</code></a> 2026-11-14 · Matriz SGR, tubo de trabajo, casos y comunidad</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-016 exportación estructurada e integración futura controlada">
+        <header>
+          <span class="id">RNF-016</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Exportación estructurada e integración futura controlada</p>
+        <p class="meta">3 commits · último 2026-10-14</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/6e7a23e"><code>6e7a23e</code></a> 2026-10-12 · API v1 y andamiaje de verificación</li><li><a href="https://github.com/lacteada/abstergo/commit/daca489"><code>daca489</code></a> 2026-10-14 · /auth/me expone rol y módulos</li><li><a href="https://github.com/lacteada/abstergo/commit/bd8b6c5"><code>bd8b6c5</code></a> 2026-10-14 · Contrato de API en inglés, deduplicación y ruff</li></ul>
+      </article>
+    </section>
+    <section class="carril" data-carril="divergente">
+      <h2>Divergente <span class="cuenta">4</span></h2>
+      
+      <article class="tarjeta" data-texto="rf-006 configurar ponderaciones; guardar solo si la suma cumple la regla">
+        <header>
+          <span class="id">RF-006</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">Configurar ponderaciones; guardar solo si la suma cumple la regla</p>
+        <p class="meta">1 commit · último 2026-11-03</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/2fb0d0a"><code>2fb0d0a</code></a> 2026-11-03 · Coordinador con CRUD de metas y acotado</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rf-023 % cumplimiento = avance / meta, expresado en porcentaje">
+        <header>
+          <span class="id">RF-023</span>
+          <span class="prio">Alta</span>
+        </header>
+        <p class="titulo">% cumplimiento = avance / meta, expresado en porcentaje</p>
+        <p class="meta">2 commits · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="rn-001 suma de ponderadores = 100 % por cargo y período, salvo excepción configurada">
+        <header>
+          <span class="id">RN-001</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Suma de ponderadores = 100 % por cargo y período, salvo excepción configurada</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="rnf-015 configurar metas, ponderadores, estados, catálogos y umbrales sin código">
+        <header>
+          <span class="id">RNF-015</span>
+          <span class="prio">—</span>
+        </header>
+        <p class="titulo">Configurar metas, ponderadores, estados, catálogos y umbrales sin código</p>
+        <p class="meta">1 commit · último 2026-11-15</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/907e53d"><code>907e53d</code></a> 2026-11-15 · Cierre de brechas SGR y ajustes de roles</li></ul>
+      </article>
+    </section>
+    <section class="carril" data-carril="extra">
+      <h2>Extra <span class="cuenta">12</span></h2>
+      
+      <article class="tarjeta" data-texto="dev-001 tope de 120 % por ítem">
+        <header>
+          <span class="id">DEV-001</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Tope de 120 % por ítem</p>
+        <p class="meta">1 commit · último 2026-12-05</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/1473ae1"><code>1473ae1</code></a> 2026-12-05 · Metas por funcionario, topes, cierre con evidencia</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-002 máximo 7 registros de actividad por día">
+        <header>
+          <span class="id">DEV-002</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Máximo 7 registros de actividad por día</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-003 la semana se cierra el lunes siguiente">
+        <header>
+          <span class="id">DEV-003</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">La semana se cierra el lunes siguiente</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-004 actividades solicitadas por el propio delegado no puntúan">
+        <header>
+          <span class="id">DEV-004</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Actividades solicitadas por el propio delegado no puntúan</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-005 exigir nombre y teléfono de contacto para puntuar">
+        <header>
+          <span class="id">DEV-005</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Exigir nombre y teléfono de contacto para puntuar</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-006 penalización de reclamo −0,30 por cargo, fija en código">
+        <header>
+          <span class="id">DEV-006</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Penalización de reclamo −0,30 por cargo, fija en código</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-007 metas por delegación (espacio `area` con delegación)">
+        <header>
+          <span class="id">DEV-007</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Metas por delegación (espacio `Area` con delegación)</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-008 módulo iot de control de acceso rfid">
+        <header>
+          <span class="id">DEV-008</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Módulo IoT de control de acceso RFID</p>
+        <p class="meta">7 commits · último 2026-12-09</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/d369763"><code>d369763</code></a> 2026-12-03 · Control de acceso RFID por departamento</li><li><a href="https://github.com/lacteada/abstergo/commit/517eb9c"><code>517eb9c</code></a> 2026-12-03 · Documentación del hub y cliente Android</li><li><a href="https://github.com/lacteada/abstergo/commit/4d99538"><code>4d99538</code></a> 2026-12-03 · Documentación del refresco del cliente</li><li><a href="https://github.com/lacteada/abstergo/commit/23959bc"><code>23959bc</code></a> 2026-12-09 · Captura del último UID para alta de sensores</li><li>y 3 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-009 panel de calidad `/calidad/` con reporte firmado">
+        <header>
+          <span class="id">DEV-009</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Panel de calidad `/calidad/` con reporte firmado</p>
+        <p class="meta">5 commits · último 2026-12-10</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/f5e4570"><code>f5e4570</code></a> 2026-11-25 · MFA TOTP y evidencia reproducible de calidad</li><li><a href="https://github.com/lacteada/abstergo/commit/e6ad35a"><code>e6ad35a</code></a> 2026-11-29 · Verificación sobre MariaDB y motor declarado</li><li><a href="https://github.com/lacteada/abstergo/commit/2c708d7"><code>2c708d7</code></a> 2026-11-29 · La evidencia declara MariaDB</li><li><a href="https://github.com/lacteada/abstergo/commit/d58e31e"><code>d58e31e</code></a> 2026-11-29 · Verificación MariaDB con base dedicada</li><li>y 1 commits más</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-010 cartas del tubo con tipo felicitación/regaño">
+        <header>
+          <span class="id">DEV-010</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Cartas del tubo con tipo felicitación/regaño</p>
+        <p class="meta">1 commit · último 2026-11-23</p>
+        
+        <ul class="commits"><li><a href="https://github.com/lacteada/abstergo/commit/d33a645"><code>d33a645</code></a> 2026-11-23 · Cartas en el menú, automatización y directiva</li></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-011 alertas de ingreso sospechoso, reclamo repetido y organización sin visita">
+        <header>
+          <span class="id">DEV-011</span>
+          <span class="prio">No</span>
+        </header>
+        <p class="titulo">Alertas de ingreso sospechoso, reclamo repetido y organización sin visita</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+      <article class="tarjeta" data-texto="dev-012 llamada preventiva posterior a la atención">
+        <header>
+          <span class="id">DEV-012</span>
+          <span class="prio">No (deriva del descriptor)</span>
+        </header>
+        <p class="titulo">Llamada preventiva posterior a la atención</p>
+        <p class="meta">0 commits · último sin commits</p>
+        <p class="alerta">Sin commit asociado</p>
+        <ul class="commits"></ul>
+      </article>
+    </section>
+  </main>
+  <section class="sin">
+    <h2>Commits de documentación o infraestructura</h2>
+    <table>
+      <thead><tr><th>Commit</th><th>Fecha</th><th>Motivo</th></tr></thead>
+      <tbody><tr><td><a href="https://github.com/lacteada/abstergo/commit/dff756c"><code>dff756c</code></a></td><td>2026-09-27</td><td>Documentación: README del proyecto</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/f8face2"><code>f8face2</code></a></td><td>2026-09-27</td><td>Limpieza de entregables</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/ae6f903"><code>ae6f903</code></a></td><td>2026-09-28</td><td>Infraestructura: despliegue EC2 y SMTP</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/8e38c86"><code>8e38c86</code></a></td><td>2026-10-02</td><td>Documentación técnica reescrita desde el código</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/9b61294"><code>9b61294</code></a></td><td>2026-10-05</td><td>Infraestructura: guía de operación del repo</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/f523c60"><code>f523c60</code></a></td><td>2026-10-09</td><td>Documentación: diagrama ER</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/632dfab"><code>632dfab</code></a></td><td>2026-10-13</td><td>Documentación: API, permisos y variables</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/36ad591"><code>36ad591</code></a></td><td>2026-10-14</td><td>Infraestructura: principio rector del proyecto</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/7dc04b1"><code>7dc04b1</code></a></td><td>2026-10-15</td><td>Infraestructura: CI sin dependencia del .env</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/6bd02ea"><code>6bd02ea</code></a></td><td>2026-10-19</td><td>Datos: generador de vecinos de relleno</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/f2f9012"><code>f2f9012</code></a></td><td>2026-11-03</td><td>Documentación: informe técnico y MER</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/0bc6a11"><code>0bc6a11</code></a></td><td>2026-11-15</td><td>Infraestructura: verificación en vivo por HTTPS</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/e2ab667"><code>e2ab667</code></a></td><td>2026-11-25</td><td>Infraestructura: artefactos de CI</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/0e8640e"><code>0e8640e</code></a></td><td>2026-12-08</td><td>Documentación: baseline de verificación</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/abf3c93"><code>abf3c93</code></a></td><td>2026-12-08</td><td>Documentación: fuente de requisitos</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/355373e"><code>355373e</code></a></td><td>2026-12-08</td><td>Documentación: RTM completa</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/62ce4fd"><code>62ce4fd</code></a></td><td>2026-12-09</td><td>Documentación: borrador de decisiones</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/d627722"><code>d627722</code></a></td><td>2026-12-09</td><td>Documentación: decisiones por requisito</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/a16732e"><code>a16732e</code></a></td><td>2026-12-09</td><td>Documentación: corrección de páginas de la fuente</td></tr><tr><td><a href="https://github.com/lacteada/abstergo/commit/3c286dc"><code>3c286dc</code></a></td><td>2026-12-09</td><td>Documentación: arquitectura, requisitos y manuales</td></tr></tbody>
+    </table>
+  </section>
+  <script>
+    document.getElementById("filtro").addEventListener("input", (evento) => {
+      const texto = evento.target.value.trim().toLowerCase();
+      document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
+        tarjeta.hidden = Boolean(texto) && !tarjeta.dataset.texto.includes(texto);
+      });
+    });
+  </script>
+</body>
+</html>

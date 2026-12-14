@@ -1,4 +1,4 @@
-# Abstergo — Sistema Municipal de Gestión de Atención Ciudadana
+# Abstergo — Sistema de Gestión de Resultados (SGR)
 
 Aplicación Django para la gestión de atención ciudadana de las delegaciones
 municipales de La Serena. Los datos viven en una base de datos relacional y el
@@ -6,6 +6,16 @@ sistema se administra desde Django Admin y desde un front-end propio con CRUD,
 con un dialogo de contexto por delegación.
 
 Repo: https://github.com/lacteada/abstergo
+
+## Inicio rápido
+
+- `make setup` instala dependencias.
+- `make migrate` aplica migraciones.
+- `make seed` carga datos de demostración.
+- `make run` levanta el servidor local.
+- `make verify` corre la verificación completa.
+- `make help` lista todos los comandos.
+- Local usa `config/settings_test.py` con SQLite; para MariaDB, `DJANGO_SETTINGS_MODULE=config.settings make run`.
 
 ## Integrantes
 
@@ -96,7 +106,7 @@ contraseña, y parámetros de la API. Los secretos no se versionan.
 ## Despliegue
 
 Servicios, configuración y pasos de actualización en
-`documentacion/despliegue_aws.md`. Resumen: Apache como frontal, gunicorn como
+`docs/manuals/despliegue-aws.md`. Resumen: Apache como frontal, gunicorn como
 servidor WSGI, MariaDB como base de datos y systemd para mantener el servicio.
 
 ## Pruebas
@@ -107,14 +117,15 @@ Automatizadas (funcionales y unitarias):
 bash scripts/verificar.sh        # check, migraciones, carga, ruff y pytest
 ```
 
-El registro de resultados, con requisito, evidencias y el detalle de la prueba
-de estrés, está en `documentacion/pruebas.md`.
+El registro histórico de resultados, con requisito, evidencias y el detalle de
+la prueba de estrés, está en `docs/verification/pruebas-historicas.md`. El
+estado vigente está en `docs/verification/baseline.md`.
 
 Prueba de carga contra el entorno desplegado:
 
 ```bash
 python scripts/estres.py --url http://18.209.251.129 --ruta /login/ \
-    --niveles 5,10,20,40 --duracion 20 --salida documentacion/pruebas.md
+    --niveles 5,10,20,40 --duracion 20 --salida docs/verification/pruebas-historicas.md
 ```
 
 ## Datos de relleno
@@ -149,15 +160,18 @@ abstergo/
 ├── templates/        armazón, listados, formularios, consulta y acceso
 ├── static/           css, js, img
 ├── scripts/          verificar.sh, estres.py
-└── documentacion/    visión, documento técnico, pruebas y despliegue
+└── docs/             fuente, arquitectura, requisitos, UX, verificación y entrega
 ```
 
 ## Documentación
 
-En `documentacion/`:
+El índice completo está en `docs/README.md`.
 
-- `vision.md` — visión y especificación.
-- `documento_tecnico.md` — documento técnico.
-- `pruebas.md` — registro de pruebas funcionales y de estrés.
-- `despliegue_aws.md` — servicios, configuración y pasos de despliegue.
-- `prompts.md` — evidencia de uso de IA.
+- `docs/source/` — los cuatro PDF normativos, sus extracciones y el material del cliente.
+- `docs/requirements/` — fuente de requisitos, artefactos y descriptor de cargos.
+- `docs/architecture/` — arquitectura, modelo de datos, reglas de cálculo y detalle técnico.
+- `docs/ux/` — mapa de roles, navegación, contratos de pantalla y criterios de demo.
+- `docs/verification/` — baseline, confirmación de requisitos, pruebas históricas y seguridad.
+- `docs/entrega/` — checklist, auditoría, workflow de IA y verificación manual de la demo.
+- `docs/manuals/` — manuales de uso, instalación y despliegue AWS.
+- `docs/planning/` — Planner, defensa EVA3, prompts y material histórico.

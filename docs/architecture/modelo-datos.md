@@ -140,3 +140,10 @@ erDiagram
 - **Contexto de delegación**: el usuario opera dentro de su delegación o de las `delegaciones_autorizadas`.
 - **Concurrencia optimista**: `RegistroGestion.version` y `Validacion.version` rechazan escrituras con versión antigua.
 - **Unicidad de metas**: una meta general y una por funcionario para el mismo período, área e indicador.
+- **Resumen sin doble conteo**: si existen meta general y meta por funcionario, el resumen del área usa la del responsable y luego la general.
+
+## Cambios 2026-12-13
+
+- `CasoSocial` agrega `requiere_visita`, `fecha_programada_visita`, `fecha_visita`, `fecha_entrega_informe`, `fecha_entrega_beneficio`, `fecha_cierre` y `motivo_cierre` (migración `casos/0005`).
+- `Atencion` conserva `caso` y se registra desde la ficha del caso; el máximo de tres gestiones se valida en modelo y formulario.
+- `GET /api/v1/sgr/summary/` expone el tablero calculado (cargos, áreas, ponderación, semáforo, resumen y tubo) para la app.

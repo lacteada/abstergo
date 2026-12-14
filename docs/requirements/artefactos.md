@@ -2,6 +2,8 @@
 
 Siguen la relación definida en `relacion_entre_los_artefactos.pdf`: requerimientos → casos de uso → casos detallados → cuadros → mockups. El ejemplo de "Gestionar Empleados" es ilustrativo; aquí se adapta al SGR.
 
+**Numeración:** este documento usa una numeración interna. La guía de referencia usa `CU-04` para “Gestionar compromisos”; aquí ese caso es `CU-09`. En la defensa, citar los casos por nombre, no solo por número, para evitar contradicciones.
+
 ## 1. Diagrama de requerimientos
 
 ```mermaid
@@ -202,6 +204,30 @@ flowchart LR
 | Incluye | Registrar auditoría. |
 | Extiende | Período ya cerrado, acceso denegado. |
 
+### CU-13 · Consultar metas por cargo
+
+| Campo | Descripción |
+|---|---|
+| Actor | Funcionario (su área), Delegado (su delegación), Coordinador y Administrador. |
+| Propósito | Leer la matriz por cargo y por funcionario, con ponderación, avance y semáforo. |
+| Precondición | Período activo y permiso de lectura sobre registros SGR. |
+| Postcondición | Solo lectura; se puede exportar a Excel. |
+| Flujo principal | Elegir período; elegir cargo; elegir funcionario; revisar ponderación, semáforo, resumen y tubo; exportar. |
+| Incluye | Calcular avance; aplicar semáforo; exportar. |
+| Extiende | Sin período, sin áreas, suma de ponderadores distinta de 100 %, error de exportación. |
+
+### CU-14 · Registrar gestión de un caso social
+
+| Campo | Descripción |
+|---|---|
+| Actor | Gestor social, Delegado o Administrador. |
+| Propósito | Agregar una atención al caso, con un máximo de tres gestiones. |
+| Precondición | Caso abierto o en seguimiento; vecino autorizado; tipo de atención activo. |
+| Postcondición | Atención vinculada al caso; el caso muestra la gestión y las restantes. |
+| Flujo principal | Abrir el caso; pulsar “Registrar gestión”; completar tipo, subatención, motivo y detalle; guardar. |
+| Incluye | Registrar atención; actualizar el contador de gestiones. |
+| Extiende | El caso ya tiene tres gestiones; el vecino no coincide; falta permiso. |
+
 ## 4. Mapa de trazabilidad caso de uso → pantalla
 
 | Caso de uso | Pantalla, componente o mensaje |
@@ -218,5 +244,7 @@ flowchart LR
 | CU-10 | `/mi-ficha/`, `/sgr/personal/<pk>/`, `/tablero/` |
 | CU-11 | Botón "Exportar" en listados e informes |
 | CU-12 | `/periodo/`, `/admin/`, bitácora de auditoría |
+| CU-13 | `/sgr/metas-por-cargo/`, botón “Exportar Excel” |
+| CU-14 | `/casos/<pk>/`, `/atenciones/crear/?caso=<pk>` |
 
 Escenarios alternos cubiertos: error de validación, datos incompletos, evidencia rechazada, compromiso vencido, sin resultados, período cerrado, acceso denegado y conflicto de edición concurrente.

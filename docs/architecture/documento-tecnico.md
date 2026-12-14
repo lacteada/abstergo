@@ -98,7 +98,7 @@ abstergo/
 ├── datos_nuevos/              # JSON de importación, uno por entidad
 ├── templates/                 # base.html, listado.html, por app
 ├── static/                    # css, js, img
-└── documentacion/
+└── docs/
 ```
 
 `apps/panel` no tiene modelos ni migraciones: solo aporta la vista de inicio y el
@@ -175,15 +175,17 @@ Roles (`Rol.codigo`):
 
 - **`admin` (Administrador)**: acceso total de lectura y escritura en todos los módulos.
 - **`coordinador` (Supervisor)**: lee todos los módulos, escribe **solo metas** y ve todas las delegaciones.
-- **`delegado` (Administrativo)**: CRUD de atenciones y vecinos en su delegación; lee los catálogos de atención. Sin acceso a usuarios, roles ni delegaciones.
-- **`funcionario`**: consulta de vecinos con su historial y registro/creación de atenciones en terreno.
-- **`consulta` / `verificador`**: sin permisos operativos por ahora.
+- **`delegado` (rol Administrativo)**: CRUD de atenciones, vecinos y casos sociales en su delegación; lee los catálogos de atención. Sin acceso a usuarios, roles ni delegaciones.
+- **`funcionario`**: consulta de vecinos con su historial y registro/creación de atenciones en terreno, según su cargo.
+- **`consulta`**: lectura de tableros e informes de su ámbito.
+- **`verificador`**: valida evidencias y lee el contexto de la actividad; no administra el tubo.
 
 Cargos (`Cargo.codigo`, `MATRIZ_CARGO`): suman permisos al rol sobre los
-módulos operativos. Los siete cargos del descriptor y sus permisos —casos,
+módulos operativos. Los seis cargos operativos y sus permisos —casos,
 vecinos, metas y catálogos de atención— son una segunda matriz con la misma
-forma que la de roles. El detalle de funciones de cada cargo está en
-`documentacion/descriptor_cargos_delegaciones.md`. El módulo `positions`
+forma que la de roles. El rol `delegado` no tiene cargo homónimo: se eliminó
+con la migración `sgr/0013`. El detalle de funciones de cada cargo está en
+`docs/requirements/descriptor-cargos.md`. El módulo `positions`
 (catálogo de cargos) queda reservado al `admin`.
 
 ### El código visible (`referencia`)
@@ -781,7 +783,7 @@ En producción, el servidor WSGI es `gunicorn` (`gunicorn` está en
 ## 17. Modelo v2 y Ley 21.719 (implementado)
 
 Describe piezas del proyecto ya implementadas; el diseño original vive en
-`documentacion/vision.md`.
+`docs/requirements/historicos/vision.md`.
 
 Tablas nuevas:
 
@@ -1014,7 +1016,7 @@ Fuente: `apps/common/delegaciones.py`, `apps/common/contexto.py`,
   `conftest.py`): permisos, listados, alcance por delegación, búsqueda,
   exportación, consulta, catálogos, ingreso de atención y recuperación.
 - El registro de resultados, con evidencias y la prueba de carga, vive en
-  `documentacion/pruebas.md`; la carga la corre `scripts/estres.py`.
+  `docs/verification/pruebas-historicas.md`; la carga la corre `scripts/estres.py`.
 
 ---
 
@@ -1418,7 +1420,7 @@ Base de trabajo: origin/main 164eef7. No se trasladan automáticamente los dos c
 
 
 ### Verificación observada de seguridad y calidad
-148 pruebas aprobadas, cero fallos y errores. Ocho comprobaciones aprobadas, incluida auditoría de dependencias sin vulnerabilidades conocidas y smoke oficial. Validación visual del desafío, rechazo de código, acceso válido, estado de MFA y panel; descarga JSON comprobada. Evidencias en documentacion/evidencias/seguridad_calidad y guía en documentacion/seguridad_calidad.md. Bash no ejecutado en Windows: descarga/ejecución de Git portable rechazada por revisión automática; se ejecutó la puerta Python y el mismo bloque smoke original. Implementación f5e4570 publicada en main con Demiannnn18; GitHub Actions 45665505999 aprobó Bash, evidencia de calidad y artefactos con 148 pruebas. Se actualiza upload-artifact a v7.0.2 para retirar el aviso de Node 20. AWS sigue pendiente por falta de llave SSH.
+148 pruebas aprobadas, cero fallos y errores. Ocho comprobaciones aprobadas, incluida auditoría de dependencias sin vulnerabilidades conocidas y smoke oficial. Validación visual del desafío, rechazo de código, acceso válido, estado de MFA y panel; descarga JSON comprobada. Evidencias en docs/entrega/evidencias/seguridad-calidad y guía en docs/verification/seguridad-calidad.md. Bash no ejecutado en Windows: descarga/ejecución de Git portable rechazada por revisión automática; se ejecutó la puerta Python y el mismo bloque smoke original. Implementación f5e4570 publicada en main con Demiannnn18; GitHub Actions 45665505999 aprobó Bash, evidencia de calidad y artefactos con 148 pruebas. Se actualiza upload-artifact a v7.0.2 para retirar el aviso de Node 20. AWS sigue pendiente por falta de llave SSH.
 
 
 ## 21. Control de acceso IoT (implementado el 3 de diciembre de 2026)

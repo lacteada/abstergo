@@ -10,6 +10,7 @@
 - `docs/source/guia_requerimientos.pdf` — **documento maestro**: RF, RNF, RN, CA, HU, épicas, arquitectura, seguridad, pruebas, entregables y línea base académica §13.1.
 - `docs/source/relacion_entre_los_artefactos.pdf` — define **qué artefactos** producir (diagrama de requerimientos, caso de uso general, casos de uso detallados, cuadros de descripción y mapa de trazabilidad). **Sus ejemplos son de "Gestionar Empleados" y son ilustrativos**, no requisitos del SGR.
 - `docs/source/descriptor_de_funciones.pdf` — funciones por cargo (7 cargos). **No contiene métricas, metas ni ponderadores.**
+- **Modelo del sistema (2026-12-13):** el descriptor lista 7 cargos, pero `delegado` se modela como **rol**, no como cargo. El cargo homónimo se eliminó con la migración `sgr/0013`; el rol `delegado` conserva sus permisos.
 
 Precedencia: RF/RNF/RN formal > HU > CA/descriptor/contexto > criterio. La propia guía lo ordena (p. 3): *"Si una historia contradice un requerimiento formal, prevalece el requerimiento… Las ambigüedades no se resuelven silenciosamente: se documentan como supuestos o consultas al docente."*
 
