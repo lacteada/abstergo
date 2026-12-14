@@ -19,7 +19,9 @@ Repo: https://github.com/lacteada/abstergo
 
 ## Integrantes
 
-- _(completar con el nombre y correo de cada integrante del equipo)_
+- Demian Catalán — demian.catalan02@inacapmail.cl
+- Gabriel Egaña — gabriel.egana03@inacapmail.cl
+- Sebastián Gilberto — sebastian.gilberto02@inacapmail.cl
 
 ## Descripción
 
