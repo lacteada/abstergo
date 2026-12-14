@@ -75,14 +75,16 @@ Se espera `200` en todos. Las rutas protegidas dan `302` sin sesión.
   define en `USUARIOS_PASSWORD_INICIAL` del `.env`.
 - Correos (mismo correo = usuario; sin exponer la clave):
 
-  | Rol | Correo |
+  | Rol | Cuenta |
   |---|---|
-  | admin (superusuario) | `gabriel.egana03@inacapmail.cl` |
-  | coordinador | `paula.contreras@inacapmail.cl` |
-  | delegado | `sebastian.gilberto02@inacapmail.cl`, `andres.vega@inacapmail.cl` |
-  | funcionario | `demian.catalan02@inacapmail.cl`, `valentina.rojas@inacapmail.cl`, `matias.fuentes@inacapmail.cl`, `camila.soto@inacapmail.cl`, `francisca.munoz@inacapmail.cl` |
-  | verificador | `rodrigo.salinas@inacapmail.cl` |
-  | consulta | `ignacio.herrera@inacapmail.cl` |
+  | admin (superusuario) | administración del sistema |
+  | coordinador | coordinación |
+  | delegado | delegación |
+  | funcionario | funcionarios por cargo |
+  | verificador | verificación |
+  | consulta | consulta |
+
+  Los correos se entregan por separado y no se publican en el repositorio.
 
 - La clave inicial solo se aplica **al crear** la cuenta; reejecutar
   `cargar_datos` no la cambia en cuentas ya existentes.
