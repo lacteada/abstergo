@@ -27,8 +27,23 @@
     enlace.replaceWith(boton);
   }
 
+  var CONVERTIBLES = [
+    "data-modal",
+    "data-eliminar",
+    "data-desactivar",
+    "data-reactivar",
+  ];
+
   function iniciar(raiz) {
-    raiz.querySelectorAll(".acciones-lista a.accion").forEach(convertir);
+    raiz.querySelectorAll(".acciones-lista a.accion").forEach(function (enlace) {
+      // Solo las acciones que abren un modal o piden confirmación. Las que
+      // navegan ("Verificar", "Cerrar") siguen siendo enlaces: convertirlas
+      // en botones las dejaba sin manejador y sin efecto.
+      var tieneAccion = CONVERTIBLES.some(function (atributo) {
+        return enlace.hasAttribute(atributo);
+      });
+      if (tieneAccion) convertir(enlace);
+    });
   }
 
   function arrancar() {

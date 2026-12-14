@@ -1369,9 +1369,11 @@ en el alta web, evidencia en la API y rediseño del tablero SGR).
 - **Modales que no se cierran al clic fuera.** `static/js/modal.js` ya no cierra el
   `<dialog>` al hacer clic en el fondo (lo sacude para avisar); para salir quedan el
   botón de cerrar y Escape. Evita perder lo escrito.
-- **Acciones como botones.** `static/js/acciones.js` convierte las acciones de fila
-  (`a.accion`) en `<button>`, conservando clases y atributos; `mensajes.js` lee la
-  dirección desde `data-url`.
+- **Acciones como botones.** `static/js/acciones.js` convierte en `<button>` solo
+  las acciones de fila (`a.accion`) que abren un modal o piden confirmación
+  (`data-modal`, `data-eliminar`, `data-desactivar`, `data-reactivar`); conserva
+  clases y atributos, y `mensajes.js` lee la dirección desde `data-url`. Las que
+  navegan a otra pantalla («Verificar», «Cerrar») siguen siendo enlaces.
 - **Directiva como personas reales.** `Organizacion.presidente/tesorero/secretario`
   pasan de texto a `ForeignKey` a `Vecino` (PROTECT, opcional). En el mismo
   formulario se busca el vecino o se crea con nombre y RUT (`OrganizacionForm` y
