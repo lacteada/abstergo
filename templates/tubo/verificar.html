@@ -32,7 +32,7 @@
           </span>
           <span>
             {% if evidencia.archivo %}
-              <a class="accion" href="{{ evidencia.archivo.url }}" target="_blank" rel="noopener">Ver archivo</a>
+              <a class="accion" href="{% url 'sgr:evidencias_archivo' evidencia.pk %}" target="_blank" rel="noopener">Ver archivo</a>
             {% endif %}
             {% if evidencia.vinculo %}
               <a class="accion" href="{{ evidencia.vinculo }}" target="_blank" rel="noopener">Abrir vínculo</a>

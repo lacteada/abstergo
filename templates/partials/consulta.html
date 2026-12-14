@@ -20,11 +20,11 @@ respaldo (imagen en línea, o enlace al archivo y al vínculo).
     {% if prueba.archivo %}
       {% if '.png' in prueba.archivo.name or '.jpg' in prueba.archivo.name or '.jpeg' in prueba.archivo.name %}
         <figure class="evidencia-vista">
-          <img src="{{ prueba.archivo.url }}" alt="Evidencia adjunta">
+          <img src="{% url 'sgr:evidencias_archivo' prueba.pk %}" alt="Evidencia adjunta">
         </figure>
       {% else %}
         <p class="evidencia-vinculo">
-          <a href="{{ prueba.archivo.url }}" target="_blank" rel="noopener">Abrir archivo adjunto</a>
+          <a href="{% url 'sgr:evidencias_archivo' prueba.pk %}" target="_blank" rel="noopener">Abrir archivo adjunto</a>
         </p>
       {% endif %}
     {% endif %}

@@ -490,6 +490,44 @@ def test_la_cola_de_verificacion_lista_lo_cerrado(cliente, crear_usuario, centro
     assert tarea.referencia in respuesta.content.decode()
 
 
+def test_el_verificador_abre_el_archivo_de_la_evidencia(
+    cliente, crear_usuario, centro, mar, tmp_path, settings
+):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.tubo.models import TareaTubo
+
+    settings.MEDIA_ROOT = tmp_path
+    funcionario = crear_usuario("fun@test.cl", codigo="funcionario", delegacion=centro)
+    verificador = crear_usuario("ver@test.cl", codigo="verificador", delegacion=centro)
+    tarea = TareaTubo.objects.create(
+        titulo="Cierre con archivo",
+        delegacion=centro,
+        estado="por_verificar",
+        responsable=funcionario,
+    )
+    evidencia = Evidencia.objects.create(
+        compromiso=tarea,
+        autor=funcionario,
+        archivo=SimpleUploadedFile("respaldo.png", b"PNG", content_type="image/png"),
+    )
+    url = reverse("sgr:evidencias_archivo", args=[evidencia.pk])
+    cliente.force_login(verificador)
+
+    pagina = cliente.get(reverse("tubo:tareas_verificar", args=[tarea.pk]))
+    assert pagina.status_code == 200
+    assert url in pagina.content.decode()
+    assert "media/" not in pagina.content.decode()
+
+    archivo = cliente.get(url)
+    assert archivo.status_code == 200
+    assert b"".join(archivo.streaming_content) == b"PNG"
+
+    ajeno = crear_usuario("ver2@test.cl", codigo="verificador", delegacion=mar)
+    cliente.force_login(ajeno)
+    assert cliente.get(url).status_code == 404
+
+
 def test_la_meta_se_puede_asignar_a_un_funcionario(crear_usuario, centro):
     from apps.organizacion.models import Delegacion
 

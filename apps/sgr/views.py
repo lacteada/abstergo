@@ -5,10 +5,12 @@ del CRUD se arman encima y comparten el comportamiento de `vistas_base.py`.
 """
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, View
 
 from apps.common import periodo as contexto_periodo
+from apps.common.delegaciones import acotar, campo_delegacion_de
 from apps.common.vistas_base import (
     AltaBase,
     BorradoBase,
@@ -586,6 +588,29 @@ class EvidenciasEdicion(_Evidencias, EdicionBase):
 
 class EvidenciasBorrado(_Evidencias, BorradoBase):
     titulo = "Eliminar evidencia"
+
+
+class EvidenciaArchivo(LoginRequiredMixin, PermisoRequeridoMixin, View):
+    """Entrega el archivo de una evidencia dentro del alcance del usuario.
+
+    No se sirve `MEDIA` directamente: la evidencia es dato sensible (RNF-009),
+    así que pasa por sesión, permiso de lectura y delegación activa.
+    """
+
+    model = Evidencia
+
+    def get(self, request, pk):
+        evidencia = get_object_or_404(
+            acotar(request, Evidencia.objects.all(), campo_delegacion_de(Evidencia)),
+            pk=pk,
+        )
+        if not evidencia.archivo:
+            raise Http404("La evidencia no tiene archivo adjunto.")
+        return FileResponse(
+            evidencia.archivo.open("rb"),
+            as_attachment=False,
+            filename=evidencia.archivo.name.rsplit("/", 1)[-1],
+        )
 
 
 class EvidenciasConsulta(_Evidencias, ConsultaBase):

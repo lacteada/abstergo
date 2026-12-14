@@ -198,6 +198,11 @@ urlpatterns = [
         name="evidencias_consultar",
     ),
     path(
+        "sgr/evidencias/<int:pk>/archivo/",
+        views.EvidenciaArchivo.as_view(),
+        name="evidencias_archivo",
+    ),
+    path(
         "sgr/evidencias/<int:pk>/editar/",
         views.EvidenciasEdicion.as_view(),
         name="evidencias_editar",

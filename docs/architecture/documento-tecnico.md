@@ -1056,7 +1056,11 @@ Fuente: `apps/sgr/`, `apps/comunidad/`, `apps/tubo/`, `apps/common/permisos.py`.
   autenticado y `tamano` sellado. `Evidencia` vale con **archivo o vínculo**
   (`Evidencia.clean`). Si el indicador exige evidencia, el alta la reclama: la
   regla y el mensaje viven en `validaciones.falta_evidencia`, que comparten el
-  formulario y el `RegistroGestionSerializer`. Ver §23.
+  formulario y el `RegistroGestionSerializer`. El archivo **no** se sirve desde
+  `MEDIA`: se abre por `/sgr/evidencias/<pk>/archivo/` (`EvidenciaArchivo`), que
+  exige sesión, permiso de lectura y la delegación activa (la evidencia se acota
+  por su compromiso o por el área de su registro), y las plantillas enlazan ahí
+  en vez de `archivo.url`. Ver §23.
 - **Ausencias**: `Ausencia` (por área, con `desde`/`hasta`) descuenta días de la
   meta al día (`apps/sgr/servicios.py`), que se topa en 100 % (RN-008).
 - **Conductas**: `AjusteConducta` (reclamo o felicitación) guarda `medio` y
@@ -1228,10 +1232,12 @@ Piezas que cerraron los faltantes y parciales de la especificación SGR.
   muestran en la ficha personal.
 - **RN-017/018/019 · Caso social.** Parametrizados en `apps/sgr/validaciones.py`
   (`PLAZO_*`, `VALOR_INFORME`, `META_TUBO`) con la línea base inferida.
-- **RNF-009 · Evidencias.** `Evidencia.clean` acota formato (jpg/png/pdf) y
-  tamaño (5 MB). La misma regla se aplica en el alta de la actividad, web y API:
-  el formulario valida el archivo adjunto y `EvidenciaSerializer.validate` invoca
-  `Evidencia.clean` (antes la API no la ejecutaba).
+- **RNF-009 · Evidencias.** `Evidencia.clean` acota formato (imagen, PDF, Office,
+  texto, video y audio) y tamaño (25 MB). La misma regla se aplica en el alta de
+  la actividad, web y API: el formulario valida el archivo adjunto y
+  `EvidenciaSerializer.validate` invoca `Evidencia.clean`. El archivo se entrega
+  por `EvidenciaArchivo` con sesión, permiso y delegación activa, nunca por una
+  URL directa de `MEDIA`.
 - **RNF-005/R9 · Producción.** `config/settings.py` activa HTTPS/HSTS y cookies
   seguras solo con `PRODUCCION_SEGURA=1` (opt-in), porque exige que Apache envíe
   `X-Forwarded-Proto=https`; middleware `apps/common/ratelimit.py` limita los
