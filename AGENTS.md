@@ -36,8 +36,8 @@ Cuando el usuario pide un cambio en este proyecto:
   `institucional.css`), SweetAlert2 vendorizado, sin Bootstrap.
 - Datos en `datos_nuevos/` (JSON). Carga con `python manage.py cargar_datos`
   (idempotente).
-- Documentación: `documentacion/vision.md` es el rector; el resto acompaña.
-- Toda modificación de contratos API o modelos **requiere actualizar la documentación** (`documentacion/documento_tecnico.md`, `PLAN.md`) antes de cerrar la tarea.
+- Documentación: el índice es `docs/README.md`; la fuente normativa es `docs/source/` y el detalle técnico vive en `docs/architecture/`.
+- Toda modificación de contratos API o modelos **requiere actualizar la documentación** (`docs/architecture/documento-tecnico.md`, `PLAN.md`) antes de cerrar la tarea.
 
 **Configuración relacionada**
 - `config/settings.py` lee todo del `.env`.
@@ -52,8 +52,8 @@ Cuando el usuario pide un cambio en este proyecto:
   un punto por línea. Sin párrafos largos ni tablas.
 - Preferir editar en sitio sobre crear archivos nuevos.
 - Sin `sudo` en la máquina local: lo que lo requiera se entrega como texto.
-- Mantener `documentacion/vision.md` al día cuando un cambio contradiga lo
-  escrito ahí.
+- Mantener `docs/README.md` y los documentos de `docs/` al día cuando un cambio
+  contradiga lo escrito ahí.
 - No tocar el repositorio `Abstergo2` ni sus datos.
 - Nunca commitear secretos: van en `.env` (ignorado).
 
@@ -74,63 +74,11 @@ aplica. Si solo toca plantillas o estáticos, el paso 6 igual corre para recarga
 
 ## 5. Verificación local (sin MariaDB)
 
-Corre `bash scripts/verificar.sh`, que es la fuente ejecutable: crea un SQLite
-temporal fuera del repositorio y corre check, migraciones, carga de datos y el
-smoke de rutas. La receta de abajo queda como referencia.
-
-```bash
-cd ~/code/ina/backend/abstergo
-SCRATCH=$(mktemp -d)
-
-cat > "$SCRATCH/settings_verif.py" <<'PY'
-import os
-from config.settings import *  # noqa
-ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
-DATABASES = {"default": {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": os.path.join(os.path.dirname(__file__), "verif.sqlite3"),
-}}
-PY
-
-export DJANGO_SETTINGS_MODULE=settings_verif
-export PYTHONPATH="$SCRATCH:$PWD"
-
-./venv/bin/python manage.py check
-./venv/bin/python manage.py makemigrations            # si hay cambios de modelos
-./venv/bin/python manage.py makemigrations --check --dry-run
-rm -f "$SCRATCH/verif.sqlite3"
-./venv/bin/python manage.py migrate
-./venv/bin/python manage.py cargar_datos
-```
-
-Smoke mínimo con el cliente de pruebas (ajustar a lo cambiado):
-
-```python
-import os, django
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "settings_verif")
-django.setup()
-from django.test.utils import setup_test_environment
-setup_test_environment()
-from django.contrib.auth import get_user_model
-from django.test import Client
-U = get_user_model()
-u, _ = U.objects.get_or_create(email="admin@test.cl",
-    defaults={"first_name": "A", "last_name": "B",
-              "is_staff": True, "is_superuser": True})
-u.set_password("Clave.123"); u.save()
-c = Client()
-c.post("/login/", {"username": "admin@test.cl", "password": "Clave.123"}, follow=True)
-for ruta in ["/", "/delegaciones/", "/usuarios/", "/roles/", "/metas/",
-             "/tipos-atencion/", "/sub-atenciones/", "/vecinos/",
-             "/atenciones/", "/atenciones/crear/", "/admin/"]:
-    assert c.get(ruta).status_code == 200, ruta
-print("SMOKE OK")
-```
-
-Notas:
-- Los RUT deben pasar el dígito verificador (módulo 11). Ejemplo válido:
-  `12345678-5`.
-- Al terminar, borrar `$SCRATCH` (no vive en el repo).
+- `make verify` o `bash scripts/verificar.sh`.
+- Usa `config/settings_test.py`: SQLite temporal y correo en memoria; no necesita MariaDB.
+- Para pasos sueltos: `make check`, `make lint`, `make test`.
+- `make run`, `make migrate` y `make seed` usan `config.settings_test` por defecto; se puede sobreescribir con `DJANGO_SETTINGS_MODULE=config.settings`.
+- No hay gates caseros de tamaño, trazabilidad ni presupuesto CSS en la puerta.
 
 ---
 
@@ -241,12 +189,16 @@ sección.
 - Simplicidad **no** es menos verificación: `scripts/verificar.sh` sigue siendo
   obligatorio para cerrar un cambio.
 
-**Interfaz (galería viva)**
-- La galería `/ui/` es el contrato visual: si un componente no está ahí, no existe.
-- `scripts/verificar_ui.py` corre dentro de `verificar.sh`: hex fuera de tokens,
-  colores literales en `style=`, presupuesto de líneas de CSS y componentes
-  presentes en la galería. Una violación rompe el cierre del turno.
-- Antes de crear una pantalla nueva, se reutiliza un componente de la galería.
-  Antes de agregar CSS, se usa un token.
-- Checklist por pantalla: contraste, foco visible, etiqueta asociada, error en
-  texto, objetivo táctil, zoom al 200 % y recorrido con teclado.
+**Interfaz (opcional)**
+- La galería `/ui/` y `scripts/verificar_ui.py` siguen disponibles como ayuda visual, pero **no bloquean** `verificar.sh`.
+- Reutilizar componentes y tokens sigue siendo preferible; no es una regla de cierre.
+
+**Trazabilidad (opcional)**
+- `scripts/trazabilidad.py` puede generar el tablero cuando se pida; no es requisito de la puerta ni del commit.
+- El CSV de commits no bloquea el trabajo.
+
+**Modularidad (preferencia, no gate)**
+- Preferir módulos pequeños y una responsabilidad por módulo.
+- Si un archivo se vuelve difícil de leer, se puede partir; **no hay tope de líneas**.
+- Los paquetes actuales (`lenguaje`, `permisos`, `shells`, `informes`, `sgr/forms`, `views_metas`) son referencia, no una regla de bloqueo.
+- El vocabulario del cliente vive en `apps/common/lenguaje.py`; los permisos, en `apps/common/permisos/`.

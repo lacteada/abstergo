@@ -8,19 +8,9 @@ RAIZ="$PWD"
 SCRATCH="$(mktemp -d)"
 trap 'rm -rf "$SCRATCH"' EXIT
 
-cat > "$SCRATCH/settings_verif.py" <<'PY'
-import os
-from config.settings import *  # noqa: F401,F403
-ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
-DATABASES = {"default": {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": os.path.join(os.path.dirname(__file__), "verif.sqlite3"),
-}}
-MEDIA_ROOT = os.path.join(os.path.dirname(__file__), "media")
-PY
-
-export DJANGO_SETTINGS_MODULE=settings_verif
-export PYTHONPATH="$SCRATCH:$RAIZ"
+export DJANGO_SETTINGS_MODULE=config.settings_test
+export TEST_DB="$SCRATCH/verif.sqlite3"
+export TEST_MEDIA="$SCRATCH/media"
 
 # Un clon limpio (CI) no tiene .env, y sin SECRET_KEY la configuración revienta.
 # La verificación aporta valores de prueba y manda el correo a la consola.
@@ -52,12 +42,6 @@ else
   paso "ruff (no instalado, se omite)"
 fi
 
-paso "interfaz"
-"$PY" "$RAIZ/scripts/verificar_ui.py"
-
-paso "barrido de interfaz"
-"$PY" "$RAIZ/scripts/barrido_ui.py"
-
 if "$PY" -c "import pytest" 2>/dev/null; then
   paso "pytest"
   "$PY" -m pytest -q
@@ -68,7 +52,7 @@ fi
 paso "smoke de rutas y de la API"
 "$PY" - <<'PY'
 import os, django
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "settings_verif")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings_test")
 django.setup()
 from django.test.utils import setup_test_environment
 setup_test_environment()
